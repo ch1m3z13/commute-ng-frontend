@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+/* CommuteNG Theme Variables */
+@theme {
+  --font-headline: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --primary: 0 73 0;
+  --primary-container: 0 100 0;
+  --on-primary: 255 255 255;
+  --on-primary-container: 134 223 114;
+
+  --background: 248 249 250;
+  --surface: 248 249 250;
+  --on-surface: 25 28 29;
+  --on-surface-variant: 64 74 59;
+
+  --outline: 112 122 106;
+  --outline-variant: 191 202 183;
+
+  --surface-container-low: 243 244 245;
+  --surface-container: 237 238 239;
+  --surface-container-high: 231 232 233;
+  --surface-container-highest: 225 227 228;
+  --surface-container-lowest: 255 255 255;
+
+  --error: 186 26 26;
+  --error-container: 255 218 214;
+  --on-error: 255 255 255;
+  --on-error-container: 147 0 9;
+
+  --secondary: 86 95 72;
+  --secondary-container: 219 227 209;
+  --on-secondary: 255 255 255;
+  --on-secondary-container: 24 39 19;
+
+  --surface-dim: 161 167 160;
+}
+
+@layer base {
+  body {
+    background-color: rgb(var(--background));
+    color: rgb(var(--on-surface));
+    font-family: var(--font-body);
+    antialiased: -webkit-font-smoothing;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-headline);
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+ion-content {
+  --background: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.8s ease-out both;
+}
+
+.animate-pulse-slow {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.primary-gradient {
+  background: linear-gradient(135deg, rgb(var(--primary)) 0%, rgb(var(--primary-container)) 100%);
+}
