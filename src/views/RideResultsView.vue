@@ -35,6 +35,17 @@
           </div>
         </div>
 
+        <div v-else-if="error" class="text-center py-16">
+          <div class="w-20 h-20 bg-error-container rounded-full flex items-center justify-center mx-auto mb-6">
+            <span class="material-symbols-outlined text-4xl text-on-error-container">error</span>
+          </div>
+          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">Something went wrong</h3>
+          <p class="text-on-surface-variant text-sm max-w-xs mx-auto mb-6">{{ error }}</p>
+          <button @click="router.back()" class="px-6 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all">
+            Go Back
+          </button>
+        </div>
+
         <div v-else-if="rides.length === 0" class="text-center py-16">
           <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
             <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">search_off</span>
@@ -141,10 +152,12 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, onMounted } from 'vue';
+import { api } from '../lib/api';
 
 const router = useRouter();
 const route = useRoute();
 const loading = ref(true);
+const error = ref('');
 const rides = ref<any[]>([]);
 
 const query = ref({
@@ -155,15 +168,29 @@ const query = ref({
 });
 
 onMounted(async () => {
-  // TODO: Implement backend API call to fetch rides based on search query
-  // Simulating loading for now
-  await new Promise(resolve => setTimeout(resolve, 1000));
-  loading.value = false;
+  try {
+    const params = new URLSearchParams({
+      from: query.value.from,
+      to: query.value.to,
+    });
+    if (query.value.shift) params.append('shift', query.value.shift);
+
+    const data = await api.get<{ commutes: any[] }>(`/api/commutes/search?${params.toString()}`);
+    rides.value = data.commutes || [];
+  } catch (err: any) {
+    error.value = err.message || 'Failed to load rides';
+  } finally {
+    loading.value = false;
+  }
 });
 
 const requestRide = async (ride: any) => {
-  // TODO: Implement backend API call to request ride
-  console.log('Requesting ride:', ride);
+  try {
+    await api.post('/api/rides', { commuteId: ride.id });
+    router.push('/my-bookings');
+  } catch (err: any) {
+    error.value = err.message || 'Failed to request ride';
+  }
 };
 </script>
 

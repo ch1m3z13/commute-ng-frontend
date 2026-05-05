@@ -145,9 +145,11 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, computed } from 'vue';
+import { authService } from '../services/authService';
 
 const router = useRouter();
 const submitting = ref(false);
+const errorMessage = ref('');
 const employmentLetterInput = ref<HTMLInputElement | null>(null);
 const idCardInput = ref<HTMLInputElement | null>(null);
 const payStubInput = ref<HTMLInputElement | null>(null);
@@ -180,13 +182,35 @@ const handleSubmit = async () => {
   if (!allFilesUploaded.value) return;
 
   submitting.value = true;
+  errorMessage.value = '';
   try {
-    // TODO: Implement backend API call to upload documents and submit for verification
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    const token = await authService.getAccessToken();
+    if (!token) {
+      router.push('/login');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('employmentLetterUrl', files.value.employmentLetter!);
+    formData.append('idCardUrl', files.value.idCard!);
+    formData.append('payStubUrl', files.value.payStub!);
+
+    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/verification/submit`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Verification submission failed');
+    }
+
     router.push('/verification-progress');
-  } catch (error) {
-    console.error('Error submitting verification:', error);
-  } finally {
+  } catch (error: any) {
+    errorMessage.value = error.message || 'Error submitting verification. Please try again.';
     submitting.value = false;
   }
 };

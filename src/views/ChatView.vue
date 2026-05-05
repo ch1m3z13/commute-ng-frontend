@@ -49,9 +49,24 @@
 
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
+import { ref, onMounted } from 'vue';
+import { api } from '../lib/api';
 
 const router = useRouter();
+const route = useRoute();
+const loading = ref(true);
+
+onMounted(async () => {
+  const rideId = route.params.rideId;
+  try {
+    await api.get(`/api/chat/${rideId}`);
+  } catch (error) {
+    console.error('Error fetching chat:', error);
+  } finally {
+    loading.value = false;
+  }
+});
 </script>
 
 <style scoped>

@@ -12,7 +12,7 @@
     </header>
 
     <ion-content class="ion-padding">
-      <main class="pt-24 px-6 max-w-2xl mx-auto pb-32" :class="{ 'mt-16': !isLoading && verificationStatus !== 'verified' }">
+      <main class="pt-24 px-6 max-w-2xl mx-auto pb-32">
         <section class="mb-10">
           <h1 class="text-4xl font-headline font-extrabold tracking-tight text-primary leading-tight mb-2">
             Find Your Path

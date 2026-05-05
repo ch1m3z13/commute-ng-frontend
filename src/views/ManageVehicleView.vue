@@ -79,6 +79,7 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref } from 'vue';
+import { api } from '../lib/api';
 
 const router = useRouter();
 const carMake = ref('');
@@ -93,8 +94,17 @@ const handleSave = async () => {
     return;
   }
 
-  // TODO: Implement backend API call to save vehicle
-  router.back();
+  try {
+    await api.patch('/api/users/me/vehicle', {
+      carMake: carMake.value,
+      carModel: carModel.value,
+      carYear: carYear.value,
+      plateNumber: plateNumber.value,
+    });
+    router.back();
+  } catch (err: any) {
+    error.value = err.message || 'Failed to save vehicle';
+  }
 };
 </script>
 

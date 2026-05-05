@@ -56,8 +56,21 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
+import { ref, onMounted } from 'vue';
+import { api } from '../lib/api';
 
 const router = useRouter();
+const loading = ref(true);
+
+onMounted(async () => {
+  try {
+    await api.get('/api/rides/my-bookings');
+  } catch (error) {
+    console.error('Error fetching bookings:', error);
+  } finally {
+    loading.value = false;
+  }
+});
 </script>
 
 <style scoped>

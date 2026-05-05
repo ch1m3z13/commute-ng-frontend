@@ -73,6 +73,7 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref } from 'vue';
+import { api } from '../lib/api';
 
 const router = useRouter();
 const phone = ref('');
@@ -84,8 +85,12 @@ const handleSave = async () => {
     return;
   }
 
-  // TODO: Implement backend API call to save phone number
-  router.back();
+  try {
+    await api.patch('/api/users/me/phone', { mobileNumber: phone.value.trim() });
+    router.back();
+  } catch (err: any) {
+    error.value = err.message || 'Failed to save phone number';
+  }
 };
 </script>
 

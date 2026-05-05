@@ -4,12 +4,12 @@
       <div class="flex items-center gap-3">
         <div class="relative">
           <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white font-bold">
-            E
+            {{ initials }}
           </div>
         </div>
         <div class="flex flex-col">
-          <span class="text-primary text-base font-extrabold tracking-tighter leading-none">Executive</span>
-          <div class="flex items-center gap-1 mt-0.5">
+          <span class="text-primary text-base font-extrabold tracking-tighter leading-none">{{ firstName }}</span>
+          <div v-if="user?.isVerified" class="flex items-center gap-1 mt-0.5">
             <span class="material-symbols-outlined text-[12px] text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
             <span class="text-[10px] uppercase tracking-widest font-bold text-primary">Verified Executive</span>
           </div>
@@ -18,11 +18,21 @@
     </header>
 
     <ion-content class="ion-padding">
-      <main class="pt-20 pb-32 px-6 max-w-2xl mx-auto">
+      <div v-if="loading" class="pt-20 pb-32 px-6 max-w-2xl mx-auto flex items-center justify-center min-h-[60vh]">
+        <span class="material-symbols-outlined text-4xl text-primary animate-spin">progress_activity</span>
+      </div>
+
+      <div v-else-if="error" class="pt-20 pb-32 px-6 max-w-2xl mx-auto">
+        <div class="bg-error-container text-on-error-container p-4 rounded-lg mb-6 text-sm font-medium">
+          {{ error }}
+        </div>
+      </div>
+
+      <main v-else class="pt-20 pb-32 px-6 max-w-2xl mx-auto">
         <section class="mb-10">
           <h1 class="text-4xl font-headline font-extrabold tracking-tight text-on-surface leading-tight">
-            Good Morning,<br/>
-            <span class="text-primary">Executive.</span>
+            Good {{ greeting }},<br/>
+            <span class="text-primary">{{ firstName }}.</span>
           </h1>
           <p class="text-on-surface-variant text-base mt-2 opacity-80">Your Abuja commute schedule for today.</p>
         </section>
@@ -118,15 +128,49 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { ref, onMounted, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import { api } from '../lib/api';
 
 const router = useRouter();
 
-const timeOfDay = computed(() => {
+const user = ref<any>(null);
+const commutes = ref<any[]>([]);
+const bookings = ref<any[]>([]);
+const loading = ref(true);
+const error = ref('');
+
+const greeting = computed(() => {
   const hour = new Date().getHours();
   if (hour < 12) return 'Morning';
   if (hour < 17) return 'Afternoon';
   return 'Evening';
+});
+
+const firstName = computed(() => {
+  if (!user.value?.displayName) return 'Executive';
+  return user.value.displayName.split(' ')[0];
+});
+
+const initials = computed(() => {
+  if (!user.value?.displayName) return 'E';
+  return user.value.displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
+});
+
+onMounted(async () => {
+  try {
+    const [userData, commutesData, bookingsData] = await Promise.all([
+      api.get<any>('/api/users/me'),
+      api.get<any[]>('/api/commutes/my'),
+      api.get<any[]>('/api/rides/my-bookings'),
+    ]);
+    user.value = userData;
+    commutes.value = commutesData || [];
+    bookings.value = bookingsData || [];
+  } catch (err: any) {
+    error.value = err.message || 'Failed to load data';
+  } finally {
+    loading.value = false;
+  }
 });
 </script>
 

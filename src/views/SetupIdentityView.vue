@@ -29,6 +29,9 @@
         </div>
 
         <form @submit.prevent="handleNext" class="space-y-10">
+          <div v-if="errorMessage" class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg">
+            {{ errorMessage }}
+          </div>
           <div class="space-y-8">
             <div class="group">
               <label class="block text-on-surface-variant font-label text-sm font-medium mb-2 tracking-wide">Legal Full Name</label>
@@ -114,6 +117,8 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref } from 'vue';
+import { api } from '../lib/api';
+import { supabase } from '../lib/supabase';
 
 const router = useRouter();
 
@@ -122,11 +127,32 @@ const form = ref({
   mobile: '',
   nin: ''
 });
+const loading = ref(false);
+const errorMessage = ref('');
 
 const handleNext = async () => {
-  // TODO: Implement backend API call to save profile
-  // For now, redirect to verification
-  router.push('/verification');
+  loading.value = true;
+  errorMessage.value = '';
+  try {
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+
+    await api.post('/api/users', {
+      displayName: form.value.fullName.trim(),
+      mobileNumber: form.value.mobile.trim(),
+      nin: form.value.nin.trim(),
+      email: user.email,
+    });
+
+    router.push('/verification');
+  } catch (error: any) {
+    errorMessage.value = error.message || 'Failed to save profile. Please try again.';
+    loading.value = false;
+  }
 };
 </script>
 

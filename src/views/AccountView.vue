@@ -23,12 +23,12 @@
         <div class="space-y-4 mb-8">
           <div class="flex items-center gap-4 p-4 bg-surface-container-low rounded-xl">
             <div class="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white text-2xl font-bold">
-              E
+              {{ initials }}
             </div>
             <div class="flex-1">
-              <p class="font-bold text-on-surface text-lg">Executive User</p>
-              <p class="text-on-surface-variant text-sm">executive@company.com</p>
-              <span class="text-primary text-xs font-bold flex items-center gap-1 mt-1">
+              <p class="font-bold text-on-surface text-lg">{{ user?.displayName || 'Executive User' }}</p>
+              <p class="text-on-surface-variant text-sm">{{ user?.email || 'Loading...' }}</p>
+              <span v-if="user?.isVerified" class="text-primary text-xs font-bold flex items-center gap-1 mt-1">
                 <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
                 Verified Executive
               </span>
@@ -117,12 +117,37 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
+import { ref, onMounted, computed } from 'vue';
+import { authService } from '../services/authService';
+import { api } from '../lib/api';
 
 const router = useRouter();
+const user = ref<any>(null);
+const loading = ref(true);
 
-const handleLogout = () => {
-  // TODO: Implement logout logic
-  router.push('/login');
+const initials = computed(() => {
+  if (!user.value?.displayName) return 'E';
+  return user.value.displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
+});
+
+onMounted(async () => {
+  try {
+    user.value = await api.get('/api/users/me');
+  } catch (error) {
+    console.error('Error fetching user:', error);
+  } finally {
+    loading.value = false;
+  }
+});
+
+const handleLogout = async () => {
+  try {
+    await authService.signOut();
+    router.push('/login');
+  } catch (error) {
+    console.error('Error signing out:', error);
+    router.push('/login');
+  }
 };
 </script>
 

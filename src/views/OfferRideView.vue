@@ -189,12 +189,17 @@
             </div>
 
             <div class="pt-6">
+              <div v-if="errorMessage" class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg mb-4">
+                {{ errorMessage }}
+              </div>
               <button
                 type="submit"
-                class="w-full h-14 rounded-lg bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold text-lg shadow-xl shadow-primary/20 active:scale-[0.98] transition-all flex items-center justify-center gap-3"
+                :disabled="submitting"
+                class="w-full h-14 rounded-lg bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold text-lg shadow-xl shadow-primary/20 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50"
               >
-                <span>Publish Commute</span>
-                <span class="material-symbols-outlined">send</span>
+                <span v-if="submitting" class="material-symbols-outlined animate-spin">progress_activity</span>
+                <span v-else class="material-symbols-outlined">send</span>
+                {{ submitting ? 'Publishing...' : 'Publish Commute' }}
               </button>
             </div>
           </form>
@@ -243,8 +248,11 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref } from 'vue';
+import { api } from '../lib/api';
 
 const router = useRouter();
+const submitting = ref(false);
+const errorMessage = ref('');
 
 const weekDays = [
   { label: 'Mon', value: 'monday' },
@@ -280,9 +288,28 @@ const toggleDay = (day: string) => {
 };
 
 const handlePublish = async () => {
-  // TODO: Implement backend API call to publish commute
-  console.log('Publishing commute:', commute.value);
-  router.push('/home');
+  submitting.value = true;
+  errorMessage.value = '';
+  try {
+    await api.post('/api/commutes', {
+      startPoint: commute.value.startPoint,
+      destination: commute.value.destination,
+      departureTime: commute.value.departureTime,
+      seatsAvailable: commute.value.seatsAvailable,
+      carMake: commute.value.carMake,
+      carModel: commute.value.carModel,
+      carYear: commute.value.carYear,
+      plateNumber: commute.value.plateNumber,
+      shift: commute.value.shift,
+      recurring: commute.value.recurring,
+      daysOfWeek: commute.value.daysOfWeek,
+      type: 'offer',
+    });
+    router.push('/home');
+  } catch (err: any) {
+    errorMessage.value = err.message || 'Failed to publish commute';
+    submitting.value = false;
+  }
 };
 </script>
 

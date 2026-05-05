@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
+import { authService } from '../services/authService';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -9,6 +10,10 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/splash',
     component: () => import('../views/SplashView.vue')
+  },
+  {
+    path: '/auth/callback',
+    component: () => import('../views/AuthCallbackView.vue')
   },
   {
     path: '/login',
@@ -79,6 +84,27 @@ const routes: Array<RouteRecordRaw> = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes
+});
+
+const publicRoutes = ['/splash', '/login', '/auth/callback'];
+const authRequiredRoutes = ['/setup-identity', '/verification', '/verification-progress'];
+const verifiedRoutes = ['/home', '/find-ride', '/ride-results', '/offer-ride', '/my-requests', '/my-bookings', '/chat', '/account'];
+
+router.beforeEach(async (to, _from, next) => {
+  const isAuthenticated = await authService.isAuthenticated();
+  const path = to.path;
+
+  if (publicRoutes.includes(path)) {
+    next();
+    return;
+  }
+
+  if (!isAuthenticated && (authRequiredRoutes.some(r => path.startsWith(r)) || verifiedRoutes.some(r => path.startsWith(r)))) {
+    next('/login');
+    return;
+  }
+
+  next();
 });
 
 export default router;
