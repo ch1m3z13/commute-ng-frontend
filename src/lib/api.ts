@@ -77,4 +77,14 @@ export const api = {
   delete<T>(endpoint: string, options?: ApiOptions): Promise<T> {
     return this.request<T>(endpoint, { ...options, method: 'DELETE' });
   },
+
+  getUserById<T>(uid: string): Promise<T> {
+    return this.get<T>(`/api/users/${uid}`);
+  },
+
+  // New function to get a specific commute by ID
+  getCommuteById<T>(commuteId: string): Promise<T> {
+    return this.get<T>(`/api/commutes/${commuteId}`);
+  },
+};
 };

@@ -2,12 +2,10 @@
   <ion-page>
     <header class="bg-white/80 backdrop-blur-md fixed top-0 w-full z-50 shadow-sm shadow-black/5 flex justify-between items-center px-6 h-16">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container">
-          <div class="w-full h-full flex items-center justify-center bg-primary text-white font-bold">
-            E
-          </div>
-        </div>
-        <h1 class="text-xl font-extrabold tracking-tighter text-primary font-headline">CommuteNG</h1>
+        <button @click="router.back()" class="p-2 -ml-2 rounded-xl hover:bg-stone-100/50 transition-colors active:scale-95 duration-200">
+          <span class="material-symbols-outlined text-primary">arrow_back</span>
+        </button>
+        <span class="text-xl font-extrabold tracking-tighter text-primary font-headline">CommuteNG</span>
       </div>
     </header>
 
@@ -16,10 +14,15 @@
         <section class="mb-12">
           <span class="text-primary font-headline font-bold tracking-widest text-[10px] uppercase">Executive Commute</span>
           <h2 class="text-4xl font-headline font-extrabold text-on-surface tracking-tighter mt-2 leading-none">
-            Share your journey,<br/>
-            <span class="text-primary">elevate the experience.</span>
+            <span v-if="isEditing">Edit Your Journey</span>
+            <span v-else>Share your journey,</span>
+            <br/>
+            <span class="text-primary">{{ isEditing ? '' : 'elevate the experience.' }}</span>
           </h2>
-          <p class="mt-4 text-on-surface-variant font-body text-sm max-w-xs">Provide details of your route to find compatible professional partners for your commute.</p>
+          <p class="mt-4 text-on-surface-variant font-body text-sm max-w-xs">
+            <span v-if="isEditing">Update the details of your offered commute.</span>
+            <span v-else>Provide details of your route to find compatible professional partners for your commute.</span>
+          </p>
         </section>
 
         <div class="bg-surface-container-low rounded-xl p-8 relative overflow-hidden border border-outline-variant/20">
@@ -199,7 +202,7 @@
               >
                 <span v-if="submitting" class="material-symbols-outlined animate-spin">progress_activity</span>
                 <span v-else class="material-symbols-outlined">send</span>
-                {{ submitting ? 'Publishing...' : 'Publish Commute' }}
+                {{ submitting ? (isEditing ? 'Updating Commute' : 'Publish Commute') : (isEditing ? 'Update Commute' : 'Publish Commute') }}
               </button>
             </div>
           </form>
@@ -246,13 +249,16 @@
 
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
-import { useRouter } from 'vue-router';
-import { ref } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import { ref, computed, onMounted } from 'vue';
 import { api } from '../lib/api';
 
 const router = useRouter();
+const route = useRoute();
 const submitting = ref(false);
 const errorMessage = ref('');
+
+const isEditing = computed(() => route.params.commuteId !== undefined);
 
 const weekDays = [
   { label: 'Mon', value: 'monday' },
@@ -287,11 +293,39 @@ const toggleDay = (day: string) => {
   }
 };
 
+onMounted(async () => {
+  const commuteId = route.params.commuteId as string;
+  if (commuteId) {
+    try {
+      const data = await api.getCommuteById(commuteId);
+      // Populate form with existing data
+      commute.value = {
+        ...data,
+        // Ensure daysOfWeek is correctly formatted if it comes as an array or string
+        daysOfWeek: Array.isArray(data.daysOfWeek) ? data.daysOfWeek : (data.daysOfWeek ? data.daysOfWeek.split(',') : []),
+        seatsAvailable: data.seatsAvailable || 3, // Default if not provided
+        shift: data.shift || 'morning', // Default if not provided
+        recurring: data.recurring || false // Default if not provided
+      };
+      // Handle potential empty fields or defaults
+      if (!commute.value.departureTime) commute.value.departureTime = '08:00';
+      if (!commute.value.carMake) commute.value.carMake = '';
+      if (!commute.value.carModel) commute.value.carModel = '';
+      if (!commute.value.carYear) commute.value.carYear = '';
+      if (!commute.value.plateNumber) commute.value.plateNumber = '';
+
+    } catch (err: any) {
+      errorMessage.value = err.message || 'Failed to load commute details.';
+    }
+  }
+});
+
 const handlePublish = async () => {
   submitting.value = true;
   errorMessage.value = '';
   try {
-    await api.post('/api/commutes', {
+    const commuteId = route.params.commuteId as string;
+    const payload = {
       startPoint: commute.value.startPoint,
       destination: commute.value.destination,
       departureTime: commute.value.departureTime,
@@ -303,9 +337,18 @@ const handlePublish = async () => {
       shift: commute.value.shift,
       recurring: commute.value.recurring,
       daysOfWeek: commute.value.daysOfWeek,
-      type: 'offer',
-    });
-    router.push('/home');
+      type: 'offer', // Assuming this is standard for offers
+    };
+
+    if (commuteId) {
+      // Update existing commute
+      await api.patch(`/api/commutes/${commuteId}`, payload);
+      router.push('/home'); // Or wherever appropriate after editing
+    } else {
+      // Create new commute
+      await api.post('/api/commutes', payload);
+      router.push('/home');
+    }
   } catch (err: any) {
     errorMessage.value = err.message || 'Failed to publish commute';
     submitting.value = false;

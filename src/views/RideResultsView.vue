@@ -69,14 +69,12 @@
             class="bg-surface-container-low rounded-xl p-5 border border-outline-variant/10 hover:border-primary/20 transition-all"
           >
             <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high shrink-0">
-                <div class="w-full h-full flex items-center justify-center text-on-surface-variant font-bold">
-                  {{ ride.authorName?.charAt(0) || 'D' }}
-                </div>
-              </div>
+              <router-link :to="{ name: 'DriverProfile', params: { uid: ride.authorId } }" class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high shrink-0 flex items-center justify-center text-on-surface-variant font-bold text-lg cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all">
+                {{ ride.authorName?.charAt(0) || 'D' }}
+              </router-link>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 mb-0.5">
-                  <p class="font-bold text-on-surface truncate">{{ ride.authorName || 'Verified Driver' }}</p>
+                  <router-link :to="{ name: 'DriverProfile', params: { uid: ride.authorId } }" class="font-bold text-on-surface truncate cursor-pointer hover:underline">{{ ride.authorName || 'Verified Driver' }}</router-link>
                   <span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
                 </div>
                 <div class="flex items-center gap-1">

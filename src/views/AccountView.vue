@@ -26,7 +26,16 @@
               {{ initials }}
             </div>
             <div class="flex-1">
-              <p class="font-bold text-on-surface text-lg">{{ user?.displayName || 'Executive User' }}</p>
+              <p v-if="!isEditing" class="font-bold text-on-surface text-lg">{{ user?.displayName || 'Executive User' }}</p>
+              <div v-if="isEditing" class="flex flex-col w-full">
+                <label for="displayName" class="block text-sm font-medium text-on-surface-variant mb-2">Display Name</label>
+                <input
+                  id="displayName"
+                  v-model="editableUser.displayName"
+                  type="text"
+                  class="w-full p-3 border border-outline-variant/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+                />
+              </div>
               <p class="text-on-surface-variant text-sm">{{ user?.email || 'Loading...' }}</p>
               <span v-if="user?.isVerified" class="text-primary text-xs font-bold flex items-center gap-1 mt-1">
                 <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
@@ -36,7 +45,7 @@
           </div>
         </div>
 
-        <div class="space-y-3">
+        <div class="space-y-3" v-if="!isEditing">
           <button
             @click="router.push('/account/edit-phone')"
             class="w-full flex items-center justify-between p-4 bg-surface-container-low hover:bg-surface-container-high transition-colors rounded-xl"
@@ -82,7 +91,14 @@
           </button>
         </div>
 
-        <div class="mt-12 pt-6 border-t border-outline-variant/20">
+        <div class="mt-12 pt-6 border-t border-outline-variant/20" :class="{ 'mt-12': !isEditing, 'mt-6': isEditing }">
+          <div v-if="!isEditing" class="flex justify-end mb-4">
+            <button @click="isEditing = true" class="py-3 px-6 bg-primary text-on-primary font-bold rounded-xl hover:bg-primary/80 transition-colors">Edit Profile</button>
+          </div>
+          <div v-if="isEditing" class="flex justify-center gap-4 mb-4">
+            <button @click="cancelEdit" class="py-3 px-6 bg-surface-container-low text-on-surface-variant font-bold rounded-xl hover:bg-surface-container-high transition-colors">Cancel</button>
+            <button @click="updateUserProfile" class="py-3 px-6 bg-primary text-on-primary font-bold rounded-xl hover:bg-primary/80 transition-colors">Save</button>
+          </div>
           <button
             @click="handleLogout"
             class="w-full py-4 bg-error-container text-on-error-container font-bold rounded-xl hover:bg-error/10 transition-colors"
@@ -124,21 +140,60 @@ import { api } from '../lib/api';
 const router = useRouter();
 const user = ref<any>(null);
 const loading = ref(true);
+const isEditing = ref(false);
+const editableUser = ref<any>({}); // For temporary storage during editing
 
+// Computed property to generate initials from the current user data
 const initials = computed(() => {
-  if (!user.value?.displayName) return 'E';
-  return user.value.displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
+  // Use editableUser.displayName when editing, otherwise use user.displayName
+  const displayName = isEditing.value ? editableUser.value?.displayName : user.value?.displayName;
+  if (!displayName) return 'E';
+  return displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 });
 
 onMounted(async () => {
   try {
     user.value = await api.get('/api/users/me');
+    // Initialize editableUser with current user data when fetched
+    editableUser.value = { ...user.value };
   } catch (error) {
     console.error('Error fetching user:', error);
   } finally {
     loading.value = false;
   }
 });
+
+const updateUserProfile = async () => {
+  if (!editableUser.value || !user.value) return;
+
+  try {
+    // Prepare payload for only changed fields
+    const updatePayload: { displayName?: string } = {};
+    if (editableUser.value.displayName !== user.value.displayName) {
+      updatePayload.displayName = editableUser.value.displayName;
+    }
+
+    // If no changes, exit edit mode
+    if (Object.keys(updatePayload).length === 0) {
+      isEditing.value = false;
+      return;
+    }
+
+    const updatedUser = await api.patch('/api/users/me', updatePayload);
+    user.value = updatedUser; // Update the main user ref with the response
+    editableUser.value = { ...user.value }; // Reset editableUser to new data
+    isEditing.value = false; // Exit edit mode
+    console.log('User profile updated successfully');
+  } catch (error: any) {
+    console.error('Error updating user profile:', error);
+    alert(`Failed to update profile: ${error.message}`);
+  }
+};
+
+const cancelEdit = () => {
+  isEditing.value = false;
+  editableUser.value = { ...user.value }; // Reset to original user data
+};
 
 const handleLogout = async () => {
   try {

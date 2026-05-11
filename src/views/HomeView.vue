@@ -22,7 +22,7 @@
         <span class="material-symbols-outlined text-4xl text-primary animate-spin">progress_activity</span>
       </div>
 
-      <div v-else-if="error" class="pt-20 pb-32 px-6 max-w-2xl mx-auto">
+      <div v-else-if="error && !topDriversError" class="pt-20 pb-32 px-6 max-w-2xl mx-auto">
         <div class="bg-error-container text-on-error-container p-4 rounded-lg mb-6 text-sm font-medium">
           {{ error }}
         </div>
@@ -59,7 +59,23 @@
             <button @click="router.push('/offer-ride')" class="text-primary font-bold text-sm hover:underline">View All</button>
           </div>
 
-          <div class="bg-surface-container-low rounded-xl p-10 border-2 border-dashed border-outline-variant/30 flex flex-col items-center text-center">
+          <!-- Conditionally render the list or the empty state -->
+          <div v-if="commutes.length > 0" class="space-y-4">
+            <div v-for="commute in commutes" :key="commute.id" class="bg-surface-container-low rounded-xl p-5 border border-outline-variant/10 flex items-center justify-between">
+              <div>
+                <p class="font-bold text-on-surface">{{ commute.startPoint }} → {{ commute.destination }}</p>
+                <p class="text-xs text-on-surface-variant mt-1">{{ commute.departureTime }} · {{ commute.seatsAvailable }} seats</p>
+                <span v-if="commute.recurring" class="text-xs font-semibold text-primary-dark bg-primary-container py-1 px-2 rounded-full mt-1 inline-block">Recurring</span>
+              </div>
+              <div class="flex flex-col items-center gap-2">
+                <button @click="cancelCommute(commute.id)" class="text-error font-bold text-sm px-3 py-1 rounded-lg hover:bg-error/10 transition-colors">
+                  Cancel
+                </button>
+                <!-- TODO: Add Edit button here if needed -->
+              </div>
+            </div>
+          </div>
+          <div v-else class="bg-surface-container-low rounded-xl p-10 border-2 border-dashed border-outline-variant/30 flex flex-col items-center text-center">
             <div class="w-20 h-20 bg-surface-container-high rounded-full flex items-center justify-center mb-6">
               <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">calendar_today</span>
             </div>
@@ -77,7 +93,6 @@
             </div>
           </div>
         </section>
-
         <section class="mb-8">
           <div class="flex items-center justify-between mb-6">
             <h2 class="text-xl font-headline font-bold text-on-surface tracking-tight">My Bookings</h2>
@@ -97,8 +112,28 @@
 
         <section class="mb-12">
           <h2 class="text-xl font-headline font-bold text-on-surface tracking-tight mb-6">Top Rated in your Area</h2>
-          <div class="text-center py-8 text-on-surface-variant text-sm">
+          <div v-if="loading" class="text-center py-8 text-on-surface-variant text-sm">
+            Loading top drivers...
+          </div>
+          <div v-else-if="topDriversError" class="text-center py-8 text-error text-sm">
+            {{ topDriversError }}
+          </div>
+          <div v-else-if="!topDrivers || topDrivers.length === 0" class="text-center py-8 text-on-surface-variant text-sm">
             No verified drivers nearby yet.
+          </div>
+          <div v-else class="flex flex-col gap-4">
+            <div v-for="driver in topDrivers" :key="driver.uid" class="p-4 bg-surface-container-low rounded-xl flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow">
+              <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg">
+                {{ driver.displayName?.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2) || 'U' }}
+              </div>
+              <div class="flex-1">
+                <p class="font-bold text-on-surface">{{ driver.displayName }}</p>
+                <div class="flex items-center gap-1">
+                  <span class="material-symbols-outlined text-sm text-yellow-500" style="font-variation-settings: 'FILL' 1;">star</span>
+                  <span class="text-on-surface-variant text-sm">{{ driver.rating || 'N/A' }}</span>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </main>
@@ -136,8 +171,10 @@ const router = useRouter();
 const user = ref<any>(null);
 const commutes = ref<any[]>([]);
 const bookings = ref<any[]>([]);
+const topDrivers = ref<any[]>([]); // New ref for top drivers
 const loading = ref(true);
 const error = ref('');
+const topDriversError = ref(''); // Ref for top drivers specific error
 
 const greeting = computed(() => {
   const hour = new Date().getHours();
@@ -158,16 +195,22 @@ const initials = computed(() => {
 
 onMounted(async () => {
   try {
-    const [userData, commutesData, bookingsData] = await Promise.all([
+    const [userData, commutesData, bookingsData, topDriversData] = await Promise.all([
       api.get<any>('/api/users/me'),
       api.get<any[]>('/api/commutes/my'),
       api.get<any[]>('/api/rides/my-bookings'),
+      api.get<any[]>('/api/users/drivers/top-rated'), // Fetch top drivers
     ]);
     user.value = userData;
     commutes.value = commutesData || [];
     bookings.value = bookingsData || [];
+    topDrivers.value = topDriversData || [];
   } catch (err: any) {
     error.value = err.message || 'Failed to load data';
+    // Check if the error is specifically from fetching top drivers
+    if (err.message && err.message.includes('/api/users/drivers/top-rated')) {
+      topDriversError.value = 'Could not load top drivers.';
+    }
   } finally {
     loading.value = false;
   }

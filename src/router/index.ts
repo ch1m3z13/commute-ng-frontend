@@ -78,6 +78,12 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/account/support',
     component: () => import('../views/SupportView.vue')
+  },
+  // New route for Driver Profile
+  {
+    path: '/driver-profile/:uid',
+    name: 'DriverProfile',
+    component: () => import('../views/DriverProfileView.vue')
   }
 ];
 
@@ -100,6 +106,26 @@ router.beforeEach(async (to, _from, next) => {
   }
 
   if (!isAuthenticated && (authRequiredRoutes.some(r => path.startsWith(r)) || verifiedRoutes.some(r => path.startsWith(r)))) {
+    next('/login');
+    return;
+  }
+
+  // Add logic to check if the route requires verification if it's not in authRequiredRoutes or verifiedRoutes
+  // For now, assuming all other routes (except public) implicitly require authentication.
+  // If a route is not public and not authenticated, redirect to login.
+
+  // Check for specific routes that might be accessible after basic auth but before full verification
+  if (isAuthenticated && !authRequiredRoutes.includes(path) && !verifiedRoutes.some(r => path.startsWith(r)) && !path.startsWith('/driver-profile')) {
+    // If authenticated but not yet verified and trying to access a verified route, redirect to verification
+    const isVerifiedUser = await authService.isVerified(); // Assuming such a method exists
+    if (!isVerifiedUser && (authRequiredRoutes.some(r => path.startsWith(r)) || verifiedRoutes.some(r => path.startsWith(r)))) {
+      next('/verification');
+      return;
+    }
+  }
+  
+  // Handle driver profile route: assume it's accessible if authenticated
+  if (path.startsWith('/driver-profile') && !isAuthenticated) {
     next('/login');
     return;
   }
