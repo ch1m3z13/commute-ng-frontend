@@ -49,14 +49,14 @@
               <label class="block text-on-surface-variant font-label text-sm font-medium mb-2 tracking-wide">Work Email Address</label>
               <div class="flex items-center gap-3">
                 <input
-                  value="user@company.com"
+                  :value="userEmail"
                   class="w-full bg-stone-100/50 border-0 border-b-2 border-outline-variant py-3 px-3 text-lg text-on-surface-variant font-medium rounded-t-lg cursor-not-allowed"
                   disabled
                   type="email"
                 />
                 <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
               </div>
-              <p class="mt-2 text-[11px] text-on-surface-variant font-medium opacity-60">Identity verified via SSO</p>
+              <p class="mt-2 text-[11px] text-on-surface-variant font-medium opacity-60">Email from your account</p>
             </div>
 
             <div class="group">
@@ -93,7 +93,7 @@
               />
               <div class="mt-4 flex items-center gap-2 text-[12px] text-on-surface-variant">
                 <span class="material-symbols-outlined text-sm">lock</span>
-                <span class="font-medium">Encrypted & processed via NIMC secure gateway</span>
+                <span class="font-medium">Encrypted &amp; processed via NIMC secure gateway</span>
               </div>
             </div>
           </div>
@@ -116,11 +116,12 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { api } from '../lib/api';
-import { supabase } from '../lib/supabase';
+import { authService } from '../services/authService';
 
 const router = useRouter();
+const userEmail = ref('');
 
 const form = ref({
   fullName: '',
@@ -130,22 +131,34 @@ const form = ref({
 const loading = ref(false);
 const errorMessage = ref('');
 
+onMounted(async () => {
+  const user = authService.getCurrentUser();
+  if (user?.email) {
+    userEmail.value = user.email;
+  }
+  // Try to fetch existing profile to pre-fill
+  try {
+    const profile = await api.get<{ email: string; displayName: string; mobileNumber?: string; nin?: string }>('/api/users/me');
+    if (profile) {
+      userEmail.value = profile.email || userEmail.value;
+      form.value.fullName = profile.displayName || '';
+      form.value.mobile = profile.mobileNumber || '';
+      form.value.nin = profile.nin || '';
+    }
+  } catch {
+    // No profile yet, that's fine
+  }
+});
+
 const handleNext = async () => {
   loading.value = true;
   errorMessage.value = '';
   try {
-    const { data } = await supabase.auth.getSession();
-    const user = data.session?.user;
-    if (!user) {
-      router.push('/login');
-      return;
-    }
-
     await api.post('/api/users', {
       displayName: form.value.fullName.trim(),
       mobileNumber: form.value.mobile.trim(),
       nin: form.value.nin.trim(),
-      email: user.email,
+      email: userEmail.value,
     });
 
     router.push('/verification');

@@ -32,7 +32,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
 
 export const api = {
   async request<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
-    const token = await authService.getAccessToken();
+    const token = authService.getAccessToken();
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
@@ -55,6 +55,7 @@ export const api = {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
 
     if (response.status === 401) {
+      authService.signOut();
       window.location.href = '/login';
       throw new ApiClientError(401, 'Session expired');
     }
@@ -82,9 +83,7 @@ export const api = {
     return this.get<T>(`/api/users/${uid}`);
   },
 
-  // New function to get a specific commute by ID
   getCommuteById<T>(commuteId: string): Promise<T> {
     return this.get<T>(`/api/commutes/${commuteId}`);
   },
-};
 };

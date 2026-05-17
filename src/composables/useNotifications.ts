@@ -35,7 +35,7 @@ export function useNotifications() {
   const markAsRead = async (notificationId: string) => {
     error.value = null;
     try {
-      await api.patch(`/api/notifications/${notificationId}/read`);
+      await api.patch(`/api/notifications/${notificationId}/read`, {});
       // Update local state if needed, e.g., mark the specific notification as read or refetch count
       await fetchUnreadCount(); // Refresh unread count
       // Optionally, refetch all notifications or update local data
@@ -49,7 +49,7 @@ export function useNotifications() {
   const markAllAsRead = async () => {
     error.value = null;
     try {
-      await api.patch('/api/notifications/read-all');
+      await api.patch('/api/notifications/read-all', {});
       // Update local state
       await fetchUnreadCount(); // Refresh unread count
       await fetchAllNotifications(); // Refetch all to reflect read status visually

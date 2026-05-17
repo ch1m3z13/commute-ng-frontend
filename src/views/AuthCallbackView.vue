@@ -15,7 +15,7 @@
             CommuteNG
           </h1>
           <p class="text-on-surface-variant text-sm tracking-wide opacity-70 animate-fade-in-up">
-            Completing sign in...
+            Loading...
           </p>
         </div>
       </main>
@@ -27,26 +27,16 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { supabase } from '../lib/supabase';
+import { authService } from '../services/authService';
 
 const router = useRouter();
 
 onMounted(() => {
-  supabase.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_IN' && session) {
-      router.replace('/home');
-    } else if (event === 'SIGNED_OUT') {
-      router.replace('/login');
-    }
-  });
-
-  supabase.auth.getSession().then(({ data: { session } }) => {
-    if (session) {
-      router.replace('/home');
-    } else {
-      router.replace('/login');
-    }
-  });
+  if (authService.isAuthenticated()) {
+    router.replace('/home');
+  } else {
+    router.replace('/login');
+  }
 });
 </script>
 

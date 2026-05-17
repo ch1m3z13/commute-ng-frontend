@@ -1,62 +1,86 @@
-import { supabase } from '../lib/supabase';
-import type { User, Session } from '@supabase/supabase-js';
+const TOKEN_KEY = 'commute_ng_token';
+
+interface TokenPayload {
+  uid: string;
+  email?: string;
+  exp?: number;
+}
+
+function decodeToken(token: string): TokenPayload | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(atob(parts[1]));
+    return payload;
+  } catch {
+    return null;
+  }
+}
 
 export const authService = {
-  async signInWithGoogle(): Promise<void> {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
+  async signUp(email: string, password: string, displayName: string): Promise<void> {
+    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/users/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, displayName }),
     });
-    if (error) throw error;
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Registration failed' }));
+      throw new Error(err.error || 'Registration failed');
+    }
+    const data = await res.json();
+    localStorage.setItem(TOKEN_KEY, data.token);
+  },
+
+  async signIn(email: string, password: string): Promise<void> {
+    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/users/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Login failed' }));
+      throw new Error(err.error || 'Login failed');
+    }
+    const data = await res.json();
+    localStorage.setItem(TOKEN_KEY, data.token);
+  },
+
+  async signInWithGoogle(): Promise<void> {
+    // For MVP: redirect to backend OAuth endpoint (to be implemented)
+    // window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/auth/google`;
+    throw new Error('Google sign-in coming soon. Use email/password.');
   },
 
   async signInWithLinkedIn(): Promise<void> {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'linkedin',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    if (error) throw error;
+    // For MVP: redirect to backend OAuth endpoint (to be implemented)
+    // window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/auth/linkedin`;
+    throw new Error('LinkedIn sign-in coming soon. Use email/password.');
   },
 
   async signOut(): Promise<void> {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
+    localStorage.removeItem(TOKEN_KEY);
   },
 
-  async getSession(): Promise<Session | null> {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    return session;
+  getAccessToken(): string | null {
+    return localStorage.getItem(TOKEN_KEY);
   },
 
-  async getAccessToken(): Promise<string | null> {
-    const session = await this.getSession();
-    return session?.access_token ?? null;
+  isAuthenticated(): boolean {
+    const token = this.getAccessToken();
+    if (!token) return false;
+    const payload = decodeToken(token);
+    if (!payload) return false;
+    if (payload.exp && payload.exp * 1000 < Date.now()) {
+      localStorage.removeItem(TOKEN_KEY);
+      return false;
+    }
+    return true;
   },
 
-  async isAuthenticated(): Promise<boolean> {
-    const session = await this.getSession();
-    return session !== null;
-  },
-
-  onAuthStateChange(callback: (user: User | null) => void): () => void {
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      callback(session?.user ?? null);
-    });
-    return () => subscription.unsubscribe();
-  },
-
-  async getCurrentUser(): Promise<User | null> {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    return user;
+  getCurrentUser(): TokenPayload | null {
+    const token = this.getAccessToken();
+    if (!token) return null;
+    return decodeToken(token);
   },
 };
