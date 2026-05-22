@@ -149,13 +149,14 @@ import { useRouter } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import { api } from '../lib/api';
+import type { UserProfile, Commute, Booking, User } from '../types/api';
 
 const router = useRouter();
 
-const user = ref<any>(null);
-const commutes = ref<any[]>([]);
-const bookings = ref<any[]>([]);
-const topDrivers = ref<any[]>([]); // New ref for top drivers
+const user = ref<UserProfile | null>(null);
+const commutes = ref<Commute[]>([]);
+const bookings = ref<Booking[]>([]);
+const topDrivers = ref<User[]>([]);
 const loading = ref(true);
 const error = ref('');
 const topDriversError = ref(''); // Ref for top drivers specific error
@@ -185,25 +186,38 @@ function cancelCommute(commuteId: string): void {
 }
 
 onMounted(async () => {
-  try {
-    const [userData, commutesData, bookingsData, topDriversData] = await Promise.all([
-      api.get<any>('/api/users/me'),
-      api.get<any[]>('/api/commutes/my'),
-      api.get<any[]>('/api/rides/my-bookings'),
-      api.get<any[]>('/api/users/drivers/top-rated'),
-    ]);
-    user.value = userData;
-    commutes.value = commutesData || [];
-    bookings.value = bookingsData || [];
-    topDrivers.value = topDriversData || [];
-  } catch (err: any) {
-    error.value = err.message || 'Failed to load data';
-    if (err.message && err.message.includes('/api/users/drivers/top-rated')) {
-      topDriversError.value = 'Could not load top drivers.';
-    }
-  } finally {
-    loading.value = false;
+  loading.value = true;
+
+  const results = await Promise.allSettled([
+    api.get<{ user: UserProfile }>('/api/users/me'),
+    api.get<Commute[]>('/api/commutes/my'),
+    api.get<Booking[]>('/api/rides/my-bookings'),
+    api.get<User[]>('/api/users/drivers/top-rated'),
+  ]);
+
+  const [userResult, commutesResult, bookingsResult, topDriversResult] = results;
+
+  if (userResult.status === 'fulfilled') {
+    user.value = userResult.value?.user ?? userResult.value;
+  } else {
+    error.value = userResult.reason?.message || 'Failed to load profile';
   }
+
+  if (commutesResult.status === 'fulfilled') {
+    commutes.value = commutesResult.value || [];
+  }
+
+  if (bookingsResult.status === 'fulfilled') {
+    bookings.value = bookingsResult.value || [];
+  }
+
+  if (topDriversResult.status === 'fulfilled') {
+    topDrivers.value = topDriversResult.value || [];
+  } else if (topDriversResult.status === 'rejected') {
+    topDriversError.value = topDriversResult.reason?.message || 'Could not load top drivers.';
+  }
+
+  loading.value = false;
 });
 </script>
 

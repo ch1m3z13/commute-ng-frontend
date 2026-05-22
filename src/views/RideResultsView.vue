@@ -173,15 +173,21 @@ const error = ref('');
 const matches = ref<CommuteMatch[]>([]);
 
 const query = ref({
-  pickupLat: parseFloat(route.query.pickupLat as string) || 0,
-  pickupLng: parseFloat(route.query.pickupLng as string) || 0,
-  destLat: parseFloat(route.query.destLat as string) || 0,
-  destLng: parseFloat(route.query.destLng as string) || 0,
+  pickupLat: parseFloat(route.query.pickupLat as string),
+  pickupLng: parseFloat(route.query.pickupLng as string),
+  destLat: parseFloat(route.query.destLat as string),
+  destLng: parseFloat(route.query.destLng as string),
   pickup: (route.query.pickup as string) || '',
   destination: (route.query.destination as string) || '',
   shift: (route.query.shift as string) || 'morning',
   time: (route.query.time as string) || '08:00 AM'
 });
+
+function hasValidCoords(): boolean {
+  const { pickupLat, pickupLng, destLat, destLng } = query.value;
+  return !isNaN(pickupLat) && !isNaN(pickupLng) && !isNaN(destLat) && !isNaN(destLng)
+    && pickupLat !== 0 && pickupLng !== 0 && destLat !== 0 && destLng !== 0;
+}
 
 function matchScoreToPercent(score: number): number {
   return Math.max(0, Math.min(100, Math.round(100 - (score / 50))));
@@ -209,6 +215,12 @@ function getMatchQualityClass(score: number): string {
 }
 
 onMounted(async () => {
+  if (!hasValidCoords()) {
+    error.value = 'Invalid search coordinates. Please try a new search.';
+    loading.value = false;
+    return;
+  }
+
   try {
     const data = await api.searchCommutes<SearchCommutesResponse>({
       pickupLat: query.value.pickupLat,
@@ -219,8 +231,8 @@ onMounted(async () => {
       shift: query.value.shift,
     });
     matches.value = data.matches || [];
-  } catch (err: any) {
-    error.value = err.message || 'Failed to load matches';
+  } catch (err: unknown) {
+    error.value = err instanceof Error ? err.message : 'Failed to load matches';
   } finally {
     loading.value = false;
   }
@@ -234,8 +246,8 @@ const requestRide = async (match: CommuteMatch) => {
       detourMeters: match.totalDetourMeters,
     });
     router.push('/my-bookings');
-  } catch (err: any) {
-    error.value = err.message || 'Failed to request ride';
+  } catch (err: unknown) {
+    error.value = err instanceof Error ? err.message : 'Failed to request ride';
   }
 };
 </script>

@@ -294,6 +294,8 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 import { api } from '../lib/api';
+import { geocodeAddress, GeocodingError } from '../lib/geocoding';
+import type { GeocodeResult } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 
@@ -334,22 +336,12 @@ const commute = ref({
   timeFlexibilityMinutes: 30,
 });
 
-const startSuggestions = ref<Array<{ displayName: string; lat: number; lng: number }>>([]);
-const destSuggestions = ref<Array<{ displayName: string; lat: number; lng: number }>>([]);
+const startSuggestions = ref<GeocodeResult[]>([]);
+const destSuggestions = ref<GeocodeResult[]>([]);
 const showStartSuggestions = ref(false);
 const showDestSuggestions = ref(false);
 let startDebounce: ReturnType<typeof setTimeout> | null = null;
 let destDebounce: ReturnType<typeof setTimeout> | null = null;
-
-async function geocodeAddress(query: string): Promise<Array<{ displayName: string; lat: number; lng: number }>> {
-  if (query.length < 3) return [];
-  try {
-    const result = await api.geocode<{ lat: number; lng: number; displayName: string }>(query);
-    return [result];
-  } catch {
-    return [];
-  }
-}
 
 function onStartInput() {
   commute.value.startLat = null;
@@ -371,7 +363,7 @@ function onDestInput() {
   }, 400);
 }
 
-function selectStart(s: { displayName: string; lat: number; lng: number }) {
+function selectStart(s: GeocodeResult) {
   commute.value.startPoint = s.displayName;
   commute.value.startLat = s.lat;
   commute.value.startLng = s.lng;
@@ -379,7 +371,7 @@ function selectStart(s: { displayName: string; lat: number; lng: number }) {
   startSuggestions.value = [];
 }
 
-function selectDest(s: { displayName: string; lat: number; lng: number }) {
+function selectDest(s: GeocodeResult) {
   commute.value.destination = s.displayName;
   commute.value.destLat = s.lat;
   commute.value.destLng = s.lng;
@@ -498,8 +490,14 @@ const handlePublish = async () => {
       await api.post('/api/commutes', payload);
       router.push('/home');
     }
-  } catch (err: any) {
-    errorMessage.value = err.message || 'Failed to publish commute';
+  } catch (err: unknown) {
+    if (err instanceof GeocodingError) {
+      errorMessage.value = err.message;
+    } else if (err instanceof Error) {
+      errorMessage.value = err.message || 'Failed to publish commute';
+    } else {
+      errorMessage.value = 'Failed to publish commute';
+    }
     submitting.value = false;
   }
 };

@@ -5,6 +5,7 @@ export interface User {
   displayName: string;
   photoURL?: string | null;
   phoneNumber?: string | null;
+  rating?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -60,6 +61,8 @@ export interface Commute {
   carMake: string;
   carModel: string;
   plateNumber: string;
+  recurring?: boolean;
+  daysOfWeek?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -170,4 +173,15 @@ export interface UpdateProfileResponse {
 
 export interface GetUserResponse {
   user: User;
+}
+
+// Geocoding
+export interface GeocodeResult {
+  displayName: string;
+  lat: number;
+  lng: number;
+}
+
+export interface GeocodeResponse {
+  results: GeocodeResult[];
 }
