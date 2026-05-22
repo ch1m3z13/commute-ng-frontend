@@ -1,16 +1,9 @@
 <template>
   <ion-page>
-    <header class="bg-white/80 backdrop-blur-md fixed top-0 w-full z-50 shadow-sm shadow-black/5 flex justify-between items-center px-6 h-16">
-      <div class="flex items-center gap-3">
-        <button @click="router.back()" class="p-2 -ml-2 rounded-xl hover:bg-stone-100/50 transition-colors active:scale-95 duration-200">
-          <span class="material-symbols-outlined text-primary">arrow_back</span>
-        </button>
-        <span class="text-xl font-extrabold tracking-tighter text-primary font-headline">CommuteNG</span>
-      </div>
-    </header>
+    <AppPageHeader title="Offer Ride" />
 
     <ion-content class="ion-padding">
-      <main class="pt-24 px-6 max-w-2xl mx-auto pb-32">
+      <main class="pt-20 px-6 max-w-2xl mx-auto pb-32">
         <section class="mb-12">
           <span class="text-primary font-headline font-bold tracking-widest text-[10px] uppercase">Executive Commute</span>
           <h2 class="text-4xl font-headline font-extrabold text-on-surface tracking-tighter mt-2 leading-none">
@@ -35,23 +28,47 @@
               <div class="space-y-8">
                 <div>
                   <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase mb-1">Start Point</label>
-                  <input
-                    v-model="commute.startPoint"
-                    class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim font-medium py-2 transition-colors"
-                    placeholder="Enter pickup location"
-                    type="text"
-                    required
-                  />
+                  <div class="relative">
+                    <input
+                      v-model="commute.startPoint"
+                      @input="onStartInput"
+                      @focus="showStartSuggestions = true"
+                      @blur="hideStartSuggestions"
+                      class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim font-medium py-2 transition-colors"
+                      placeholder="e.g. 12 Aso Drive, Maitama, Abuja"
+                      type="text"
+                      autocomplete="off"
+                      required
+                    />
+                    <div v-if="showStartSuggestions && startSuggestions.length > 0" class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto">
+                      <button v-for="(s, i) in startSuggestions" :key="i" @mousedown.prevent="selectStart(s)" class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0">
+                        <span class="material-symbols-outlined text-primary text-sm align-middle mr-2">location_on</span>
+                        {{ s.displayName }}
+                      </button>
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase mb-1">Final Destination</label>
-                  <input
-                    v-model="commute.destination"
-                    class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim font-medium py-2 transition-colors"
-                    placeholder="Where are you heading?"
-                    type="text"
-                    required
-                  />
+                  <div class="relative">
+                    <input
+                      v-model="commute.destination"
+                      @input="onDestInput"
+                      @focus="showDestSuggestions = true"
+                      @blur="hideDestSuggestions"
+                      class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim font-medium py-2 transition-colors"
+                      placeholder="e.g. NAFDAC Headquarters, Wuse, Abuja"
+                      type="text"
+                      autocomplete="off"
+                      required
+                    />
+                    <div v-if="showDestSuggestions && destSuggestions.length > 0" class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto">
+                      <button v-for="(s, i) in destSuggestions" :key="i" @mousedown.prevent="selectDest(s)" class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0">
+                        <span class="material-symbols-outlined text-primary text-sm align-middle mr-2">location_on</span>
+                        {{ s.displayName }}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -149,6 +166,48 @@
               </div>
             </div>
 
+            <div class="space-y-6">
+              <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase">Matching Preferences</label>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs text-on-surface-variant">Pickup Radius</span>
+                  <span class="text-xs font-bold text-primary">{{ formatRadius(commute.pickupRadiusMeters) }}</span>
+                </div>
+                <input
+                  type="range"
+                  v-model.number="commute.pickupRadiusMeters"
+                  min="500"
+                  max="5000"
+                  step="250"
+                  class="w-full h-2 bg-surface-container-high rounded-lg appearance-none cursor-pointer accent-primary"
+                />
+                <div class="flex justify-between text-[10px] text-on-surface-variant mt-1">
+                  <span>500m (strict)</span>
+                  <span>5km (flexible)</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs text-on-surface-variant">Time Flexibility</span>
+                  <span class="text-xs font-bold text-primary">±{{ commute.timeFlexibilityMinutes }} min</span>
+                </div>
+                <input
+                  type="range"
+                  v-model.number="commute.timeFlexibilityMinutes"
+                  min="5"
+                  max="120"
+                  step="5"
+                  class="w-full h-2 bg-surface-container-high rounded-lg appearance-none cursor-pointer accent-primary"
+                />
+                <div class="flex justify-between text-[10px] text-on-surface-variant mt-1">
+                  <span>±5 min</span>
+                  <span>±2 hours</span>
+                </div>
+              </div>
+            </div>
+
             <div class="pt-2">
               <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase mb-4">Vehicle Details</label>
               <div class="grid grid-cols-2 gap-4">
@@ -225,24 +284,7 @@
         </section>
       </main>
 
-      <nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 backdrop-blur-xl z-50 rounded-t-2xl shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
-        <a @click.prevent="router.push('/home')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">home</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Home</span>
-        </a>
-        <a @click.prevent="router.push('/find-ride')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">search</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Find Ride</span>
-        </a>
-        <a @click.prevent="router.push('/offer-ride')" class="flex flex-col items-center justify-center text-primary bg-primary/5 rounded-xl px-3 py-1 transition-all" href="#">
-          <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">directions_car</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Offer Ride</span>
-        </a>
-        <a @click.prevent="router.push('/account')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">person</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Profile</span>
-        </a>
-      </nav>
+      <AppBottomNav />
     </ion-content>
   </ion-page>
 </template>
@@ -252,6 +294,8 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 import { api } from '../lib/api';
+import AppBottomNav from '../components/AppBottomNav.vue';
+import AppPageHeader from '../components/AppPageHeader.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -272,7 +316,11 @@ const weekDays = [
 
 const commute = ref({
   startPoint: '',
+  startLat: null as number | null,
+  startLng: null as number | null,
   destination: '',
+  destLat: null as number | null,
+  destLng: null as number | null,
   departureTime: '',
   seatsAvailable: 3,
   carMake: '',
@@ -281,8 +329,76 @@ const commute = ref({
   plateNumber: '',
   shift: 'morning',
   recurring: false,
-  daysOfWeek: [] as string[]
+  daysOfWeek: [] as string[],
+  pickupRadiusMeters: 2000,
+  timeFlexibilityMinutes: 30,
 });
+
+const startSuggestions = ref<Array<{ displayName: string; lat: number; lng: number }>>([]);
+const destSuggestions = ref<Array<{ displayName: string; lat: number; lng: number }>>([]);
+const showStartSuggestions = ref(false);
+const showDestSuggestions = ref(false);
+let startDebounce: ReturnType<typeof setTimeout> | null = null;
+let destDebounce: ReturnType<typeof setTimeout> | null = null;
+
+async function geocodeAddress(query: string): Promise<Array<{ displayName: string; lat: number; lng: number }>> {
+  if (query.length < 3) return [];
+  try {
+    const result = await api.geocode<{ lat: number; lng: number; displayName: string }>(query);
+    return [result];
+  } catch {
+    return [];
+  }
+}
+
+function onStartInput() {
+  commute.value.startLat = null;
+  commute.value.startLng = null;
+  if (startDebounce) clearTimeout(startDebounce);
+  startDebounce = setTimeout(async () => {
+    startSuggestions.value = await geocodeAddress(commute.value.startPoint);
+    showStartSuggestions.value = startSuggestions.value.length > 0;
+  }, 400);
+}
+
+function onDestInput() {
+  commute.value.destLat = null;
+  commute.value.destLng = null;
+  if (destDebounce) clearTimeout(destDebounce);
+  destDebounce = setTimeout(async () => {
+    destSuggestions.value = await geocodeAddress(commute.value.destination);
+    showDestSuggestions.value = destSuggestions.value.length > 0;
+  }, 400);
+}
+
+function selectStart(s: { displayName: string; lat: number; lng: number }) {
+  commute.value.startPoint = s.displayName;
+  commute.value.startLat = s.lat;
+  commute.value.startLng = s.lng;
+  showStartSuggestions.value = false;
+  startSuggestions.value = [];
+}
+
+function selectDest(s: { displayName: string; lat: number; lng: number }) {
+  commute.value.destination = s.displayName;
+  commute.value.destLat = s.lat;
+  commute.value.destLng = s.lng;
+  showDestSuggestions.value = false;
+  destSuggestions.value = [];
+}
+
+function hideStartSuggestions() {
+  setTimeout(() => { showStartSuggestions.value = false; }, 200);
+}
+
+function hideDestSuggestions() {
+  setTimeout(() => { showDestSuggestions.value = false; }, 200);
+}
+
+function formatRadius(meters: number): string {
+  if (meters >= 1000) return `${(meters / 1000).toFixed(1)}km`;
+  return `${meters}m`;
+}
 
 const toggleDay = (day: string) => {
   const idx = commute.value.daysOfWeek.indexOf(day);
@@ -297,23 +413,31 @@ onMounted(async () => {
   const commuteId = route.params.commuteId as string;
   if (commuteId) {
     try {
-      const data = await api.getCommuteById(commuteId);
-      // Populate form with existing data
+      const data = await api.getCommuteById<Record<string, unknown>>(commuteId);
       commute.value = {
-        ...data,
-        // Ensure daysOfWeek is correctly formatted if it comes as an array or string
-        daysOfWeek: Array.isArray(data.daysOfWeek) ? data.daysOfWeek : (data.daysOfWeek ? data.daysOfWeek.split(',') : []),
-        seatsAvailable: data.seatsAvailable || 3, // Default if not provided
-        shift: data.shift || 'morning', // Default if not provided
-        recurring: data.recurring || false // Default if not provided
+        startPoint: (data.startPoint as string) || '',
+        startLat: (data.startLat as number) || null,
+        startLng: (data.startLng as number) || null,
+        destination: (data.destination as string) || '',
+        destLat: (data.destLat as number) || null,
+        destLng: (data.destLng as number) || null,
+        departureTime: (data.departureTime as string) || '',
+        seatsAvailable: Number(data.seatsAvailable) || 3,
+        carMake: (data.carMake as string) || '',
+        carModel: (data.carModel as string) || '',
+        carYear: (data.carYear as string) || '',
+        plateNumber: (data.plateNumber as string) || '',
+        shift: (data.shift as string) || 'morning',
+        recurring: Boolean(data.recurring),
+        daysOfWeek: Array.isArray(data.daysOfWeek) ? data.daysOfWeek : (data.daysOfWeek ? String(data.daysOfWeek).split(',') : []),
+        pickupRadiusMeters: Number(data.pickupRadiusMeters) || 2000,
+        timeFlexibilityMinutes: Number(data.timeFlexibilityMinutes) || 30,
       };
-      // Handle potential empty fields or defaults
       if (!commute.value.departureTime) commute.value.departureTime = '08:00';
       if (!commute.value.carMake) commute.value.carMake = '';
       if (!commute.value.carModel) commute.value.carModel = '';
       if (!commute.value.carYear) commute.value.carYear = '';
       if (!commute.value.plateNumber) commute.value.plateNumber = '';
-
     } catch (err: any) {
       errorMessage.value = err.message || 'Failed to load commute details.';
     }
@@ -324,10 +448,35 @@ const handlePublish = async () => {
   submitting.value = true;
   errorMessage.value = '';
   try {
+    if (!commute.value.startLat || !commute.value.startLng) {
+      const startResults = await geocodeAddress(commute.value.startPoint);
+      if (startResults.length === 0) {
+        errorMessage.value = 'Could not locate start address. Please be more specific.';
+        submitting.value = false;
+        return;
+      }
+      commute.value.startLat = startResults[0].lat;
+      commute.value.startLng = startResults[0].lng;
+    }
+    if (!commute.value.destLat || !commute.value.destLng) {
+      const destResults = await geocodeAddress(commute.value.destination);
+      if (destResults.length === 0) {
+        errorMessage.value = 'Could not locate destination address. Please be more specific.';
+        submitting.value = false;
+        return;
+      }
+      commute.value.destLat = destResults[0].lat;
+      commute.value.destLng = destResults[0].lng;
+    }
+
     const commuteId = route.params.commuteId as string;
     const payload = {
       startPoint: commute.value.startPoint,
+      startLat: commute.value.startLat,
+      startLng: commute.value.startLng,
       destination: commute.value.destination,
+      destLat: commute.value.destLat,
+      destLng: commute.value.destLng,
       departureTime: commute.value.departureTime,
       seatsAvailable: commute.value.seatsAvailable,
       carMake: commute.value.carMake,
@@ -337,15 +486,15 @@ const handlePublish = async () => {
       shift: commute.value.shift,
       recurring: commute.value.recurring,
       daysOfWeek: commute.value.daysOfWeek,
-      type: 'offer', // Assuming this is standard for offers
+      type: 'offer',
+      pickupRadiusMeters: commute.value.pickupRadiusMeters,
+      timeFlexibilityMinutes: commute.value.timeFlexibilityMinutes,
     };
 
     if (commuteId) {
-      // Update existing commute
       await api.patch(`/api/commutes/${commuteId}`, payload);
-      router.push('/home'); // Or wherever appropriate after editing
+      router.push('/home');
     } else {
-      // Create new commute
       await api.post('/api/commutes', payload);
       router.push('/home');
     }

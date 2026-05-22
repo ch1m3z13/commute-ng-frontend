@@ -115,7 +115,15 @@ const handleSignIn = async () => {
   errorMessage.value = '';
   try {
     await authService.signIn(form.email.trim(), form.password);
-    router.replace('/setup-identity');
+
+    // Check if user is recovering from session expiry
+    const recoveryUrl = sessionStorage.getItem('sessionRecoveryUrl');
+    if (recoveryUrl) {
+      sessionStorage.removeItem('sessionRecoveryUrl');
+      router.replace(recoveryUrl);
+    } else {
+      router.replace('/setup-identity');
+    }
   } catch (error: any) {
     errorMessage.value = error.message || 'Sign-in failed. Please try again.';
     loading.value = false;
@@ -127,6 +135,9 @@ const handleSignUp = async () => {
   errorMessage.value = '';
   try {
     await authService.signUp(form.email.trim(), form.password, form.displayName.trim());
+
+    // Clear any recovery URL for new sign-ups
+    sessionStorage.removeItem('sessionRecoveryUrl');
     router.replace('/setup-identity');
   } catch (error: any) {
     errorMessage.value = error.message || 'Registration failed. Please try again.';

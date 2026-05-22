@@ -1,16 +1,9 @@
 <template>
   <ion-page>
-    <header class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm shadow-black/5 flex justify-between items-center px-6 h-16">
-      <div class="flex items-center gap-3">
-        <button @click="router.back()" class="p-2 -ml-2 rounded-xl hover:bg-stone-100/50 transition-colors active:scale-95 duration-200">
-          <span class="material-symbols-outlined text-primary">arrow_back</span>
-        </button>
-        <span class="text-xl font-extrabold tracking-tighter text-primary font-headline">CommuteNG</span>
-      </div>
-    </header>
+    <AppPageHeader title="Verify Your Identity" />
 
     <ion-content class="ion-padding">
-      <main class="pt-20 pb-12 px-6 max-w-2xl mx-auto">
+      <main class="pt-20 pb-32 px-6 max-w-2xl mx-auto">
         <div class="mb-10 text-center">
           <h1 class="text-4xl font-headline font-extrabold tracking-tight text-on-surface mb-3">
             Verify Your Identity
@@ -55,6 +48,8 @@
           </div>
         </div>
       </main>
+
+      <AppBottomNav />
     </ion-content>
   </ion-page>
 </template>
@@ -64,9 +59,15 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
 import { api } from '../lib/api';
+import AppBottomNav from '../components/AppBottomNav.vue';
+import AppPageHeader from '../components/AppPageHeader.vue';
+
+interface VerificationStatus {
+  isVerified: boolean;
+}
 
 const router = useRouter();
-const verificationStatus = ref<any>(null);
+const verificationStatus = ref<VerificationStatus | null>(null);
 const loading = ref(true);
 const error = ref<string | null>(null);
 
@@ -74,12 +75,10 @@ const fetchVerificationStatus = async () => {
   error.value = null;
   loading.value = true;
   try {
-    // This will call GET /api/verification/status
-    const data = await api.get('/api/verification/status');
+    const data = await api.get<VerificationStatus>('/api/verification/status');
     verificationStatus.value = data;
 
-    // Redirect if already verified
-    if (data && data.isVerified) {
+    if (data.isVerified) {
       router.push('/home');
     }
   } catch (err: any) {

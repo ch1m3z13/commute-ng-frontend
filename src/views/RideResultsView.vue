@@ -1,22 +1,15 @@
 <template>
   <ion-page>
-    <header class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm shadow-black/5 flex justify-between items-center px-6 h-16">
-      <div class="flex items-center gap-3">
-        <button @click="router.back()" class="p-2 -ml-2 rounded-xl hover:bg-stone-100/50 transition-colors active:scale-95 duration-200">
-          <span class="material-symbols-outlined text-primary">arrow_back</span>
-        </button>
-        <span class="text-xl font-extrabold tracking-tighter text-primary font-headline">CommuteNG</span>
-      </div>
-    </header>
+    <AppPageHeader title="Ride Results" />
 
     <ion-content class="ion-padding">
       <main class="pt-20 px-6 max-w-2xl mx-auto pb-32">
         <section class="mb-8">
           <h1 class="text-3xl font-headline font-extrabold tracking-tight text-primary leading-tight mb-1">
-            Available Rides
+            {{ matches.length }} Match{{ matches.length !== 1 ? 'es' : '' }} Found
           </h1>
           <p class="text-on-surface-variant text-sm">
-            {{ query.from }} → {{ query.to }}
+            {{ query.pickup }} → {{ query.destination }}
           </p>
           <p class="text-on-surface-variant/60 text-xs mt-1">
             {{ query.shift === 'morning' ? 'Morning' : 'Evening' }} · Arrive by {{ query.time }}
@@ -46,13 +39,13 @@
           </button>
         </div>
 
-        <div v-else-if="rides.length === 0" class="text-center py-16">
+        <div v-else-if="matches.length === 0" class="text-center py-16">
           <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
             <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">search_off</span>
           </div>
-          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No rides found</h3>
+          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No matches found</h3>
           <p class="text-on-surface-variant text-sm max-w-xs mx-auto">
-            No verified drivers are offering rides on this route right now. Try again later or check back in a few hours.
+            No verified drivers have routes that include your pickup and destination. Try adjusting your search or check back later.
           </p>
           <button
             @click="router.back()"
@@ -64,17 +57,37 @@
 
         <div v-else class="space-y-4">
           <div
-            v-for="ride in rides"
-            :key="ride.id"
+            v-for="match in matches"
+            :key="match.commute.id"
             class="bg-surface-container-low rounded-xl p-5 border border-outline-variant/10 hover:border-primary/20 transition-all"
           >
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span
+                  class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider"
+                  :class="getMatchQualityClass(match.matchScore)"
+                >
+                  {{ getMatchQualityLabel(match.matchScore) }}
+                </span>
+                <span class="text-[10px] text-on-surface-variant font-medium">
+                  {{ matchScoreToPercent(match.matchScore) }}% match
+                </span>
+              </div>
+              <div class="text-[10px] text-on-surface-variant flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">route</span>
+                +{{ formatDistance(match.totalDetourMeters) }} detour
+              </div>
+            </div>
+
             <div class="flex items-start gap-4 mb-4">
-              <router-link :to="{ name: 'DriverProfile', params: { uid: ride.authorId } }" class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high shrink-0 flex items-center justify-center text-on-surface-variant font-bold text-lg cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all">
-                {{ ride.authorName?.charAt(0) || 'D' }}
+              <router-link :to="{ name: 'DriverProfile', params: { uid: match.commute.authorUid } }" class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high shrink-0 flex items-center justify-center text-on-surface-variant font-bold text-lg cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all">
+                {{ match.commute.authorName?.charAt(0) || 'D' }}
               </router-link>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 mb-0.5">
-                  <router-link :to="{ name: 'DriverProfile', params: { uid: ride.authorId } }" class="font-bold text-on-surface truncate cursor-pointer hover:underline">{{ ride.authorName || 'Verified Driver' }}</router-link>
+                  <router-link :to="{ name: 'DriverProfile', params: { uid: match.commute.authorUid } }" class="font-bold text-on-surface truncate cursor-pointer hover:underline">
+                    {{ match.commute.authorName || 'Verified Driver' }}
+                  </router-link>
                   <span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
                 </div>
                 <div class="flex items-center gap-1">
@@ -92,28 +105,43 @@
               </div>
               <div class="flex-1 text-sm space-y-1">
                 <div class="flex justify-between">
-                  <span class="text-on-surface font-medium">{{ ride.startPoint }}</span>
-                  <span class="text-on-surface-variant">{{ ride.departureTime }}</span>
+                  <span class="text-on-surface font-medium">{{ match.commute.startPoint }}</span>
+                  <span class="text-on-surface-variant">{{ match.commute.departureTime }}</span>
                 </div>
                 <div class="h-[1px] bg-dashed border-t border-outline-variant/30 mx-auto w-4"></div>
                 <div class="flex justify-between">
-                  <span class="text-on-surface font-medium">{{ ride.destination }}</span>
+                  <span class="text-on-surface font-medium">{{ match.commute.destination }}</span>
                   <span class="text-primary font-bold text-xs flex items-center gap-1">
                     <span class="material-symbols-outlined text-sm">airline_seat_recline_normal</span>
-                    {{ ride.seatsAvailable }} seat{{ ride.seatsAvailable !== 1 ? 's' : '' }}
+                    {{ match.seatsRemaining }} seat{{ match.seatsRemaining !== 1 ? 's' : '' }} left
                   </span>
                 </div>
               </div>
             </div>
 
+            <div class="flex items-center gap-4 mb-4 text-[11px] text-on-surface-variant">
+              <div class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm text-green-600">my_location</span>
+                Pickup: +{{ formatDistance(match.pickupDetourMeters) }}
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm text-red-500">location_on</span>
+                Dropoff: +{{ formatDistance(match.dropoffDetourMeters) }}
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">schedule</span>
+                {{ match.timeDeltaMinutes === 0 ? 'On time' : `±${match.timeDeltaMinutes} min` }}
+              </div>
+            </div>
+
             <div class="flex items-center justify-between">
               <div class="text-xs text-on-surface-variant">
-                <span class="font-semibold">{{ ride.carYear }} {{ ride.carMake }} {{ ride.carModel }}</span>
+                <span class="font-semibold">{{ match.commute.carYear }} {{ match.commute.carMake }} {{ match.commute.carModel }}</span>
                 <span class="mx-1">·</span>
-                <span>{{ ride.plateNumber }}</span>
+                <span>{{ match.commute.plateNumber }}</span>
               </div>
               <button
-                @click="requestRide(ride)"
+                @click="requestRide(match)"
                 class="px-5 py-2.5 bg-gradient-to-br from-primary to-primary-container text-white rounded-lg font-bold text-sm shadow-md shadow-primary/20 active:scale-95 transition-all flex items-center gap-2"
               >
                 <span class="material-symbols-outlined text-sm">send</span>
@@ -124,24 +152,7 @@
         </div>
       </main>
 
-      <nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.06)] z-50 rounded-t-2xl">
-        <a @click.prevent="router.push('/home')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">home</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Home</span>
-        </a>
-        <a @click.prevent="router.push('/find-ride')" class="flex flex-col items-center justify-center text-primary bg-primary/5 rounded-xl px-3 py-1 transition-all" href="#">
-          <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">search</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Find Ride</span>
-        </a>
-        <a @click.prevent="router.push('/offer-ride')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">directions_car</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Offer Ride</span>
-        </a>
-        <a @click.prevent="router.push('/account')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">person</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Profile</span>
-        </a>
-      </nav>
+      <AppBottomNav />
     </ion-content>
   </ion-page>
 </template>
@@ -151,40 +162,77 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, onMounted } from 'vue';
 import { api } from '../lib/api';
+import AppBottomNav from '../components/AppBottomNav.vue';
+import AppPageHeader from '../components/AppPageHeader.vue';
+import type { CommuteMatch, SearchCommutesResponse } from '../types/api';
 
 const router = useRouter();
 const route = useRoute();
 const loading = ref(true);
 const error = ref('');
-const rides = ref<any[]>([]);
+const matches = ref<CommuteMatch[]>([]);
 
 const query = ref({
-  from: route.query.from as string || '',
-  to: route.query.to as string || '',
-  shift: route.query.shift as string || 'morning',
-  time: route.query.time as string || '08:00 AM'
+  pickupLat: parseFloat(route.query.pickupLat as string) || 0,
+  pickupLng: parseFloat(route.query.pickupLng as string) || 0,
+  destLat: parseFloat(route.query.destLat as string) || 0,
+  destLng: parseFloat(route.query.destLng as string) || 0,
+  pickup: (route.query.pickup as string) || '',
+  destination: (route.query.destination as string) || '',
+  shift: (route.query.shift as string) || 'morning',
+  time: (route.query.time as string) || '08:00 AM'
 });
+
+function matchScoreToPercent(score: number): number {
+  return Math.max(0, Math.min(100, Math.round(100 - (score / 50))));
+}
+
+function formatDistance(meters: number): string {
+  if (meters < 1000) return `${meters}m`;
+  return `${(meters / 1000).toFixed(1)}km`;
+}
+
+function getMatchQualityLabel(score: number): string {
+  const pct = matchScoreToPercent(score);
+  if (pct >= 90) return 'Excellent';
+  if (pct >= 70) return 'Great';
+  if (pct >= 50) return 'Good';
+  return 'Fair';
+}
+
+function getMatchQualityClass(score: number): string {
+  const pct = matchScoreToPercent(score);
+  if (pct >= 90) return 'bg-green-100 text-green-700';
+  if (pct >= 70) return 'bg-blue-100 text-blue-700';
+  if (pct >= 50) return 'bg-yellow-100 text-yellow-700';
+  return 'bg-gray-100 text-gray-700';
+}
 
 onMounted(async () => {
   try {
-    const params = new URLSearchParams({
-      from: query.value.from,
-      to: query.value.to,
+    const data = await api.searchCommutes<SearchCommutesResponse>({
+      pickupLat: query.value.pickupLat,
+      pickupLng: query.value.pickupLng,
+      dropoffLat: query.value.destLat,
+      dropoffLng: query.value.destLng,
+      desiredTime: query.value.time,
+      shift: query.value.shift,
     });
-    if (query.value.shift) params.append('shift', query.value.shift);
-
-    const data = await api.get<{ commutes: any[] }>(`/api/commutes/search?${params.toString()}`);
-    rides.value = data.commutes || [];
+    matches.value = data.matches || [];
   } catch (err: any) {
-    error.value = err.message || 'Failed to load rides';
+    error.value = err.message || 'Failed to load matches';
   } finally {
     loading.value = false;
   }
 });
 
-const requestRide = async (ride: any) => {
+const requestRide = async (match: CommuteMatch) => {
   try {
-    await api.post('/api/rides', { commuteId: ride.id });
+    await api.post('/api/rides', {
+      commuteId: match.commute.id,
+      matchScore: match.matchScore,
+      detourMeters: match.totalDetourMeters,
+    });
     router.push('/my-bookings');
   } catch (err: any) {
     error.value = err.message || 'Failed to request ride';

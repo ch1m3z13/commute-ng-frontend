@@ -95,11 +95,15 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted } from 'vue';
 import { api } from '../lib/api';
 
+interface VerificationStatus {
+  isVerified: boolean;
+}
+
 const router = useRouter();
-const verificationStatus = ref<any>(null);
+const verificationStatus = ref<VerificationStatus | null>(null);
 const loading = ref(true);
 const error = ref<string | null>(null);
 
@@ -107,12 +111,10 @@ const fetchVerificationStatus = async () => {
   error.value = null;
   loading.value = true;
   try {
-    // This will call GET /api/verification/status
-    const data = await api.get('/api/verification/status');
+    const data = await api.get<VerificationStatus>('/api/verification/status');
     verificationStatus.value = data;
 
-    // Redirect if already verified
-    if (data && data.isVerified) {
+    if (data.isVerified) {
       router.push('/home');
     }
   } catch (err: any) {

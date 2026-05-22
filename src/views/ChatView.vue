@@ -1,72 +1,67 @@
 <template>
   <ion-page>
-    <header class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm shadow-black/5 flex justify-between items-center px-6 h-16">
-      <div class="flex items-center gap-3">
-        <button @click="router.back()" class="p-2 -ml-2 rounded-xl hover:bg-stone-100/50 transition-colors active:scale-95 duration-200">
-          <span class="material-symbols-outlined text-primary">arrow_back</span>
-        </button>
-        <span class="text-xl font-extrabold tracking-tighter text-primary font-headline">CommuteNG</span>
-      </div>
-    </header>
+    <AppPageHeader title="Messages" />
 
     <ion-content class="ion-padding">
       <main class="pt-20 px-6 max-w-2xl mx-auto pb-32">
         <section class="mb-8">
           <h1 class="text-3xl font-headline font-extrabold tracking-tight text-primary mb-2">Messages</h1>
-          <p class="text-on-surface-variant text-sm">Chat with drivers and passengers.</p>
+          <p class="text-on-surface-variant text-sm">Chat with drivers and passengers after a ride is requested or accepted.</p>
         </section>
 
-        <div class="text-center py-16">
-          <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">chat</span>
+        <section class="bg-surface-container-low rounded-2xl p-6 border border-outline-variant/10 shadow-sm">
+          <div class="text-center py-10">
+            <div class="w-20 h-20 bg-surface-container-high rounded-full flex items-center justify-center mx-auto mb-6">
+              <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">chat</span>
+            </div>
+            <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No messages yet</h3>
+            <p class="text-on-surface-variant text-sm max-w-sm mx-auto">
+              Start a conversation by requesting a ride, accepting a request, or opening a booking thread.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-8">
+              <button
+                @click="router.push('/find-ride')"
+                class="w-full bg-primary text-white font-bold py-3 px-4 rounded-xl active:scale-95 transition-transform"
+              >
+                Find a Ride
+              </button>
+              <button
+                @click="router.push('/offer-ride')"
+                class="w-full bg-surface-container-highest text-on-surface font-bold py-3 px-4 rounded-xl active:scale-95 transition-transform"
+              >
+                Offer Ride
+              </button>
+              <button
+                @click="router.push('/my-bookings')"
+                class="w-full bg-surface-container-high text-on-surface font-bold py-3 px-4 rounded-xl active:scale-95 transition-transform"
+              >
+                My Bookings
+              </button>
+            </div>
           </div>
-          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No messages yet</h3>
-          <p class="text-on-surface-variant text-sm">Start a conversation by booking a ride or accepting a request.</p>
-        </div>
+        </section>
+
+        <section class="mt-8 bg-primary-container/40 rounded-2xl p-5 border border-primary/10">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-primary mb-2">Tip</h2>
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            Messages will appear here once a ride is matched. If you are a driver, accepted requests will also become conversation threads.
+          </p>
+        </section>
       </main>
 
-      <nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.06)] z-50 rounded-t-2xl">
-        <a @click.prevent="router.push('/home')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">home</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Home</span>
-        </a>
-        <a @click.prevent="router.push('/find-ride')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">search</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Find Ride</span>
-        </a>
-        <a @click.prevent="router.push('/offer-ride')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">directions_car</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Offer Ride</span>
-        </a>
-        <a @click.prevent="router.push('/account')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">person</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Profile</span>
-        </a>
-      </nav>
+      <AppBottomNav />
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
-import { useRouter, useRoute } from 'vue-router';
-import { ref, onMounted } from 'vue';
-import { api } from '../lib/api';
+import { useRouter } from 'vue-router';
+import AppBottomNav from '../components/AppBottomNav.vue';
+import AppPageHeader from '../components/AppPageHeader.vue';
 
 const router = useRouter();
-const route = useRoute();
-const loading = ref(true);
-
-onMounted(async () => {
-  const rideId = route.params.rideId;
-  try {
-    await api.get(`/api/chat/${rideId}`);
-  } catch (error) {
-    console.error('Error fetching chat:', error);
-  } finally {
-    loading.value = false;
-  }
-});
 </script>
 
 <style scoped>

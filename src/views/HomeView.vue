@@ -43,7 +43,7 @@
               <h3 class="text-white font-headline font-bold text-xl leading-tight">Fastest route to Central Business District</h3>
               <p class="text-on-primary-container text-sm mt-1">4 active rides matching your profile.</p>
             </div>
-            <button class="relative z-10 bg-white text-primary px-4 py-2.5 rounded-lg w-max font-bold text-sm flex items-center gap-2 active:scale-95 transition-transform">
+            <button @click="router.push('/find-ride')" class="relative z-10 bg-white text-primary px-4 py-2.5 rounded-lg w-max font-bold text-sm flex items-center gap-2 active:scale-95 transition-transform">
               View Options
               <span class="material-symbols-outlined text-sm">arrow_forward</span>
             </button>
@@ -138,24 +138,7 @@
         </section>
       </main>
 
-      <nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 backdrop-blur-xl z-50 rounded-t-2xl shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
-        <a @click.prevent="router.push('/home')" class="flex flex-col items-center justify-center text-primary bg-primary/5 rounded-xl px-3 py-1 transition-all" href="#">
-          <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Home</span>
-        </a>
-        <a @click.prevent="router.push('/find-ride')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">search</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Find Ride</span>
-        </a>
-        <a @click.prevent="router.push('/offer-ride')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">directions_car</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Offer Ride</span>
-        </a>
-        <a @click.prevent="router.push('/account')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">person</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Profile</span>
-        </a>
-      </nav>
+      <AppBottomNav />
     </ion-content>
   </ion-page>
 </template>
@@ -164,6 +147,7 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
+import AppBottomNav from '../components/AppBottomNav.vue';
 import { api } from '../lib/api';
 
 const router = useRouter();
@@ -193,13 +177,20 @@ const initials = computed(() => {
   return user.value.displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 });
 
+function cancelCommute(commuteId: string): void {
+  const commute = commutes.value.find((item) => item.id === commuteId);
+  const commuteLabel = commute ? `${commute.startPoint} → ${commute.destination}` : 'this commute';
+
+  alert(`Cancel flow for ${commuteLabel} is not connected yet.`);
+}
+
 onMounted(async () => {
   try {
     const [userData, commutesData, bookingsData, topDriversData] = await Promise.all([
       api.get<any>('/api/users/me'),
       api.get<any[]>('/api/commutes/my'),
       api.get<any[]>('/api/rides/my-bookings'),
-      api.get<any[]>('/api/users/drivers/top-rated'), // Fetch top drivers
+      api.get<any[]>('/api/users/drivers/top-rated'),
     ]);
     user.value = userData;
     commutes.value = commutesData || [];
@@ -207,7 +198,6 @@ onMounted(async () => {
     topDrivers.value = topDriversData || [];
   } catch (err: any) {
     error.value = err.message || 'Failed to load data';
-    // Check if the error is specifically from fetching top drivers
     if (err.message && err.message.includes('/api/users/drivers/top-rated')) {
       topDriversError.value = 'Could not load top drivers.';
     }

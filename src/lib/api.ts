@@ -1,4 +1,5 @@
 import { authService } from '../services/authService';
+import { sessionManager } from '../services/sessionManager';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 
@@ -55,8 +56,8 @@ export const api = {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
 
     if (response.status === 401) {
-      authService.signOut();
-      window.location.href = '/login';
+      // Emit session event instead of hard redirect
+      sessionManager.handleExpiry(endpoint);
       throw new ApiClientError(401, 'Session expired');
     }
 
@@ -85,5 +86,44 @@ export const api = {
 
   getCommuteById<T>(commuteId: string): Promise<T> {
     return this.get<T>(`/api/commutes/${commuteId}`);
+  },
+
+  // Geospatial matching
+  searchCommutes<T>(params: {
+    pickupLat: number;
+    pickupLng: number;
+    dropoffLat: number;
+    dropoffLng: number;
+    desiredTime: string;
+    shift: string;
+  }): Promise<T> {
+    const qs = new URLSearchParams({
+      pickupLat: String(params.pickupLat),
+      pickupLng: String(params.pickupLng),
+      dropoffLat: String(params.dropoffLat),
+      dropoffLng: String(params.dropoffLng),
+      desiredTime: params.desiredTime,
+      shift: params.shift,
+    });
+    return this.get<T>(`/api/commutes/match?${qs.toString()}`);
+  },
+
+  // Geocoding (address → lat/lng)
+  geocode<T>(query: string): Promise<T> {
+    return this.get<T>(`/api/geocode?q=${encodeURIComponent(query)}`);
+  },
+
+  // Matching preferences
+  getMatchingPreferences<T>(): Promise<T> {
+    return this.get<T>('/api/users/me/matching-preferences');
+  },
+
+  updateMatchingPreferences<T>(prefs: Record<string, unknown>): Promise<T> {
+    return this.patch<T>('/api/users/me/matching-preferences', prefs);
+  },
+
+  // Addresses
+  updateAddresses<T>(addresses: Record<string, unknown>): Promise<T> {
+    return this.patch<T>('/api/users/me/addresses', addresses);
   },
 };

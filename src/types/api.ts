@@ -1,0 +1,173 @@
+// Core domain models
+export interface User {
+  uid: string;
+  email: string;
+  displayName: string;
+  photoURL?: string | null;
+  phoneNumber?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserProfile extends User {
+  gender?: 'male' | 'female' | 'other';
+  dateOfBirth?: string;
+  addresses?: Address[];
+  vehicle?: Vehicle | null;
+  rating?: number;
+  reviewCount?: number;
+  verificationStatus?: 'pending' | 'verified' | 'rejected';
+  isVerified?: boolean;
+}
+
+export interface Address {
+  id: string;
+  label: string;
+  street: string;
+  lat: number;
+  lng: number;
+  createdAt: string;
+}
+
+export interface Vehicle {
+  id: string;
+  make: string;
+  model: string;
+  year: number;
+  plateNumber: string;
+  color?: string;
+  seatsCapacity: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Commute = published ride by a driver
+export interface Commute {
+  id: string;
+  authorUid: string;
+  authorName: string;
+  authorPhotoURL?: string | null;
+  startPoint: string;
+  startPointLat: number;
+  startPointLng: number;
+  destination: string;
+  destinationLat: number;
+  destinationLng: number;
+  departureTime: string;
+  shift: 'morning' | 'evening';
+  seatsAvailable: number;
+  carYear: number;
+  carMake: string;
+  carModel: string;
+  plateNumber: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Ride = booking from passenger's perspective, request from driver's perspective
+export interface Ride {
+  id: string;
+  commuteId: string;
+  passengerId: string;
+  driverId: string;
+  status: 'pending' | 'accepted' | 'rejected' | 'completed' | 'cancelled' | 'auto_suggested';
+  matchScore?: number;
+  detourMeters?: number;
+  requestedAt: string;
+  respondedAt?: string;
+  completedAt?: string;
+  cancelledAt?: string;
+}
+
+// Ride from passenger's view (booking)
+export interface Booking extends Ride {
+  driverName: string;
+  driverPhotoURL?: string | null;
+  startPoint: string;
+  destination: string;
+  departureTime: string;
+  carYear: number;
+  carMake: string;
+  carModel: string;
+  plateNumber: string;
+}
+
+// Ride from driver's view (request)
+export interface RideRequest extends Ride {
+  passengerName: string;
+  passengerPhotoURL?: string | null;
+  startPoint: string;
+  destination: string;
+  departureTime: string;
+}
+
+// Search result: a commute with match quality info
+export interface CommuteMatch {
+  commute: Commute;
+  matchScore: number;
+  seatsRemaining: number;
+  totalDetourMeters: number;
+  pickupDetourMeters: number;
+  dropoffDetourMeters: number;
+  timeDeltaMinutes: number;
+}
+
+// API Response Contracts
+
+export interface ApiResponse<T> {
+  data: T;
+  error?: string;
+}
+
+export interface ListResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+// Auth API responses
+export interface LoginResponse {
+  token: string;
+  user: User;
+}
+
+export interface RegisterResponse {
+  token: string;
+  user: User;
+}
+
+// Ride API responses
+export interface MyBookingsResponse {
+  rides: Booking[];
+}
+
+export interface MyRequestsResponse {
+  rides: RideRequest[];
+}
+
+export interface SearchCommutesResponse {
+  matches: CommuteMatch[];
+  totalCount: number;
+}
+
+export interface CreateRideResponse {
+  ride: Ride;
+}
+
+export interface UpdateRideResponse {
+  ride: Ride;
+}
+
+// Profile API responses
+export interface GetProfileResponse {
+  user: UserProfile;
+}
+
+export interface UpdateProfileResponse {
+  user: UserProfile;
+}
+
+export interface GetUserResponse {
+  user: User;
+}

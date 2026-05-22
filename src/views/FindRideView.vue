@@ -1,24 +1,15 @@
 <template>
   <ion-page>
-    <header class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm shadow-black/5 flex justify-between items-center px-6 h-16">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container">
-          <div class="w-full h-full flex items-center justify-center bg-primary text-white font-bold">
-            E
-          </div>
-        </div>
-        <h1 class="text-xl font-extrabold tracking-tighter text-primary font-headline">CommuteNG</h1>
-      </div>
-    </header>
+    <AppPageHeader title="Find Ride" :showBack="false" />
 
     <ion-content class="ion-padding">
-      <main class="pt-24 px-6 max-w-2xl mx-auto pb-32">
+      <main class="pt-20 px-6 max-w-2xl mx-auto pb-32">
         <section class="mb-10">
           <h1 class="text-4xl font-headline font-extrabold tracking-tight text-primary leading-tight mb-2">
             Find Your Path
           </h1>
           <p class="text-on-surface-variant font-body text-sm max-w-[80%]">
-            Connect with verified executives travelling your route. Arrive refreshed and ready for the corporate day.
+            Connect with verified executives travelling your route. Enter your pickup and destination for precise matching.
           </p>
         </section>
 
@@ -33,14 +24,30 @@
                   <span class="material-symbols-outlined text-primary">my_location</span>
                 </div>
                 <div class="flex-1">
-                  <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Leaving From</label>
+                  <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Pickup Location</label>
                   <div class="relative group">
                     <input
-                      v-model="search.from"
+                      v-model="search.pickup"
+                      @input="onPickupInput"
+                      @focus="showPickupSuggestions = true"
+                      @blur="hidePickupSuggestions"
                       class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 text-on-surface font-medium placeholder:text-outline/50 placeholder:font-normal"
-                      placeholder="Enter workplace or area"
+                      placeholder="e.g. 12 Aso Drive, Maitama"
                       type="text"
+                      autocomplete="off"
+                      required
                     />
+                    <div v-if="showPickupSuggestions && pickupSuggestions.length > 0" class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto">
+                      <button
+                        v-for="(s, i) in pickupSuggestions"
+                        :key="i"
+                        @mousedown.prevent="selectPickup(s)"
+                        class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0"
+                      >
+                        <span class="material-symbols-outlined text-primary text-sm align-middle mr-2">location_on</span>
+                        {{ s.displayName }}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -50,14 +57,30 @@
                   <span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">location_on</span>
                 </div>
                 <div class="flex-1">
-                  <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Going To</label>
+                  <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Destination</label>
                   <div class="relative group">
                     <input
-                      v-model="search.to"
+                      v-model="search.destination"
+                      @input="onDestinationInput"
+                      @focus="showDestSuggestions = true"
+                      @blur="hideDestSuggestions"
                       class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 text-on-surface font-medium placeholder:text-outline/50 placeholder:font-normal"
-                      placeholder="Enter destination"
+                      placeholder="e.g. NAFDAC Headquarters, Wuse"
                       type="text"
+                      autocomplete="off"
+                      required
                     />
+                    <div v-if="showDestSuggestions && destSuggestions.length > 0" class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto">
+                      <button
+                        v-for="(s, i) in destSuggestions"
+                        :key="i"
+                        @mousedown.prevent="selectDestination(s)"
+                        class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0"
+                      >
+                        <span class="material-symbols-outlined text-primary text-sm align-middle mr-2">location_on</span>
+                        {{ s.displayName }}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -105,61 +128,29 @@
               </div>
             </div>
 
+            <div v-if="searchError" class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg">
+              {{ searchError }}
+            </div>
+
             <div class="pt-6">
               <button
                 type="submit"
-                class="w-full bg-gradient-to-br from-primary to-primary-container text-white py-4 rounded-lg font-headline font-bold text-lg shadow-xl shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98] transition-all flex items-center justify-center gap-3"
+                :disabled="geocoding"
+                class="w-full bg-gradient-to-br from-primary to-primary-container text-white py-4 rounded-lg font-headline font-bold text-lg shadow-xl shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50"
               >
-                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">verified_user</span>
-                Search Verified Drivers
+                <span v-if="geocoding" class="material-symbols-outlined animate-spin">progress_activity</span>
+                <span v-else class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+                {{ geocoding ? 'Finding Matches...' : 'Search Verified Drivers' }}
               </button>
               <p class="text-center text-[11px] text-outline mt-4 font-medium tracking-wide">
-                ONLY TOP-TIER VERIFIED PROFESSIONALS ARE LISTED
+                PRECISE GEOSPATIAL MATCHING · MINIMAL DETOUR
               </p>
             </div>
           </form>
         </div>
-
-        <section class="mt-12">
-          <h3 class="text-xs font-label uppercase tracking-[0.2em] text-on-surface-variant mb-6 flex items-center gap-2">
-            <span class="w-8 h-[1px] bg-outline-variant/40"></span>
-            Recent Commutes
-          </h3>
-          <div class="space-y-3">
-            <div class="bg-surface-container-low hover:bg-surface-container-high transition-colors p-4 rounded-xl flex items-center justify-between group cursor-pointer">
-              <div class="flex items-center gap-4">
-                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
-                  <span class="material-symbols-outlined text-on-surface-variant">history</span>
-                </div>
-                <div>
-                  <p class="text-sm font-bold text-on-surface">Wuse II → Garki 1</p>
-                  <p class="text-[11px] text-on-surface-variant">Last searched: Yesterday</p>
-                </div>
-              </div>
-              <span class="material-symbols-outlined text-outline/40 group-hover:text-primary transition-colors">chevron_right</span>
-            </div>
-          </div>
-        </section>
       </main>
 
-      <nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.06)] z-50 rounded-t-2xl">
-        <a @click.prevent="router.push('/home')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined mb-1">home</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Home</span>
-        </a>
-        <a @click.prevent="router.push('/find-ride')" class="flex flex-col items-center justify-center text-primary bg-primary/5 rounded-xl px-3 py-1 transition-all" href="#">
-          <span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">search</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Find Ride</span>
-        </a>
-        <a @click.prevent="router.push('/offer-ride')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined mb-1">directions_car</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Offer Ride</span>
-        </a>
-        <a @click.prevent="router.push('/account')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined mb-1">person</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Profile</span>
-        </a>
-      </nav>
+      <AppBottomNav />
     </ion-content>
   </ion-page>
 </template>
@@ -168,25 +159,132 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref } from 'vue';
+import { api } from '../lib/api';
+import AppBottomNav from '../components/AppBottomNav.vue';
+import AppPageHeader from '../components/AppPageHeader.vue';
 
 const router = useRouter();
 
 const search = ref({
-  from: 'Maitama District, Abuja',
-  to: 'Central Business District',
+  pickup: '',
+  pickupLat: null as number | null,
+  pickupLng: null as number | null,
+  destination: '',
+  destLat: null as number | null,
+  destLng: null as number | null,
   shift: 'morning',
   time: '08:00 AM'
 });
 
-const handleSearch = () => {
-  const query = new URLSearchParams({
-    from: search.value.from,
-    to: search.value.to,
-    shift: search.value.shift,
-    time: search.value.time
-  });
-  router.push(`/ride-results?${query.toString()}`);
-};
+const geocoding = ref(false);
+const searchError = ref('');
+
+const pickupSuggestions = ref<Array<{ displayName: string; lat: number; lng: number }>>([]);
+const destSuggestions = ref<Array<{ displayName: string; lat: number; lng: number }>>([]);
+const showPickupSuggestions = ref(false);
+const showDestSuggestions = ref(false);
+
+let pickupDebounce: ReturnType<typeof setTimeout> | null = null;
+let destDebounce: ReturnType<typeof setTimeout> | null = null;
+
+async function geocodeAddress(query: string): Promise<Array<{ displayName: string; lat: number; lng: number }>> {
+  if (query.length < 3) return [];
+  try {
+    const result = await api.geocode<{ lat: number; lng: number; displayName: string }>(query);
+    return [result];
+  } catch {
+    return [];
+  }
+}
+
+function onPickupInput() {
+  search.value.pickupLat = null;
+  search.value.pickupLng = null;
+  if (pickupDebounce) clearTimeout(pickupDebounce);
+  pickupDebounce = setTimeout(async () => {
+    pickupSuggestions.value = await geocodeAddress(search.value.pickup);
+    showPickupSuggestions.value = pickupSuggestions.value.length > 0;
+  }, 400);
+}
+
+function onDestinationInput() {
+  search.value.destLat = null;
+  search.value.destLng = null;
+  if (destDebounce) clearTimeout(destDebounce);
+  destDebounce = setTimeout(async () => {
+    destSuggestions.value = await geocodeAddress(search.value.destination);
+    showDestSuggestions.value = destSuggestions.value.length > 0;
+  }, 400);
+}
+
+function selectPickup(s: { displayName: string; lat: number; lng: number }) {
+  search.value.pickup = s.displayName;
+  search.value.pickupLat = s.lat;
+  search.value.pickupLng = s.lng;
+  showPickupSuggestions.value = false;
+  pickupSuggestions.value = [];
+}
+
+function selectDestination(s: { displayName: string; lat: number; lng: number }) {
+  search.value.destination = s.displayName;
+  search.value.destLat = s.lat;
+  search.value.destLng = s.lng;
+  showDestSuggestions.value = false;
+  destSuggestions.value = [];
+}
+
+function hidePickupSuggestions() {
+  setTimeout(() => { showPickupSuggestions.value = false; }, 200);
+}
+
+function hideDestSuggestions() {
+  setTimeout(() => { showDestSuggestions.value = false; }, 200);
+}
+
+async function handleSearch() {
+  searchError.value = '';
+  geocoding.value = true;
+
+  try {
+    if (!search.value.pickupLat || !search.value.pickupLng) {
+      const pickupResults = await geocodeAddress(search.value.pickup);
+      if (pickupResults.length === 0) {
+        searchError.value = 'Could not locate pickup address. Please be more specific.';
+        geocoding.value = false;
+        return;
+      }
+      search.value.pickupLat = pickupResults[0].lat;
+      search.value.pickupLng = pickupResults[0].lng;
+    }
+
+    if (!search.value.destLat || !search.value.destLng) {
+      const destResults = await geocodeAddress(search.value.destination);
+      if (destResults.length === 0) {
+        searchError.value = 'Could not locate destination address. Please be more specific.';
+        geocoding.value = false;
+        return;
+      }
+      search.value.destLat = destResults[0].lat;
+      search.value.destLng = destResults[0].lng;
+    }
+
+    const query = new URLSearchParams({
+      pickupLat: String(search.value.pickupLat),
+      pickupLng: String(search.value.pickupLng),
+      destLat: String(search.value.destLat),
+      destLng: String(search.value.destLng),
+      pickup: search.value.pickup,
+      destination: search.value.destination,
+      shift: search.value.shift,
+      time: search.value.time
+    });
+    router.push(`/ride-results?${query.toString()}`);
+  } catch (err: any) {
+    searchError.value = err.message || 'Failed to search. Please try again.';
+  } finally {
+    geocoding.value = false;
+  }
+}
 </script>
 
 <style scoped>

@@ -15,7 +15,7 @@
             CommuteNG
           </h1>
           <p class="text-on-surface-variant text-sm tracking-wide opacity-70 animate-fade-in-up">
-            Loading...
+            {{ statusMessage }}
           </p>
         </div>
       </main>
@@ -25,16 +25,116 @@
 
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
+import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { onMounted } from 'vue';
+import { authService } from '../services/authService';
+
+interface StartupProfile {
+  displayName?: string;
+  mobileNumber?: string;
+  nin?: string;
+  isVerified?: boolean;
+}
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
+const MIN_SPLASH_DURATION_MS = 900;
 
 const router = useRouter();
+const statusMessage = ref('Checking your account...');
+const loading = ref(false);
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
+
+async function waitForMinimumSplash(startedAt: number): Promise<void> {
+  const elapsed = Date.now() - startedAt;
+  if (elapsed < MIN_SPLASH_DURATION_MS) {
+    await wait(MIN_SPLASH_DURATION_MS - elapsed);
+  }
+}
+
+function resolveDestination(profile: StartupProfile): string {
+  const hasIdentity = Boolean(
+    profile.displayName?.trim() &&
+      profile.mobileNumber?.trim() &&
+      profile.nin?.trim()
+  );
+
+  if (!hasIdentity) {
+    return '/setup-identity';
+  }
+
+  return profile.isVerified ? '/home' : '/verification';
+}
+
+async function loadCurrentUserProfile(): Promise<StartupProfile> {
+  const token = authService.getAccessToken();
+
+  if (!token) {
+    throw new Error('No active session');
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/users/me`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/json'
+    }
+  });
+
+  if (response.status === 401) {
+    await authService.signOut();
+    throw new Error('Session expired');
+  }
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw new Error(payload?.error || 'Unable to load your profile');
+  }
+
+  return response.json() as Promise<StartupProfile>;
+}
+
+async function bootstrap(): Promise<void> {
+  const startedAt = Date.now();
+  loading.value = true;
+
+  try {
+    const hasSession = authService.isAuthenticated();
+
+    if (!hasSession) {
+      statusMessage.value = 'Redirecting to sign in...';
+      await waitForMinimumSplash(startedAt);
+      await router.replace('/login');
+      return;
+    }
+
+    statusMessage.value = 'Loading your profile...';
+    const profile = await loadCurrentUserProfile();
+    const destination = resolveDestination(profile);
+
+    statusMessage.value =
+      destination === '/home'
+        ? 'Opening your dashboard...'
+        : destination === '/verification'
+          ? 'Checking your verification status...'
+          : 'Finishing account setup...';
+
+    await waitForMinimumSplash(startedAt);
+    await router.replace(destination);
+  } catch {
+    statusMessage.value = 'Redirecting to sign in...';
+    await waitForMinimumSplash(startedAt);
+    await router.replace('/login');
+  } finally {
+    loading.value = false;
+  }
+}
 
 onMounted(() => {
-  // Auto-redirect to login after brief splash display
-  setTimeout(() => {
-    router.replace('/login');
-  }, 1500);
+  void bootstrap();
 });
 </script>
 
