@@ -48,11 +48,11 @@
               </div>
               <div class="flex justify-between text-on-surface-variant">
                 <span class="font-medium">Vehicle</span>
-                <span class="font-bold text-on-surface">{{ driver.carDetails?.year }} {{ driver.carDetails?.make }} {{ driver.carDetails?.model }}</span>
+                <span class="font-bold text-on-surface">{{ driver.vehicle ? `${driver.vehicle.year} ${driver.vehicle.make} ${driver.vehicle.model}` : 'N/A' }}</span>
               </div>
               <div class="flex justify-between text-on-surface-variant">
                 <span class="font-medium">Plate Number</span>
-                <span class="font-bold text-on-surface">{{ driver.carDetails?.plateNumber || 'N/A' }}</span>
+                <span class="font-bold text-on-surface">{{ driver.vehicle?.plateNumber || 'N/A' }}</span>
               </div>
             </div>
           </div>
@@ -69,12 +69,13 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 import { api } from '../lib/api';
+import type { UserProfile } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 
 const router = useRouter();
 const route = useRoute();
-const driver = ref<any>(null);
+const driver = ref<UserProfile | null>(null);
 const loading = ref(true);
 const error = ref('');
 
@@ -92,9 +93,10 @@ onMounted(async () => {
     return;
   }
   try {
-    driver.value = await api.getUserById<any>(driverUid.value);
-  } catch (err: any) {
-    error.value = err.message || 'Failed to fetch driver details.';
+    const data = await api.getUserById<UserProfile>(driverUid.value);
+    driver.value = data;
+  } catch (err: unknown) {
+    error.value = err instanceof Error ? err.message : 'Failed to fetch driver details.';
   } finally {
     loading.value = false;
   }
