@@ -44,9 +44,9 @@ Harden the user flows and reduce confusing behavior.
 - [x] Replace browser alerts and confirms with in-app feedback patterns
 - [x] Improve edit-profile, phone, and vehicle update flows
 - [x] Replace `any` types with proper interfaces in shared and page code
-- [ ] Reduce duplicated loading and error logic across views
-- [ ] Decide whether chat is MVP-placeholder or active and wire it accordingly
-- [ ] Review and stabilize notification streaming logic
+- [x] Reduce duplicated loading and error logic across views
+- [x] Decide whether chat is MVP-placeholder or active and wire it accordingly
+- [x] Review and stabilize notification streaming logic
 
 ### Exit criteria
 - Search and booking flows fail gracefully.
