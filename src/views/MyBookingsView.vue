@@ -143,7 +143,7 @@ function statusClass(status: string): string {
     case 'auto_suggested': return 'bg-purple-100 text-purple-700';
     case 'accepted': return 'bg-green-100 text-green-700';
     case 'completed': return 'bg-blue-100 text-blue-700';
-    default: return 'bg-red-100 text-red-700'; // cancelled / rejected
+    default: return 'bg-red-100 text-red-700';
   }
 }
 
@@ -167,8 +167,6 @@ const fetchBookings = async () => {
       error.value = err.statusCode >= 500
         ? 'Service is temporarily unavailable. Please try again.'
         : 'Failed to load bookings. Please try again.';
-    } else if (err instanceof TypeError) {
-      error.value = 'No internet connection. Check your network and try again.';
     } else {
       error.value = 'Failed to load bookings. Please try again.';
     }

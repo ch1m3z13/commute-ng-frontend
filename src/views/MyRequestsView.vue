@@ -9,47 +9,32 @@
           <p class="text-on-surface-variant text-sm">Manage ride requests from passengers.</p>
         </section>
 
-        <div v-if="loading" class="text-center py-16">
-          <ion-spinner name="dots" color="primary"></ion-spinner>
-          <p class="text-on-surface-variant mt-4">Loading requests...</p>
-        </div>
-
-        <div v-else-if="error" class="text-center py-16">
-          <div class="w-20 h-20 bg-error-container rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-outlined text-4xl text-on-error-container">error</span>
+        <LoadingState :loading="loading" :error="error" loading-text="Loading requests..." @retry="fetchRequests">
+          <div v-if="requests.length === 0" class="text-center py-16">
+            <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
+              <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">inbox</span>
+            </div>
+            <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No pending requests</h3>
+            <p class="text-on-surface-variant text-sm max-w-sm mx-auto">
+              When passengers request to join your rides, they'll appear here. You can also publish a ride to start receiving requests.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+              <button
+                @click="router.push('/offer-ride')"
+                class="w-full px-6 py-3 bg-gradient-to-br from-primary to-primary-container text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all"
+              >
+                Offer a Ride
+              </button>
+              <button
+                @click="router.push('/home')"
+                class="w-full px-6 py-3 bg-surface-container-highest text-on-surface rounded-xl font-bold text-sm active:scale-95 transition-all"
+              >
+                Back to Home
+              </button>
+            </div>
           </div>
-          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">Something went wrong</h3>
-          <p class="text-on-surface-variant text-sm max-w-xs mx-auto mb-6">{{ error }}</p>
-          <button @click="fetchRequests" class="px-6 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all">
-            Retry
-          </button>
-        </div>
 
-        <div v-else-if="requests.length === 0" class="text-center py-16">
-          <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">inbox</span>
-          </div>
-          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No pending requests</h3>
-          <p class="text-on-surface-variant text-sm max-w-sm mx-auto">
-            When passengers request to join your rides, they'll appear here. You can also publish a ride to start receiving requests.
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
-            <button
-              @click="router.push('/offer-ride')"
-              class="w-full px-6 py-3 bg-gradient-to-br from-primary to-primary-container text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all"
-            >
-              Offer a Ride
-            </button>
-            <button
-              @click="router.push('/home')"
-              class="w-full px-6 py-3 bg-surface-container-highest text-on-surface rounded-xl font-bold text-sm active:scale-95 transition-all"
-            >
-              Back to Home
-            </button>
-          </div>
-        </div>
-
-        <div v-else class="space-y-4">
+          <div v-else class="space-y-4">
           <div
             v-for="request in requests"
             :key="request.id"
@@ -140,6 +125,7 @@
             </p>
           </div>
         </div>
+        </LoadingState>
       </main>
 
       <AppBottomNav />
@@ -148,12 +134,13 @@
 </template>
 
 <script setup lang="ts">
-import { IonPage, IonContent, IonSpinner } from '@ionic/vue';
+import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
 import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
+import LoadingState from '../components/LoadingState.vue';
 import type { RideRequest, MyRequestsResponse } from '../types/api';
 
 function matchScoreToPercent(score: number): number {
