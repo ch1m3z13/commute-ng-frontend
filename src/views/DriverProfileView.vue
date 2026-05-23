@@ -85,7 +85,8 @@ const { data: driver, loading, error, execute: loadDriver } = useAsyncState<User
     if (!driverUid.value) {
       throw new Error('No driver ID provided.');
     }
-    return await api.getUserById<UserProfile>(driverUid.value);
+    const result = await api.getUserById(driverUid.value);
+    return result.user;
   }
 );
 

@@ -71,7 +71,7 @@ const saving = ref(false);
 
 onMounted(async () => {
   try {
-    const data = await api.get<{ user: { phoneNumber?: string } }>('/api/users/me');
+    const data = await api.getMyProfile();
     const raw = data.user?.phoneNumber || '';
     // Strip +234 prefix if present
     phone.value = raw.replace(/^\+234/, '').trim();
@@ -91,7 +91,7 @@ const handleSave = async () => {
 
   saving.value = true;
   try {
-    await api.patch('/api/users/me/phone', { mobileNumber: phone.value.trim() });
+    await api.updatePhone(phone.value.trim());
     success.value = 'Phone number updated.';
     setTimeout(() => router.back(), 800);
   } catch (err: unknown) {

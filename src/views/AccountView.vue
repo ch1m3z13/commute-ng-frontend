@@ -131,7 +131,7 @@ import { authService } from '../services/authService';
 import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
-import type { UserProfile, GetProfileResponse } from '../types/api';
+import type { UserProfile } from '../types/api';
 
 const router = useRouter();
 const user = ref<UserProfile | null>(null);
@@ -150,7 +150,7 @@ const initials = computed(() => {
 
 onMounted(async () => {
   try {
-    const response = await api.get<GetProfileResponse>('/api/users/me');
+    const response = await api.getMyProfile();
     user.value = response.user;
   } catch (err: unknown) {
     if (err instanceof ApiClientError) {
@@ -191,7 +191,7 @@ const updateUserProfile = async () => {
       return;
     }
 
-    const response = await api.patch<GetProfileResponse>('/api/users/me', updatePayload);
+    const response = await api.updateMyProfile(updatePayload);
     user.value = response.user;
     editableUser.value = { ...user.value };
     isEditing.value = false;

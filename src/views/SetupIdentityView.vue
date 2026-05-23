@@ -138,12 +138,12 @@ onMounted(async () => {
   }
   // Try to fetch existing profile to pre-fill
   try {
-    const profile = await api.get<{ email: string; displayName: string; mobileNumber?: string; nin?: string }>('/api/users/me');
-    if (profile) {
-      userEmail.value = profile.email || userEmail.value;
-      form.value.fullName = profile.displayName || '';
-      form.value.mobile = profile.mobileNumber || '';
-      form.value.nin = profile.nin || '';
+    const profile = await api.getMyProfile();
+    if (profile?.user) {
+      userEmail.value = profile.user.email || userEmail.value;
+      form.value.fullName = profile.user.displayName || '';
+      form.value.mobile = profile.user.phoneNumber || '';
+      form.value.nin = (profile.user as unknown as { nin?: string }).nin || '';
     }
   } catch {
     // No profile yet, that's fine
@@ -154,7 +154,7 @@ const handleNext = async () => {
   loading.value = true;
   errorMessage.value = '';
   try {
-    await api.post('/api/users', {
+    await api.createUserProfile({
       displayName: form.value.fullName.trim(),
       mobileNumber: form.value.mobile.trim(),
       nin: form.value.nin.trim(),

@@ -1,5 +1,30 @@
 import { authService } from '../services/authService';
 import { sessionManager } from '../services/sessionManager';
+import type {
+  User,
+  UserProfile,
+  Commute,
+  GeocodeResponse,
+  GetProfileResponse,
+  UpdateProfileResponse,
+  GetUserResponse,
+  MyBookingsResponse,
+  MyRequestsResponse,
+  SearchCommutesResponse,
+  CreateRideResponse,
+  RideActionResponse,
+  NotificationListResponse,
+  UnreadCountResponse,
+  ChatMessagesResponse,
+  SendMessageResponse,
+  VerificationStatus,
+  SubmitVerificationResponse,
+  MatchingPreferences,
+  UpdateAddressesRequest,
+  RideAction,
+  EmptyResponse,
+  PaginationParams,
+} from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 
@@ -56,7 +81,6 @@ export const api = {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
 
     if (response.status === 401) {
-      // Emit session event instead of hard redirect
       sessionManager.handleExpiry(endpoint);
       throw new ApiClientError(401, 'Session expired');
     }
@@ -80,23 +104,75 @@ export const api = {
     return this.request<T>(endpoint, { ...options, method: 'DELETE' });
   },
 
-  getUserById<T>(uid: string): Promise<T> {
-    return this.get<T>(`/api/users/${uid}`);
+  // --- User endpoints ---
+
+  getUserById(uid: string): Promise<GetUserResponse> {
+    return this.get<GetUserResponse>(`/api/users/${uid}`);
   },
 
-  getCommuteById<T>(commuteId: string): Promise<T> {
-    return this.get<T>(`/api/commutes/${commuteId}`);
+  getMyProfile(): Promise<GetProfileResponse> {
+    return this.get<GetProfileResponse>('/api/users/me');
   },
 
-  // Geospatial matching
-  searchCommutes<T>(params: {
+  updateMyProfile(updates: Partial<UserProfile>): Promise<UpdateProfileResponse> {
+    return this.patch<UpdateProfileResponse>('/api/users/me', updates as Record<string, unknown>);
+  },
+
+  createUserProfile(body: Record<string, unknown>): Promise<GetProfileResponse> {
+    return this.post<GetProfileResponse>('/api/users', body);
+  },
+
+  updatePhone(mobileNumber: string): Promise<UpdateProfileResponse> {
+    return this.patch<UpdateProfileResponse>('/api/users/me/phone', { mobileNumber });
+  },
+
+  updateVehicle(vehicle: Record<string, unknown>): Promise<UpdateProfileResponse> {
+    return this.patch<UpdateProfileResponse>('/api/users/me/vehicle', vehicle);
+  },
+
+  getMatchingPreferences(): Promise<MatchingPreferences> {
+    return this.get<MatchingPreferences>('/api/users/me/matching-preferences');
+  },
+
+  updateMatchingPreferences(prefs: Partial<MatchingPreferences>): Promise<MatchingPreferences> {
+    return this.patch<MatchingPreferences>('/api/users/me/matching-preferences', prefs as Record<string, unknown>);
+  },
+
+  updateAddresses(addresses: UpdateAddressesRequest): Promise<UpdateProfileResponse> {
+    return this.patch<UpdateProfileResponse>('/api/users/me/addresses', addresses as unknown as Record<string, unknown>);
+  },
+
+  getTopRatedDrivers(): Promise<User[]> {
+    return this.get<User[]>('/api/users/drivers/top-rated');
+  },
+
+  // --- Commute endpoints ---
+
+  getMyCommutes(params?: PaginationParams): Promise<Commute[]> {
+    const qs = params ? `?${new URLSearchParams({ page: String(params.page ?? 1), pageSize: String(params.pageSize ?? 20) }).toString()}` : '';
+    return this.get<Commute[]>(`/api/commutes/my${qs}`);
+  },
+
+  getCommuteById(commuteId: string): Promise<Commute> {
+    return this.get<Commute>(`/api/commutes/${commuteId}`);
+  },
+
+  createCommute(commute: Record<string, unknown>): Promise<Commute> {
+    return this.post<Commute>('/api/commutes', commute);
+  },
+
+  updateCommute(commuteId: string, updates: Record<string, unknown>): Promise<Commute> {
+    return this.patch<Commute>(`/api/commutes/${commuteId}`, updates);
+  },
+
+  searchCommutes(params: {
     pickupLat: number;
     pickupLng: number;
     dropoffLat: number;
     dropoffLng: number;
     desiredTime: string;
     shift: string;
-  }): Promise<T> {
+  }): Promise<SearchCommutesResponse> {
     const qs = new URLSearchParams({
       pickupLat: String(params.pickupLat),
       pickupLng: String(params.pickupLng),
@@ -105,25 +181,72 @@ export const api = {
       desiredTime: params.desiredTime,
       shift: params.shift,
     });
-    return this.get<T>(`/api/commutes/match?${qs.toString()}`);
+    return this.get<SearchCommutesResponse>(`/api/commutes/match?${qs.toString()}`);
   },
 
-  // Geocoding (address → lat/lng)
-  geocode<T>(query: string): Promise<T> {
-    return this.get<T>(`/api/geocode?q=${encodeURIComponent(query)}`);
+  // --- Ride endpoints ---
+
+  getMyBookings(): Promise<MyBookingsResponse> {
+    return this.get<MyBookingsResponse>('/api/rides/my-bookings');
   },
 
-  // Matching preferences
-  getMatchingPreferences<T>(): Promise<T> {
-    return this.get<T>('/api/users/me/matching-preferences');
+  getMyRequests(): Promise<MyRequestsResponse> {
+    return this.get<MyRequestsResponse>('/api/rides/my-requests');
   },
 
-  updateMatchingPreferences<T>(prefs: Record<string, unknown>): Promise<T> {
-    return this.patch<T>('/api/users/me/matching-preferences', prefs);
+  createRide(ride: Record<string, unknown>): Promise<CreateRideResponse> {
+    return this.post<CreateRideResponse>('/api/rides', ride);
   },
 
-  // Addresses
-  updateAddresses<T>(addresses: Record<string, unknown>): Promise<T> {
-    return this.patch<T>('/api/users/me/addresses', addresses);
+  performRideAction(rideId: string, action: RideAction): Promise<RideActionResponse> {
+    return this.patch<RideActionResponse>(`/api/rides/${rideId}/${action}`, {});
+  },
+
+  // --- Notification endpoints ---
+
+  getNotifications(): Promise<NotificationListResponse> {
+    return this.get<NotificationListResponse>('/api/notifications');
+  },
+
+  getUnreadCount(): Promise<UnreadCountResponse> {
+    return this.get<UnreadCountResponse>('/api/notifications/unread-count');
+  },
+
+  markNotificationRead(notificationId: string): Promise<EmptyResponse> {
+    return this.patch<EmptyResponse>(`/api/notifications/${notificationId}/read`, {});
+  },
+
+  markAllNotificationsRead(): Promise<EmptyResponse> {
+    return this.patch<EmptyResponse>('/api/notifications/read-all', {});
+  },
+
+  deleteNotification(notificationId: string): Promise<EmptyResponse> {
+    return this.delete<EmptyResponse>(`/api/notifications/${notificationId}`);
+  },
+
+  // --- Chat endpoints ---
+
+  getChatMessages(rideId: string): Promise<ChatMessagesResponse> {
+    return this.get<ChatMessagesResponse>(`/api/chat/${rideId}`);
+  },
+
+  sendChatMessage(rideId: string, message: string): Promise<SendMessageResponse> {
+    return this.post<SendMessageResponse>(`/api/chat/${rideId}`, { message });
+  },
+
+  // --- Verification endpoints ---
+
+  getVerificationStatus(): Promise<VerificationStatus> {
+    return this.get<VerificationStatus>('/api/verification/status');
+  },
+
+  submitVerification(body: Record<string, unknown>): Promise<SubmitVerificationResponse> {
+    return this.post<SubmitVerificationResponse>('/api/verification/submit', body);
+  },
+
+  // --- Geocoding ---
+
+  geocode(query: string): Promise<GeocodeResponse> {
+    return this.get<GeocodeResponse>(`/api/geocode?q=${encodeURIComponent(query)}`);
   },
 };

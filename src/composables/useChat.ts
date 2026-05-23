@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { api, ApiClientError } from '../lib/api';
-import type { ChatMessage, ChatMessagesResponse } from '../types/api';
+import type { ChatMessage } from '../types/api';
 
 export function useChat() {
   const messages = ref<ChatMessage[]>([]);
@@ -10,7 +10,7 @@ export function useChat() {
   const sendMessage = async (rideId: string, message: string): Promise<boolean> => {
     error.value = null;
     try {
-      await api.post(`/api/chat/${rideId}`, { message });
+      await api.sendChatMessage(rideId, message);
       return true;
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
@@ -29,7 +29,7 @@ export function useChat() {
     error.value = null;
     isLoading.value = true;
     try {
-      const response = await api.get<ChatMessagesResponse>(`/api/chat/${rideId}`);
+      const response = await api.getChatMessages(rideId);
       messages.value = response.messages || [];
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
