@@ -161,7 +161,7 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, onMounted } from 'vue';
-import { api } from '../lib/api';
+import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import type { CommuteMatch, SearchCommutesResponse } from '../types/api';
@@ -187,6 +187,13 @@ function hasValidCoords(): boolean {
   const { pickupLat, pickupLng, destLat, destLng } = query.value;
   return !isNaN(pickupLat) && !isNaN(pickupLng) && !isNaN(destLat) && !isNaN(destLng)
     && pickupLat !== 0 && pickupLng !== 0 && destLat !== 0 && destLng !== 0;
+}
+
+function hasValidParams(): boolean {
+  return hasValidCoords()
+    && query.value.pickup.length > 0
+    && query.value.destination.length > 0
+    && ['morning', 'evening'].includes(query.value.shift);
 }
 
 function matchScoreToPercent(score: number): number {
@@ -215,8 +222,8 @@ function getMatchQualityClass(score: number): string {
 }
 
 onMounted(async () => {
-  if (!hasValidCoords()) {
-    error.value = 'Invalid search coordinates. Please try a new search.';
+  if (!hasValidParams()) {
+    error.value = 'Invalid search parameters. Please try a new search.';
     loading.value = false;
     return;
   }
@@ -232,7 +239,19 @@ onMounted(async () => {
     });
     matches.value = data.matches || [];
   } catch (err: unknown) {
-    error.value = err instanceof Error ? err.message : 'Failed to load matches';
+    if (err instanceof ApiClientError) {
+      if (err.statusCode >= 500) {
+        error.value = 'Search service is temporarily unavailable. Please try again shortly.';
+      } else if (err.statusCode === 401) {
+        error.value = 'Your session has expired. Please sign in again.';
+      } else {
+        error.value = 'Failed to search rides. Please try again.';
+      }
+    } else if (err instanceof TypeError && err.message === 'Failed to fetch') {
+      error.value = 'No internet connection. Check your network and try again.';
+    } else {
+      error.value = 'Failed to load matches. Please try again.';
+    }
   } finally {
     loading.value = false;
   }
@@ -247,7 +266,9 @@ const requestRide = async (match: CommuteMatch) => {
     });
     router.push('/my-bookings');
   } catch (err: unknown) {
-    error.value = err instanceof Error ? err.message : 'Failed to request ride';
+    // Don't overwrite page-level error; the results are still valid.
+    // A full implementation would show a toast or inline feedback.
+    console.error('Failed to request ride:', err);
   }
 };
 </script>

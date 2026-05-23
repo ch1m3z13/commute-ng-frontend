@@ -188,23 +188,39 @@ const showDestSuggestions = ref(false);
 let pickupDebounce: ReturnType<typeof setTimeout> | null = null;
 let destDebounce: ReturnType<typeof setTimeout> | null = null;
 
-function onPickupInput() {
+async function onPickupInput() {
   search.value.pickupLat = null;
   search.value.pickupLng = null;
   if (pickupDebounce) clearTimeout(pickupDebounce);
   pickupDebounce = setTimeout(async () => {
-    pickupSuggestions.value = await geocodeAddress(search.value.pickup);
-    showPickupSuggestions.value = pickupSuggestions.value.length > 0;
+    try {
+      pickupSuggestions.value = await geocodeAddress(search.value.pickup);
+      showPickupSuggestions.value = pickupSuggestions.value.length > 0;
+    } catch (err) {
+      pickupSuggestions.value = [];
+      showPickupSuggestions.value = false;
+      if (err instanceof GeocodingError && err.kind === 'network') {
+        searchError.value = 'No internet connection. Check your network and try again.';
+      }
+    }
   }, 400);
 }
 
-function onDestinationInput() {
+async function onDestinationInput() {
   search.value.destLat = null;
   search.value.destLng = null;
   if (destDebounce) clearTimeout(destDebounce);
   destDebounce = setTimeout(async () => {
-    destSuggestions.value = await geocodeAddress(search.value.destination);
-    showDestSuggestions.value = destSuggestions.value.length > 0;
+    try {
+      destSuggestions.value = await geocodeAddress(search.value.destination);
+      showDestSuggestions.value = destSuggestions.value.length > 0;
+    } catch (err) {
+      destSuggestions.value = [];
+      showDestSuggestions.value = false;
+      if (err instanceof GeocodingError && err.kind === 'network') {
+        searchError.value = 'No internet connection. Check your network and try again.';
+      }
+    }
   }, 400);
 }
 
