@@ -38,6 +38,14 @@
           </div>
         </div>
 
+        <div v-if="formError" class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg mb-6">
+          {{ formError }}
+        </div>
+        <div v-if="formSuccess" class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg mb-6 flex items-center gap-2">
+          <span class="material-symbols-outlined text-base">check_circle</span>
+          {{ formSuccess }}
+        </div>
+
         <div class="space-y-3" v-if="!isEditing">
           <button
             @click="router.push('/account/edit-phone')"
@@ -86,11 +94,20 @@
 
         <div class="mt-12 pt-6 border-t border-outline-variant/20" :class="{ 'mt-12': !isEditing, 'mt-6': isEditing }">
           <div v-if="!isEditing" class="flex justify-end mb-4">
-            <button @click="isEditing = true" class="py-3 px-6 bg-primary text-on-primary font-bold rounded-xl hover:bg-primary/80 transition-colors">Edit Profile</button>
+            <button
+              @click="startEditing"
+              :disabled="!user"
+              class="py-3 px-6 bg-primary text-on-primary font-bold rounded-xl hover:bg-primary/80 transition-colors disabled:opacity-50"
+            >
+              Edit Profile
+            </button>
           </div>
           <div v-if="isEditing" class="flex justify-center gap-4 mb-4">
-            <button @click="cancelEdit" class="py-3 px-6 bg-surface-container-low text-on-surface-variant font-bold rounded-xl hover:bg-surface-container-high transition-colors">Cancel</button>
-            <button @click="updateUserProfile" class="py-3 px-6 bg-primary text-on-primary font-bold rounded-xl hover:bg-primary/80 transition-colors">Save</button>
+            <button @click="cancelEdit" :disabled="saving" class="py-3 px-6 bg-surface-container-low text-on-surface-variant font-bold rounded-xl hover:bg-surface-container-high transition-colors disabled:opacity-50">Cancel</button>
+            <button @click="updateUserProfile" :disabled="saving" class="py-3 px-6 bg-primary text-on-primary font-bold rounded-xl hover:bg-primary/80 transition-colors disabled:opacity-50 flex items-center gap-2">
+              <span v-if="saving" class="material-symbols-outlined text-sm animate-spin">progress_activity</span>
+              {{ saving ? 'Saving...' : 'Save' }}
+            </button>
           </div>
           <button
             @click="handleLogout"
@@ -111,7 +128,7 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, onMounted, computed } from 'vue';
 import { authService } from '../services/authService';
-import { api } from '../lib/api';
+import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import type { UserProfile, GetProfileResponse } from '../types/api';
@@ -121,6 +138,9 @@ const user = ref<UserProfile | null>(null);
 const loading = ref(true);
 const isEditing = ref(false);
 const editableUser = ref<UserProfile | null>(null);
+const saving = ref(false);
+const formError = ref('');
+const formSuccess = ref('');
 
 const initials = computed(() => {
   const displayName = isEditing.value ? editableUser.value?.displayName : user.value?.displayName;
@@ -132,16 +152,33 @@ onMounted(async () => {
   try {
     const response = await api.get<GetProfileResponse>('/api/users/me');
     user.value = response.user;
-    editableUser.value = { ...user.value };
-  } catch (error) {
-    console.error('Error fetching user:', error);
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      formError.value = err.statusCode >= 500
+        ? 'Service is temporarily unavailable. Please try again later.'
+        : 'Failed to load profile.';
+    } else {
+      formError.value = 'Failed to load profile. Please check your connection.';
+    }
   } finally {
     loading.value = false;
   }
 });
 
+function startEditing() {
+  if (!user.value) return;
+  formError.value = '';
+  formSuccess.value = '';
+  editableUser.value = { ...user.value };
+  isEditing.value = true;
+}
+
 const updateUserProfile = async () => {
   if (!editableUser.value || !user.value) return;
+
+  formError.value = '';
+  formSuccess.value = '';
+  saving.value = true;
 
   try {
     const updatePayload: Partial<UserProfile> = {};
@@ -158,24 +195,33 @@ const updateUserProfile = async () => {
     user.value = response.user;
     editableUser.value = { ...user.value };
     isEditing.value = false;
-    console.log('User profile updated successfully');
-  } catch (error: any) {
-    console.error('Error updating user profile:', error);
-    alert(`Failed to update profile: ${error.message}`);
+    formSuccess.value = 'Profile updated successfully.';
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      formError.value = err.statusCode >= 500
+        ? 'Service is temporarily unavailable. Please try again.'
+        : 'Failed to update profile. Please try again.';
+    } else {
+      formError.value = 'Failed to update profile. Please try again.';
+    }
+  } finally {
+    saving.value = false;
   }
 };
 
 const cancelEdit = () => {
   isEditing.value = false;
+  formError.value = '';
+  formSuccess.value = '';
   editableUser.value = user.value ? { ...user.value } : null;
 };
 
 const handleLogout = async () => {
   try {
     await authService.signOut();
-    router.push('/login');
-  } catch (error) {
-    console.error('Error signing out:', error);
+  } catch (err) {
+    console.error('Error signing out:', err);
+  } finally {
     router.push('/login');
   }
 };

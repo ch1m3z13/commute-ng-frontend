@@ -16,33 +16,42 @@
         <form @submit.prevent="handleSave" class="space-y-5">
           <div class="space-y-2">
             <label class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block" for="make">Car Make</label>
-            <input v-model="carMake" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all" id="make" placeholder="e.g. Toyota" type="text" required />
+            <input v-model="form.carMake" :disabled="saving" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50" id="make" placeholder="e.g. Toyota" type="text" required />
           </div>
 
           <div class="space-y-2">
             <label class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block" for="model">Car Model</label>
-            <input v-model="carModel" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all" id="model" placeholder="e.g. Camry" type="text" required />
+            <input v-model="form.carModel" :disabled="saving" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50" id="model" placeholder="e.g. Camry" type="text" required />
           </div>
 
           <div class="space-y-2">
             <label class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block" for="year">Year</label>
-            <input v-model="carYear" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all" id="year" placeholder="e.g. 2022" type="number" min="1990" max="2030" required />
+            <input v-model="form.carYear" :disabled="saving" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50" id="year" placeholder="e.g. 2022" type="text" pattern="[0-9]{4}" inputmode="numeric" required />
           </div>
 
           <div class="space-y-2">
             <label class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block" for="plate">Plate Number</label>
-            <input v-model="plateNumber" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all" id="plate" placeholder="e.g. ABC-123-CD" type="text" required />
+            <input v-model="form.plateNumber" :disabled="saving" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50" id="plate" placeholder="e.g. ABC-123-CD" type="text" required />
+          </div>
+
+          <div v-if="error" class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg">
+            {{ error }}
+          </div>
+
+          <div v-if="success" class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">check_circle</span>
+            Vehicle saved.
           </div>
 
           <button
             type="submit"
-            class="w-full py-4 primary-gradient text-white font-headline font-bold rounded-xl hover:opacity-90 transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-2 mt-4"
+            :disabled="saving"
+            class="w-full py-4 primary-gradient text-white font-headline font-bold rounded-xl hover:opacity-90 transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
           >
-            <span class="material-symbols-outlined">save</span>
-            Save Vehicle
+            <span v-if="saving" class="material-symbols-outlined animate-spin">progress_activity</span>
+            <span v-else class="material-symbols-outlined">save</span>
+            {{ saving ? 'Saving...' : 'Save Vehicle' }}
           </button>
-
-          <p v-if="error" class="text-error text-sm text-center font-medium">{{ error }}</p>
         </form>
       </main>
 
@@ -54,34 +63,72 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { ref } from 'vue';
-import { api } from '../lib/api';
+import { ref, reactive, onMounted } from 'vue';
+import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
+import type { Vehicle } from '../types/api';
 
 const router = useRouter();
-const carMake = ref('');
-const carModel = ref('');
-const carYear = ref('');
-const plateNumber = ref('');
+const form = reactive({
+  carMake: '',
+  carModel: '',
+  carYear: '',
+  plateNumber: '',
+});
 const error = ref('');
+const success = ref('');
+const saving = ref(false);
+
+onMounted(async () => {
+  try {
+    const data = await api.get<{ user: { vehicle?: Vehicle | null } }>('/api/users/me');
+    const vehicle = data.user?.vehicle;
+    if (vehicle) {
+      form.carMake = vehicle.make || '';
+      form.carModel = vehicle.model || '';
+      form.carYear = vehicle.year ? String(vehicle.year) : '';
+      form.plateNumber = vehicle.plateNumber || '';
+    }
+  } catch {
+    // Non-critical: user can still enter vehicle details
+  }
+});
 
 const handleSave = async () => {
-  if (!carMake.value || !carModel.value || !carYear.value || !plateNumber.value) {
+  error.value = '';
+  success.value = '';
+
+  if (!form.carMake || !form.carModel || !form.carYear || !form.plateNumber) {
     error.value = 'Please fill in all fields';
     return;
   }
 
+  if (!/^\d{4}$/.test(form.carYear)) {
+    error.value = 'Please enter a valid 4-digit year';
+    return;
+  }
+
+  saving.value = true;
   try {
     await api.patch('/api/users/me/vehicle', {
-      carMake: carMake.value,
-      carModel: carModel.value,
-      carYear: carYear.value,
-      plateNumber: plateNumber.value,
+      carMake: form.carMake,
+      carModel: form.carModel,
+      carYear: form.carYear,
+      plateNumber: form.plateNumber,
     });
-    router.back();
-  } catch (err: any) {
-    error.value = err.message || 'Failed to save vehicle';
+    success.value = 'Vehicle saved.';
+    setTimeout(() => router.back(), 800);
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      error.value = err.statusCode >= 500
+        ? 'Service is temporarily unavailable. Please try again.'
+        : 'Failed to save vehicle. Please try again.';
+    } else {
+      error.value = 'Failed to save vehicle. Please try again.';
+    }
+  } finally {
+    saving.value = false;
   }
 };
 </script>

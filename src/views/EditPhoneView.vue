@@ -20,7 +20,8 @@
               <span class="inline-flex items-center px-4 border-b-2 border-surface-dim text-on-surface font-medium">+234</span>
               <input
                 v-model="phone"
-                class="flex-1 bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-4 px-4 text-lg font-body"
+                :disabled="saving"
+                class="flex-1 bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-4 px-4 text-lg font-body disabled:opacity-50"
                 id="phone"
                 placeholder="803 000 0000"
                 type="tel"
@@ -29,14 +30,23 @@
             </div>
           </div>
 
+          <div v-if="error" class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg">
+            {{ error }}
+          </div>
+
+          <div v-if="success" class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">check_circle</span>
+            Phone number updated.
+          </div>
+
           <button
             type="submit"
-            class="w-full py-4 primary-gradient text-white font-headline font-bold rounded-xl hover:opacity-90 transition-all duration-300 active:scale-[0.98]"
+            :disabled="saving"
+            class="w-full py-4 primary-gradient text-white font-headline font-bold rounded-xl hover:opacity-90 transition-all duration-300 active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
           >
-            Save Changes
+            <span v-if="saving" class="material-symbols-outlined animate-spin">progress_activity</span>
+            {{ saving ? 'Saving...' : 'Save Changes' }}
           </button>
-
-          <p v-if="error" class="text-error text-sm text-center font-medium">{{ error }}</p>
         </form>
       </main>
 
@@ -48,26 +58,52 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { ref } from 'vue';
-import { api } from '../lib/api';
+import { ref, onMounted } from 'vue';
+import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 
 const router = useRouter();
 const phone = ref('');
 const error = ref('');
+const success = ref('');
+const saving = ref(false);
+
+onMounted(async () => {
+  try {
+    const data = await api.get<{ user: { phoneNumber?: string } }>('/api/users/me');
+    const raw = data.user?.phoneNumber || '';
+    // Strip +234 prefix if present
+    phone.value = raw.replace(/^\+234/, '').trim();
+  } catch {
+    // Non-critical: user can still enter their number
+  }
+});
 
 const handleSave = async () => {
+  error.value = '';
+  success.value = '';
+
   if (!phone.value || phone.value.trim().length < 10) {
     error.value = 'Please enter a valid phone number';
     return;
   }
 
+  saving.value = true;
   try {
     await api.patch('/api/users/me/phone', { mobileNumber: phone.value.trim() });
-    router.back();
-  } catch (err: any) {
-    error.value = err.message || 'Failed to save phone number';
+    success.value = 'Phone number updated.';
+    setTimeout(() => router.back(), 800);
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      error.value = err.statusCode >= 500
+        ? 'Service is temporarily unavailable. Please try again.'
+        : 'Failed to save phone number. Please try again.';
+    } else {
+      error.value = 'Failed to save phone number. Please try again.';
+    }
+  } finally {
+    saving.value = false;
   }
 };
 </script>
