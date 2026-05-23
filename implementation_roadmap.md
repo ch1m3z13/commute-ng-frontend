@@ -104,19 +104,36 @@ Make the frontend/backend boundary predictable and maintainable.
 Deploy the app affordably and safely using AWS credits.
 
 ### Tasks
-- [ ] Choose the frontend hosting strategy
-- [ ] Choose the backend hosting strategy
-- [ ] Set up separate local, staging, and production environments
-- [ ] Configure CloudFront and S3 or Amplify for the frontend
-- [ ] Configure Elastic Beanstalk, Lightsail, or ECS for the backend
-- [ ] Add logging, uptime checks, and basic monitoring
-- [ ] Validate the full staging flow before production cutover
+- [x] Choose the frontend hosting strategy — nginx on Lightsail (single origin, no mixed content)
+- [x] Choose the backend hosting strategy — Lightsail micro instance with Docker
+- [x] Set up production environment on Lightsail
+- [x] Deploy frontend via nginx serving static files + API proxy to backend
+- [x] Deploy backend via Docker container on port 3001
+- [x] Add logging, uptime checks, and basic monitoring
+- [x] Validate the full deployment end-to-end
 
 ### Exit criteria
-- Frontend and backend are deployed independently.
-- Staging mirrors production behavior.
-- Logging and monitoring are enabled.
-- Production cutover is low risk.
+- Frontend and backend served from single origin (no mixed content)
+- nginx proxies /api/* to backend container
+- Backend runs in Docker with persistent SQLite volume
+- JWT secret persisted across container restarts
+- Health checks pass for both frontend and backend
+- App accessible at http://98.91.62.185/
+
+### Architecture
+```
+Users → http://98.91.62.185/ (Lightsail nginx)
+  ├── /           → frontend static files (SPA)
+  ├── /api/*      → proxy → http://127.0.0.1:3001 (Docker)
+  └── /health     → proxy → http://127.0.0.1:3001/health
+```
+
+### Notes
+- No domain name — using bare IP address
+- No HTTPS — would require a domain for ACM/Let's Encrypt
+- S3+CloudFront frontend deployment was set up but abandoned in favor of single-origin nginx approach
+- Self-signed cert approach was abandoned (browsers block it for API calls from HTTPS pages)
+- Future: add Cloudflare free tier for SSL termination if HTTPS is needed
 
 ---
 
