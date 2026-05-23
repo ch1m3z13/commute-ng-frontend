@@ -19,7 +19,7 @@
         <div class="w-full space-y-6">
           <div v-if="isSignUp" class="text-left space-y-1">
             <h2 class="text-2xl font-bold text-on-surface font-headline">Create Account</h2>
-            <p class="text-on-surface-variant text-sm">Sign up to start commuting with Abuja professionals.</p>
+            <p class="text-on-surface-variant text-sm">Sign up to start commuting with professionals in your city.</p>
           </div>
           <div v-else class="text-left space-y-1">
             <h2 class="text-2xl font-bold text-on-surface font-headline">Welcome Back</h2>

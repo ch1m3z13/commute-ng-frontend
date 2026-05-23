@@ -34,13 +34,13 @@
             Good {{ greeting }},<br/>
             <span class="text-primary">{{ firstName }}.</span>
           </h1>
-          <p class="text-on-surface-variant text-base mt-2 opacity-80">Your Abuja commute schedule for today.</p>
+          <p class="text-on-surface-variant text-base mt-2 opacity-80">Your commute schedule for today.</p>
         </section>
 
         <div class="grid grid-cols-2 gap-4 mb-10">
           <div class="col-span-2 bg-primary-container p-6 rounded-xl relative overflow-hidden flex flex-col justify-between min-h-[160px]">
             <div class="relative z-10">
-              <h3 class="text-white font-headline font-bold text-xl leading-tight">Fastest route to Central Business District</h3>
+              <h3 class="text-white font-headline font-bold text-xl leading-tight">Fastest route to office</h3>
               <p class="text-on-primary-container text-sm mt-1">4 active rides matching your profile.</p>
             </div>
             <button @click="router.push('/find-ride')" class="relative z-10 bg-white text-primary px-4 py-2.5 rounded-lg w-max font-bold text-sm flex items-center gap-2 active:scale-95 transition-transform">
@@ -81,7 +81,7 @@
             </div>
             <h3 class="text-on-surface font-headline font-bold text-lg">No upcoming commutes.</h3>
             <p class="text-on-surface-variant text-sm mt-2 max-w-[240px] leading-relaxed">
-              Tap 'Find' or 'Offer' below to schedule your next premium ride through Abuja.
+              Tap 'Find' or 'Offer' below to schedule your next commute.
             </p>
             <div class="flex gap-3 mt-8 w-full max-w-xs">
               <button @click="router.push('/offer-ride')" class="flex-1 bg-surface-container-highest text-on-surface font-bold py-3 rounded-lg text-sm transition-all active:scale-95">

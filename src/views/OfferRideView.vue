@@ -5,7 +5,7 @@
     <ion-content class="ion-padding">
       <main class="pt-20 px-6 max-w-2xl mx-auto pb-32">
         <section class="mb-12">
-          <span class="text-primary font-headline font-bold tracking-widest text-[10px] uppercase">Executive Commute</span>
+          <span class="text-primary font-headline font-bold tracking-widest text-[10px] uppercase">Commute</span>
           <h2 class="text-4xl font-headline font-extrabold text-on-surface tracking-tighter mt-2 leading-none">
             <span v-if="isEditing">Edit Your Journey</span>
             <span v-else>Share your journey,</span>
@@ -35,7 +35,7 @@
                       @focus="showStartSuggestions = true"
                       @blur="hideStartSuggestions"
                       class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim font-medium py-2 transition-colors"
-                      placeholder="e.g. 12 Aso Drive, Maitama, Abuja"
+                      placeholder="e.g. 12 Aso Drive, Maitama"
                       type="text"
                       autocomplete="off"
                       required
@@ -57,7 +57,7 @@
                       @focus="showDestSuggestions = true"
                       @blur="hideDestSuggestions"
                       class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim font-medium py-2 transition-colors"
-                      placeholder="e.g. NAFDAC Headquarters, Wuse, Abuja"
+                      placeholder="e.g. NAFDAC Headquarters, Wuse"
                       type="text"
                       autocomplete="off"
                       required
@@ -272,7 +272,7 @@
           <div class="grid grid-cols-2 gap-4">
             <div class="bg-white p-5 rounded-xl shadow-sm border border-outline-variant/10">
               <span class="material-symbols-outlined text-primary mb-3">history</span>
-              <p class="text-xs font-bold text-on-surface">Maitama ↔ CBD</p>
+              <p class="text-xs font-bold text-on-surface">Home ↔ Office</p>
               <p class="text-[10px] text-on-surface-variant mt-1">Last published: Mon</p>
             </div>
             <div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm border border-outline-variant/10">

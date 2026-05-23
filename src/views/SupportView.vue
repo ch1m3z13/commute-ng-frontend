@@ -24,7 +24,7 @@
             <ul class="space-y-3 text-on-surface-variant font-body text-sm">
               <li class="flex items-start gap-3">
                 <span class="material-symbols-outlined text-primary text-base shrink-0 mt-0.5">check_circle</span>
-                All drivers are verified executives employed in Abuja — no exceptions.
+                All drivers are verified professionals — no exceptions.
               </li>
               <li class="flex items-start gap-3">
                 <span class="material-symbols-outlined text-primary text-base shrink-0 mt-0.5">check_circle</span>

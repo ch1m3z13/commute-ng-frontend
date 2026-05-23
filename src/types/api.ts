@@ -19,6 +19,9 @@ export interface UserProfile extends User {
   reviewCount?: number;
   verificationStatus?: 'pending' | 'verified' | 'rejected';
   isVerified?: boolean;
+  /** Region metadata for multi-city support */
+  homeCityId?: string;
+  homeState?: string;
 }
 
 export interface Address {
@@ -65,6 +68,9 @@ export interface Commute {
   daysOfWeek?: string[];
   createdAt: string;
   updatedAt: string;
+  /** Region metadata for multi-city support */
+  cityId?: string;
+  state?: string;
 }
 
 // Ride = booking from passenger's perspective, request from driver's perspective
