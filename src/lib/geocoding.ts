@@ -41,7 +41,7 @@ export async function geocodeAddress(
 
   try {
     // Build query with region context for better results
-    const data = await api.geocode<{ results: GeocodeResult[] }>(query);
+    const data = await api.geocode(query);
     return data?.results ?? [];
   } catch (err) {
     if (err instanceof ApiClientError) {

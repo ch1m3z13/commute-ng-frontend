@@ -67,7 +67,6 @@ import { ref, reactive, onMounted } from 'vue';
 import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
-import type { Vehicle } from '../types/api';
 
 const router = useRouter();
 const form = reactive({
@@ -82,7 +81,7 @@ const saving = ref(false);
 
 onMounted(async () => {
   try {
-    const data = await api.get<{ user: { vehicle?: Vehicle | null } }>('/api/users/me');
+    const data = await api.getMyProfile();
     const vehicle = data.user?.vehicle;
     if (vehicle) {
       form.carMake = vehicle.make || '';
@@ -111,7 +110,7 @@ const handleSave = async () => {
 
   saving.value = true;
   try {
-    await api.patch('/api/users/me/vehicle', {
+    await api.updateVehicle({
       carMake: form.carMake,
       carModel: form.carModel,
       carYear: form.carYear,

@@ -62,13 +62,13 @@ Harden the user flows and reduce confusing behavior.
 Keep Abuja as the launch city while making the software usable in any part of Nigeria.
 
 ### Tasks
-- [ ] Remove hardcoded Abuja-only copy from UI text
-- [ ] Replace city examples with config-driven location data
-- [ ] Introduce country, city, state, and service-area configuration
-- [ ] Make geocoding and commute matching region-aware
-- [ ] Store city and region metadata on users and commutes
-- [ ] Update onboarding and support copy for national reuse
-- [ ] Keep Abuja as the launch city while making the platform multi-city ready
+- [x] Remove hardcoded Abuja-only copy from UI text
+- [x] Replace city examples with config-driven location data
+- [x] Introduce country, city, state, and service-area configuration
+- [x] Make geocoding and commute matching region-aware
+- [x] Store city and region metadata on users and commutes
+- [x] Update onboarding and support copy for national reuse
+- [x] Keep Abuja as the launch city while making the platform multi-city ready
 
 ### Exit criteria
 - The app no longer assumes Abuja in its product copy.
