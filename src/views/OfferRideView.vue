@@ -348,8 +348,16 @@ function onStartInput() {
   commute.value.startLng = null;
   if (startDebounce) clearTimeout(startDebounce);
   startDebounce = setTimeout(async () => {
-    startSuggestions.value = await geocodeAddress(commute.value.startPoint);
-    showStartSuggestions.value = startSuggestions.value.length > 0;
+    try {
+      startSuggestions.value = await geocodeAddress(commute.value.startPoint);
+      showStartSuggestions.value = startSuggestions.value.length > 0;
+    } catch (err) {
+      startSuggestions.value = [];
+      showStartSuggestions.value = false;
+      if (err instanceof GeocodingError && err.kind === 'network') {
+        errorMessage.value = 'No internet connection. Check your network and try again.';
+      }
+    }
   }, 400);
 }
 
@@ -358,8 +366,16 @@ function onDestInput() {
   commute.value.destLng = null;
   if (destDebounce) clearTimeout(destDebounce);
   destDebounce = setTimeout(async () => {
-    destSuggestions.value = await geocodeAddress(commute.value.destination);
-    showDestSuggestions.value = destSuggestions.value.length > 0;
+    try {
+      destSuggestions.value = await geocodeAddress(commute.value.destination);
+      showDestSuggestions.value = destSuggestions.value.length > 0;
+    } catch (err) {
+      destSuggestions.value = [];
+      showDestSuggestions.value = false;
+      if (err instanceof GeocodingError && err.kind === 'network') {
+        errorMessage.value = 'No internet connection. Check your network and try again.';
+      }
+    }
   }, 400);
 }
 
@@ -404,6 +420,11 @@ const toggleDay = (day: string) => {
 onMounted(async () => {
   const commuteId = route.params.commuteId as string;
   if (commuteId) {
+    // Validate commuteId format (non-empty, reasonable length, no special chars)
+    if (commuteId.length > 64 || /[^a-zA-Z0-9_-]/.test(commuteId)) {
+      errorMessage.value = 'Invalid commute ID in URL.';
+      return;
+    }
     try {
       const data = await api.getCommuteById<Record<string, unknown>>(commuteId);
       commute.value = {
@@ -430,8 +451,8 @@ onMounted(async () => {
       if (!commute.value.carModel) commute.value.carModel = '';
       if (!commute.value.carYear) commute.value.carYear = '';
       if (!commute.value.plateNumber) commute.value.plateNumber = '';
-    } catch (err: any) {
-      errorMessage.value = err.message || 'Failed to load commute details.';
+    } catch (err: unknown) {
+      errorMessage.value = err instanceof Error ? err.message : 'Failed to load commute details.';
     }
   }
 });

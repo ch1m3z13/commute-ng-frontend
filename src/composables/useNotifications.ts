@@ -1,11 +1,12 @@
 import { ref, onUnmounted } from 'vue';
-import { api } from '../lib/api';
+import { api, ApiClientError } from '../lib/api';
+import type { Notification, NotificationListResponse, UnreadCountResponse } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 const { authService } = await import('../services/authService');
 
 export function useNotifications() {
-  const notifications = ref<any[]>([]);
+  const notifications = ref<Notification[]>([]);
   const unreadCount = ref<number>(0);
   const isLoading = ref(false);
   const error = ref<string | null>(null);
@@ -17,10 +18,16 @@ export function useNotifications() {
     error.value = null;
     isLoading.value = true;
     try {
-      const response = await api.get<{ notifications: any[] }>('/api/notifications');
+      const response = await api.get<NotificationListResponse>('/api/notifications');
       notifications.value = response.notifications || [];
-    } catch (err: any) {
-      error.value = err.message || 'Failed to fetch notifications.';
+    } catch (err: unknown) {
+      if (err instanceof ApiClientError) {
+        error.value = err.statusCode >= 500
+          ? 'Notification service is temporarily unavailable.'
+          : 'Failed to fetch notifications.';
+      } else {
+        error.value = 'Failed to fetch notifications.';
+      }
       console.error('Error fetching notifications:', err);
     } finally {
       isLoading.value = false;
@@ -30,10 +37,14 @@ export function useNotifications() {
   const fetchUnreadCount = async () => {
     error.value = null;
     try {
-      const response = await api.get<{ count: number }>('/api/notifications/unread-count');
+      const response = await api.get<UnreadCountResponse>('/api/notifications/unread-count');
       unreadCount.value = response.count || 0;
-    } catch (err: any) {
-      error.value = err.message || 'Failed to fetch unread count.';
+    } catch (err: unknown) {
+      if (err instanceof ApiClientError) {
+        error.value = 'Failed to fetch unread count.';
+      } else {
+        error.value = 'Failed to fetch unread count.';
+      }
       console.error('Error fetching unread count:', err);
     }
   };
@@ -44,7 +55,7 @@ export function useNotifications() {
       await api.patch(`/api/notifications/${notificationId}/read`, {});
       await fetchUnreadCount();
       await fetchAllNotifications();
-    } catch (err: any) {
+    } catch (err: unknown) {
       error.value = `Failed to mark notification ${notificationId} as read.`;
       console.error('Error marking notification as read:', err);
     }
@@ -56,7 +67,7 @@ export function useNotifications() {
       await api.patch('/api/notifications/read-all', {});
       await fetchUnreadCount();
       await fetchAllNotifications();
-    } catch (err: any) {
+    } catch (err: unknown) {
       error.value = 'Failed to mark all notifications as read.';
       console.error('Error marking all notifications as read:', err);
     }
@@ -68,7 +79,7 @@ export function useNotifications() {
       await api.delete(`/api/notifications/${notificationId}`);
       notifications.value = notifications.value.filter(notif => notif.id !== notificationId);
       await fetchUnreadCount();
-    } catch (err: any) {
+    } catch (err: unknown) {
       error.value = `Failed to delete notification ${notificationId}.`;
       console.error('Error deleting notification:', err);
     }

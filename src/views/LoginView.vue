@@ -124,8 +124,10 @@ const handleSignIn = async () => {
     } else {
       router.replace('/setup-identity');
     }
-  } catch (error: any) {
-    errorMessage.value = error.message || 'Sign-in failed. Please try again.';
+  } catch (err: unknown) {
+    errorMessage.value = err instanceof Error
+      ? err.message
+      : 'Sign-in failed. Please try again.';
     loading.value = false;
   }
 };
@@ -139,8 +141,10 @@ const handleSignUp = async () => {
     // Clear any recovery URL for new sign-ups
     sessionStorage.removeItem('sessionRecoveryUrl');
     router.replace('/setup-identity');
-  } catch (error: any) {
-    errorMessage.value = error.message || 'Registration failed. Please try again.';
+  } catch (err: unknown) {
+    errorMessage.value = err instanceof Error
+      ? err.message
+      : 'Registration failed. Please try again.';
     loading.value = false;
   }
 };

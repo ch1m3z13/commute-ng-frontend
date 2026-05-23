@@ -185,3 +185,40 @@ export interface GeocodeResult {
 export interface GeocodeResponse {
   results: GeocodeResult[];
 }
+
+// Notifications
+export interface Notification {
+  id: string;
+  type: 'ride_request' | 'ride_accepted' | 'ride_rejected' | 'ride_cancelled' | 'ride_completed' | 'system';
+  title: string;
+  body: string;
+  read: boolean;
+  rideId?: string;
+  createdAt: string;
+}
+
+export interface NotificationListResponse {
+  notifications: Notification[];
+}
+
+export interface UnreadCountResponse {
+  count: number;
+}
+
+// Chat
+export interface ChatMessage {
+  id: string;
+  rideId: string;
+  senderUid: string;
+  senderName: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface ChatMessagesResponse {
+  messages: ChatMessage[];
+}
+
+export interface SendMessageResponse {
+  message: ChatMessage;
+}

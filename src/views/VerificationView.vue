@@ -58,7 +58,7 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
-import { api } from '../lib/api';
+import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 
@@ -81,8 +81,14 @@ const fetchVerificationStatus = async () => {
     if (data.isVerified) {
       router.push('/home');
     }
-  } catch (err: any) {
-    error.value = err.message || 'Failed to fetch verification status.';
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      error.value = err.statusCode >= 500
+        ? 'Service is temporarily unavailable. Please try again.'
+        : 'Failed to fetch verification status.';
+    } else {
+      error.value = 'Failed to fetch verification status.';
+    }
   } finally {
     loading.value = false;
   }
