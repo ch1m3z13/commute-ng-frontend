@@ -161,7 +161,7 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, onMounted } from 'vue';
-import { api } from '../lib/api';
+import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import type { CommuteMatch, SearchCommutesResponse } from '../types/api';
@@ -173,15 +173,28 @@ const error = ref('');
 const matches = ref<CommuteMatch[]>([]);
 
 const query = ref({
-  pickupLat: parseFloat(route.query.pickupLat as string) || 0,
-  pickupLng: parseFloat(route.query.pickupLng as string) || 0,
-  destLat: parseFloat(route.query.destLat as string) || 0,
-  destLng: parseFloat(route.query.destLng as string) || 0,
+  pickupLat: parseFloat(route.query.pickupLat as string),
+  pickupLng: parseFloat(route.query.pickupLng as string),
+  destLat: parseFloat(route.query.destLat as string),
+  destLng: parseFloat(route.query.destLng as string),
   pickup: (route.query.pickup as string) || '',
   destination: (route.query.destination as string) || '',
   shift: (route.query.shift as string) || 'morning',
   time: (route.query.time as string) || '08:00 AM'
 });
+
+function hasValidCoords(): boolean {
+  const { pickupLat, pickupLng, destLat, destLng } = query.value;
+  return !isNaN(pickupLat) && !isNaN(pickupLng) && !isNaN(destLat) && !isNaN(destLng)
+    && pickupLat !== 0 && pickupLng !== 0 && destLat !== 0 && destLng !== 0;
+}
+
+function hasValidParams(): boolean {
+  return hasValidCoords()
+    && query.value.pickup.length > 0
+    && query.value.destination.length > 0
+    && ['morning', 'evening'].includes(query.value.shift);
+}
 
 function matchScoreToPercent(score: number): number {
   return Math.max(0, Math.min(100, Math.round(100 - (score / 50))));
@@ -209,6 +222,12 @@ function getMatchQualityClass(score: number): string {
 }
 
 onMounted(async () => {
+  if (!hasValidParams()) {
+    error.value = 'Invalid search parameters. Please try a new search.';
+    loading.value = false;
+    return;
+  }
+
   try {
     const data = await api.searchCommutes<SearchCommutesResponse>({
       pickupLat: query.value.pickupLat,
@@ -219,8 +238,20 @@ onMounted(async () => {
       shift: query.value.shift,
     });
     matches.value = data.matches || [];
-  } catch (err: any) {
-    error.value = err.message || 'Failed to load matches';
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      if (err.statusCode >= 500) {
+        error.value = 'Search service is temporarily unavailable. Please try again shortly.';
+      } else if (err.statusCode === 401) {
+        error.value = 'Your session has expired. Please sign in again.';
+      } else {
+        error.value = 'Failed to search rides. Please try again.';
+      }
+    } else if (err instanceof TypeError && err.message === 'Failed to fetch') {
+      error.value = 'No internet connection. Check your network and try again.';
+    } else {
+      error.value = 'Failed to load matches. Please try again.';
+    }
   } finally {
     loading.value = false;
   }
@@ -234,8 +265,10 @@ const requestRide = async (match: CommuteMatch) => {
       detourMeters: match.totalDetourMeters,
     });
     router.push('/my-bookings');
-  } catch (err: any) {
-    error.value = err.message || 'Failed to request ride';
+  } catch (err: unknown) {
+    // Don't overwrite page-level error; the results are still valid.
+    // A full implementation would show a toast or inline feedback.
+    console.error('Failed to request ride:', err);
   }
 };
 </script>

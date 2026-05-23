@@ -20,54 +20,43 @@
           </p>
         </div>
 
-        <div v-if="loading" class="text-center py-20">
-          <span class="material-symbols-outlined text-4xl text-primary animate-spin">progress_activity</span>
-        </div>
-        <div v-else-if="error" class="text-center py-20">
-          <div class="w-20 h-20 bg-error-container rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-outlined text-4xl text-on-error-container">error</span>
-          </div>
-          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">Could not fetch status</h3>
-          <p class="text-on-surface-variant text-sm max-w-xs mx-auto mb-6">{{ error }}</p>
-          <button @click="fetchVerificationStatus" class="px-6 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all">
-            Retry
-          </button>
-        </div>
-        <div v-else-if="verificationStatus" class="space-y-8">
-          <div class="bg-surface-container-low rounded-xl p-6 shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-bold text-on-surface">Verification Status</h3>
-              <span v-if="verificationStatus.isVerified" class="text-primary font-bold flex items-center gap-1">
-                <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">verified</span> Verified
-              </span>
-              <span v-else class="text-on-surface-variant font-medium">In Progress</span>
-            </div>
-
-            <div v-if="!verificationStatus.isVerified" class="flex flex-col gap-4">
-              <div class="flex items-center gap-3">
-                <span class="material-symbols-outlined text-primary">description</span>
-                <div class="flex-1">
-                  <p class="font-medium text-on-surface">Document Submission</p>
-                  <p class="text-xs text-on-surface-variant">Awaiting your documents.</p>
-                </div>
-                <span class="text-primary font-bold">Pending</span>
+        <LoadingState :loading="loading" :error="error" error-title="Could not fetch status" @retry="fetchVerificationStatus">
+          <div v-if="verificationStatus" class="space-y-8">
+            <div class="bg-surface-container-low rounded-xl p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-on-surface">Verification Status</h3>
+                <span v-if="verificationStatus.isVerified" class="text-primary font-bold flex items-center gap-1">
+                  <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">verified</span> Verified
+                </span>
+                <span v-else class="text-on-surface-variant font-medium">In Progress</span>
               </div>
-              <div class="flex items-center gap-3">
-                <span class="material-symbols-outlined text-primary">account_balance_wallet</span>
-                <div class="flex-1">
-                  <p class="font-medium text-on-surface">Background Check</p>
-                  <p class="text-xs text-on-surface-variant">May take up to 24 hours.</p>
+
+              <div v-if="!verificationStatus.isVerified" class="flex flex-col gap-4">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-primary">description</span>
+                  <div class="flex-1">
+                    <p class="font-medium text-on-surface">Document Submission</p>
+                    <p class="text-xs text-on-surface-variant">Awaiting your documents.</p>
+                  </div>
+                  <span class="text-primary font-bold">Pending</span>
                 </div>
-                <span class="text-on-surface-variant font-medium">In Progress</span>
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-primary">account_balance_wallet</span>
+                  <div class="flex-1">
+                    <p class="font-medium text-on-surface">Background Check</p>
+                    <p class="text-xs text-on-surface-variant">May take up to 24 hours.</p>
+                  </div>
+                  <span class="text-on-surface-variant font-medium">In Progress</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="bg-surface-container-low rounded-xl p-6 shadow-sm">
-            <h3 class="text-lg font-bold text-on-surface mb-4">Next Steps</h3>
-            <p class="text-on-surface-variant text-sm">Once your documents are reviewed and the background check is complete, your account will be fully activated.</p>
+            <div class="bg-surface-container-low rounded-xl p-6 shadow-sm">
+              <h3 class="text-lg font-bold text-on-surface mb-4">Next Steps</h3>
+              <p class="text-on-surface-variant text-sm">Once your documents are reviewed and the background check is complete, your account will be fully activated.</p>
+            </div>
           </div>
-        </div>
+        </LoadingState>
       </main>
 
       <nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 backdrop-blur-xl z-50 rounded-t-2xl shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
@@ -96,7 +85,8 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
-import { api } from '../lib/api';
+import { api, ApiClientError } from '../lib/api';
+import LoadingState from '../components/LoadingState.vue';
 
 interface VerificationStatus {
   isVerified: boolean;
@@ -105,10 +95,10 @@ interface VerificationStatus {
 const router = useRouter();
 const verificationStatus = ref<VerificationStatus | null>(null);
 const loading = ref(true);
-const error = ref<string | null>(null);
+const error = ref('');
 
 const fetchVerificationStatus = async () => {
-  error.value = null;
+  error.value = '';
   loading.value = true;
   try {
     const data = await api.get<VerificationStatus>('/api/verification/status');
@@ -117,8 +107,14 @@ const fetchVerificationStatus = async () => {
     if (data.isVerified) {
       router.push('/home');
     }
-  } catch (err: any) {
-    error.value = err.message || 'Failed to fetch verification status.';
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      error.value = err.statusCode >= 500
+        ? 'Service is temporarily unavailable. Please try again.'
+        : 'Failed to fetch verification status.';
+    } else {
+      error.value = 'Failed to fetch verification status.';
+    }
   } finally {
     loading.value = false;
   }

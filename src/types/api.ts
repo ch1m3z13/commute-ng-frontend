@@ -5,6 +5,7 @@ export interface User {
   displayName: string;
   photoURL?: string | null;
   phoneNumber?: string | null;
+  rating?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -18,6 +19,9 @@ export interface UserProfile extends User {
   reviewCount?: number;
   verificationStatus?: 'pending' | 'verified' | 'rejected';
   isVerified?: boolean;
+  /** Region metadata for multi-city support */
+  homeCityId?: string;
+  homeState?: string;
 }
 
 export interface Address {
@@ -60,8 +64,13 @@ export interface Commute {
   carMake: string;
   carModel: string;
   plateNumber: string;
+  recurring?: boolean;
+  daysOfWeek?: string[];
   createdAt: string;
   updatedAt: string;
+  /** Region metadata for multi-city support */
+  cityId?: string;
+  state?: string;
 }
 
 // Ride = booking from passenger's perspective, request from driver's perspective
@@ -170,4 +179,52 @@ export interface UpdateProfileResponse {
 
 export interface GetUserResponse {
   user: User;
+}
+
+// Geocoding
+export interface GeocodeResult {
+  displayName: string;
+  lat: number;
+  lng: number;
+}
+
+export interface GeocodeResponse {
+  results: GeocodeResult[];
+}
+
+// Notifications
+export interface Notification {
+  id: string;
+  type: 'ride_request' | 'ride_accepted' | 'ride_rejected' | 'ride_cancelled' | 'ride_completed' | 'system';
+  title: string;
+  body: string;
+  read: boolean;
+  rideId?: string;
+  createdAt: string;
+}
+
+export interface NotificationListResponse {
+  notifications: Notification[];
+}
+
+export interface UnreadCountResponse {
+  count: number;
+}
+
+// Chat
+export interface ChatMessage {
+  id: string;
+  rideId: string;
+  senderUid: string;
+  senderName: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface ChatMessagesResponse {
+  messages: ChatMessage[];
+}
+
+export interface SendMessageResponse {
+  message: ChatMessage;
 }

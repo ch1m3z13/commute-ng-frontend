@@ -13,11 +13,18 @@
           <ion-spinner name="dots" color="primary"></ion-spinner>
           <p class="text-on-surface-variant mt-4">Loading bookings...</p>
         </div>
+
         <div v-else-if="error" class="text-center py-16">
-          <span class="material-symbols-outlined text-4xl text-red-500 mb-4">error_outline</span>
-          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">Error</h3>
-          <p class="text-on-surface-variant text-sm">{{ error }}</p>
+          <div class="w-20 h-20 bg-error-container rounded-full flex items-center justify-center mx-auto mb-6">
+            <span class="material-symbols-outlined text-4xl text-on-error-container">error</span>
+          </div>
+          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">Something went wrong</h3>
+          <p class="text-on-surface-variant text-sm max-w-xs mx-auto mb-6">{{ error }}</p>
+          <button @click="fetchBookings" class="px-6 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all">
+            Retry
+          </button>
         </div>
+
         <div v-else-if="bookings.length === 0" class="text-center py-16">
           <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
             <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">calendar_today</span>
@@ -41,35 +48,71 @@
             </button>
           </div>
         </div>
-        <div v-else>
-          <div v-for="booking in bookings" :key="booking.id" class="booking-card bg-white p-6 mb-6 rounded-2xl">
-            <div class="flex items-center mb-4">
-              <img :src="booking.driverPhotoURL || '/path/to/default/avatar.png'" alt="Driver Avatar" class="w-12 h-12 rounded-full mr-4 object-cover">
-              <div>
-                <h3 class="text-lg font-headline font-bold text-on-surface">{{ booking.driverName }}</h3>
-                <p class="text-sm text-on-surface-variant">{{ booking.departureTime }}</p>
+
+        <div v-else class="space-y-4">
+          <div
+            v-for="booking in bookings"
+            :key="booking.id"
+            class="bg-surface-container-low rounded-xl p-5 border border-outline-variant/10"
+          >
+            <div class="flex items-center gap-4 mb-3">
+              <div class="w-11 h-11 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg shrink-0">
+                {{ booking.driverName?.charAt(0) || 'D' }}
               </div>
-            </div>
-            <div class="mb-4 text-sm text-on-surface-variant">
-              <p><span class="material-symbols-outlined text-primary text-base align-middle mr-1">alt_route</span> {{ booking.startPoint }} to {{ booking.destination }}</p>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-bold text-on-surface truncate">{{ booking.driverName || 'Driver' }}</h3>
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0"
+                    :class="statusClass(booking.status)"
+                  >
+                    {{ statusLabel(booking.status) }}
+                  </span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-0.5">{{ booking.departureTime }}</p>
+              </div>
             </div>
 
-            <div class="passenger-actions flex justify-around items-center mt-4 pt-4 border-t border-surface-container-lowest">
-              <div v-if="booking.status === 'pending' || booking.status === 'accepted'" class="flex justify-around w-full">
-                <button @click="completeBooking(booking)" class="complete-btn-passenger flex items-center px-4 py-2 rounded-lg text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-95 transition-all">
-                  <span class="material-symbols-outlined action-button-icon">task_alt</span> Mark as Completed
-                </button>
-                <button @click="cancelBooking(booking)" class="cancel-btn-passenger flex items-center px-4 py-2 rounded-lg text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-95 transition-all">
-                  <span class="material-symbols-outlined action-button-icon">block</span> Cancel Booking
-                </button>
+            <div class="bg-surface-container-lowest rounded-lg p-3 mb-3 flex items-center gap-3">
+              <div class="flex flex-col items-center gap-0.5">
+                <span class="material-symbols-outlined text-primary text-base">my_location</span>
+                <div class="w-[2px] h-3 bg-outline-variant/30"></div>
+                <span class="material-symbols-outlined text-primary text-base" style="font-variation-settings: 'FILL' 1;">location_on</span>
               </div>
-
-              <div v-else class="text-center w-full">
-                <span class="text-sm font-semibold capitalize" :class="{'text-green-600': booking.status === 'completed', 'text-red-600': booking.status === 'cancelled', 'text-blue-600': booking.status === 'rejected'}">
-                  Status: {{ booking.status }}
-                </span>
+              <div class="flex-1 text-sm min-w-0">
+                <p class="text-on-surface font-medium truncate">{{ booking.startPoint }}</p>
+                <p class="text-on-surface-variant truncate">{{ booking.destination }}</p>
+              </div>
+              <div class="text-xs text-on-surface-variant shrink-0">
+                {{ booking.carYear }} {{ booking.carMake }} {{ booking.carModel }}
               </div>
             </div>
+
+            <div v-if="canAct(booking.status)" class="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant/10">
+              <button
+                @click="completeBooking(booking)"
+                :disabled="actingBookingId === booking.id"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-green-600 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
+              >
+                <span class="material-symbols-outlined text-sm">task_alt</span>
+                {{ actingBookingId === booking.id ? '...' : 'Complete' }}
+              </button>
+              <button
+                @click="cancelBooking(booking)"
+                :disabled="actingBookingId === booking.id"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-500 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
+              >
+                <span class="material-symbols-outlined text-sm">block</span>
+                {{ actingBookingId === booking.id ? '...' : 'Cancel' }}
+              </button>
+            </div>
+
+            <p v-else-if="booking.status === 'completed'" class="text-xs text-green-700 font-medium pt-3 border-t border-outline-variant/10">
+              <span class="material-symbols-outlined text-sm align-middle mr-1">check_circle</span> This ride was completed.
+            </p>
+            <p v-else-if="booking.status === 'cancelled' || booking.status === 'rejected'" class="text-xs text-on-surface-variant font-medium pt-3 border-t border-outline-variant/10">
+              <span class="material-symbols-outlined text-sm align-middle mr-1">cancel</span> This booking was {{ booking.status }}.
+            </p>
           </div>
         </div>
       </main>
@@ -85,56 +128,75 @@ import { useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
-import { api } from '../lib/api';
+import { api, ApiClientError } from '../lib/api';
 import type { Booking, MyBookingsResponse } from '../types/api';
 
 const router = useRouter();
 const bookings = ref<Booking[]>([]);
 const loading = ref(true);
-const error = ref<string | null>(null);
+const error = ref('');
+const actingBookingId = ref<string | null>(null);
+
+function statusClass(status: string): string {
+  switch (status) {
+    case 'pending': return 'bg-yellow-100 text-yellow-700';
+    case 'auto_suggested': return 'bg-purple-100 text-purple-700';
+    case 'accepted': return 'bg-green-100 text-green-700';
+    case 'completed': return 'bg-blue-100 text-blue-700';
+    default: return 'bg-red-100 text-red-700';
+  }
+}
+
+function statusLabel(status: string): string {
+  if (status === 'auto_suggested') return 'Suggested';
+  return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+function canAct(status: string): boolean {
+  return status === 'pending' || status === 'accepted' || status === 'auto_suggested';
+}
 
 const fetchBookings = async () => {
   loading.value = true;
-  error.value = null;
+  error.value = '';
   try {
     const response = await api.get<MyBookingsResponse>('/api/rides/my-bookings');
     bookings.value = response.rides || [];
-  } catch (err: any) {
-    console.error('Error fetching ride bookings:', err);
-    error.value = err.message || 'Failed to fetch ride bookings. Please try again later.';
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      error.value = err.statusCode >= 500
+        ? 'Service is temporarily unavailable. Please try again.'
+        : 'Failed to load bookings. Please try again.';
+    } else {
+      error.value = 'Failed to load bookings. Please try again.';
+    }
   } finally {
     loading.value = false;
   }
 };
 
 const performAction = async (booking: Booking, action: 'cancel' | 'complete') => {
-  loading.value = true;
-  error.value = null;
+  actingBookingId.value = booking.id;
   try {
-    const endpoint = `/api/rides/${booking.id}/${action}`;
-    await api.patch(endpoint, {});
-    alert(`${action.charAt(0).toUpperCase() + action.slice(1)} booking for ${booking.driverName} successfully!`);
+    await api.patch(`/api/rides/${booking.id}/${action}`, {});
     await fetchBookings();
-  } catch (err: any) {
-    console.error(`Error performing action '${action}' on booking ${booking.id}:`, err);
-    const errorMessage = err.message || 'An unexpected error occurred.';
-    error.value = `Failed to ${action} booking. ${errorMessage}`;
-    alert(`Failed to ${action} booking for ${booking.driverName}. ${errorMessage}`);
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      error.value = `Failed to ${action} booking. Please try again.`;
+    } else {
+      error.value = `Failed to ${action} booking. ${err instanceof Error ? err.message : ''}`;
+    }
   } finally {
-    loading.value = false;
+    actingBookingId.value = null;
   }
 };
 
 const cancelBooking = (booking: Booking) => {
-  if (confirm(`Are you sure you want to cancel your booking with ${booking.driverName} for ${booking.departureTime}?`)) {
-    performAction(booking, 'cancel');
-  }
+  performAction(booking, 'cancel');
 };
 
 const completeBooking = (booking: Booking) => {
-  if (confirm(`Are you sure you want to mark the ride with ${booking.driverName} as completed?`)) {
-    performAction(booking, 'complete');
-  }
+  performAction(booking, 'complete');
 };
 
 onMounted(fetchBookings);
@@ -143,30 +205,5 @@ onMounted(fetchBookings);
 <style scoped>
 ion-content {
   --background: transparent;
-}
-.booking-card {
-  border-radius: 16px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-}
-.passenger-actions button {
-  margin: 0 4px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-weight: bold;
-  transition: all 0.2s ease-in-out;
-  display: flex;
-  align-items: center;
-}
-.cancel-btn-passenger {
-  background-color: #f44336;
-  color: white;
-}
-.complete-btn-passenger {
-  background-color: #4CAF50;
-  color: white;
-}
-.action-button-icon {
-  margin-right: 8px;
-  font-size: 1.2em;
 }
 </style>

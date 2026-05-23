@@ -5,7 +5,7 @@
     <ion-content class="ion-padding">
       <main class="pt-20 px-6 max-w-2xl mx-auto pb-32">
         <section class="mb-12">
-          <span class="text-primary font-headline font-bold tracking-widest text-[10px] uppercase">Executive Commute</span>
+          <span class="text-primary font-headline font-bold tracking-widest text-[10px] uppercase">Commute</span>
           <h2 class="text-4xl font-headline font-extrabold text-on-surface tracking-tighter mt-2 leading-none">
             <span v-if="isEditing">Edit Your Journey</span>
             <span v-else>Share your journey,</span>
@@ -35,7 +35,7 @@
                       @focus="showStartSuggestions = true"
                       @blur="hideStartSuggestions"
                       class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim font-medium py-2 transition-colors"
-                      placeholder="e.g. 12 Aso Drive, Maitama, Abuja"
+                      placeholder="e.g. 12 Aso Drive, Maitama"
                       type="text"
                       autocomplete="off"
                       required
@@ -57,7 +57,7 @@
                       @focus="showDestSuggestions = true"
                       @blur="hideDestSuggestions"
                       class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim font-medium py-2 transition-colors"
-                      placeholder="e.g. NAFDAC Headquarters, Wuse, Abuja"
+                      placeholder="e.g. NAFDAC Headquarters, Wuse"
                       type="text"
                       autocomplete="off"
                       required
@@ -272,7 +272,7 @@
           <div class="grid grid-cols-2 gap-4">
             <div class="bg-white p-5 rounded-xl shadow-sm border border-outline-variant/10">
               <span class="material-symbols-outlined text-primary mb-3">history</span>
-              <p class="text-xs font-bold text-on-surface">Maitama ↔ CBD</p>
+              <p class="text-xs font-bold text-on-surface">Home ↔ Office</p>
               <p class="text-[10px] text-on-surface-variant mt-1">Last published: Mon</p>
             </div>
             <div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm border border-outline-variant/10">
@@ -294,6 +294,8 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 import { api } from '../lib/api';
+import { geocodeAddress, GeocodingError } from '../lib/geocoding';
+import type { GeocodeResult } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 
@@ -334,30 +336,28 @@ const commute = ref({
   timeFlexibilityMinutes: 30,
 });
 
-const startSuggestions = ref<Array<{ displayName: string; lat: number; lng: number }>>([]);
-const destSuggestions = ref<Array<{ displayName: string; lat: number; lng: number }>>([]);
+const startSuggestions = ref<GeocodeResult[]>([]);
+const destSuggestions = ref<GeocodeResult[]>([]);
 const showStartSuggestions = ref(false);
 const showDestSuggestions = ref(false);
 let startDebounce: ReturnType<typeof setTimeout> | null = null;
 let destDebounce: ReturnType<typeof setTimeout> | null = null;
-
-async function geocodeAddress(query: string): Promise<Array<{ displayName: string; lat: number; lng: number }>> {
-  if (query.length < 3) return [];
-  try {
-    const result = await api.geocode<{ lat: number; lng: number; displayName: string }>(query);
-    return [result];
-  } catch {
-    return [];
-  }
-}
 
 function onStartInput() {
   commute.value.startLat = null;
   commute.value.startLng = null;
   if (startDebounce) clearTimeout(startDebounce);
   startDebounce = setTimeout(async () => {
-    startSuggestions.value = await geocodeAddress(commute.value.startPoint);
-    showStartSuggestions.value = startSuggestions.value.length > 0;
+    try {
+      startSuggestions.value = await geocodeAddress(commute.value.startPoint);
+      showStartSuggestions.value = startSuggestions.value.length > 0;
+    } catch (err) {
+      startSuggestions.value = [];
+      showStartSuggestions.value = false;
+      if (err instanceof GeocodingError && err.kind === 'network') {
+        errorMessage.value = 'No internet connection. Check your network and try again.';
+      }
+    }
   }, 400);
 }
 
@@ -366,12 +366,20 @@ function onDestInput() {
   commute.value.destLng = null;
   if (destDebounce) clearTimeout(destDebounce);
   destDebounce = setTimeout(async () => {
-    destSuggestions.value = await geocodeAddress(commute.value.destination);
-    showDestSuggestions.value = destSuggestions.value.length > 0;
+    try {
+      destSuggestions.value = await geocodeAddress(commute.value.destination);
+      showDestSuggestions.value = destSuggestions.value.length > 0;
+    } catch (err) {
+      destSuggestions.value = [];
+      showDestSuggestions.value = false;
+      if (err instanceof GeocodingError && err.kind === 'network') {
+        errorMessage.value = 'No internet connection. Check your network and try again.';
+      }
+    }
   }, 400);
 }
 
-function selectStart(s: { displayName: string; lat: number; lng: number }) {
+function selectStart(s: GeocodeResult) {
   commute.value.startPoint = s.displayName;
   commute.value.startLat = s.lat;
   commute.value.startLng = s.lng;
@@ -379,7 +387,7 @@ function selectStart(s: { displayName: string; lat: number; lng: number }) {
   startSuggestions.value = [];
 }
 
-function selectDest(s: { displayName: string; lat: number; lng: number }) {
+function selectDest(s: GeocodeResult) {
   commute.value.destination = s.displayName;
   commute.value.destLat = s.lat;
   commute.value.destLng = s.lng;
@@ -412,6 +420,11 @@ const toggleDay = (day: string) => {
 onMounted(async () => {
   const commuteId = route.params.commuteId as string;
   if (commuteId) {
+    // Validate commuteId format (non-empty, reasonable length, no special chars)
+    if (commuteId.length > 64 || /[^a-zA-Z0-9_-]/.test(commuteId)) {
+      errorMessage.value = 'Invalid commute ID in URL.';
+      return;
+    }
     try {
       const data = await api.getCommuteById<Record<string, unknown>>(commuteId);
       commute.value = {
@@ -438,8 +451,8 @@ onMounted(async () => {
       if (!commute.value.carModel) commute.value.carModel = '';
       if (!commute.value.carYear) commute.value.carYear = '';
       if (!commute.value.plateNumber) commute.value.plateNumber = '';
-    } catch (err: any) {
-      errorMessage.value = err.message || 'Failed to load commute details.';
+    } catch (err: unknown) {
+      errorMessage.value = err instanceof Error ? err.message : 'Failed to load commute details.';
     }
   }
 });
@@ -498,8 +511,14 @@ const handlePublish = async () => {
       await api.post('/api/commutes', payload);
       router.push('/home');
     }
-  } catch (err: any) {
-    errorMessage.value = err.message || 'Failed to publish commute';
+  } catch (err: unknown) {
+    if (err instanceof GeocodingError) {
+      errorMessage.value = err.message;
+    } else if (err instanceof Error) {
+      errorMessage.value = err.message || 'Failed to publish commute';
+    } else {
+      errorMessage.value = 'Failed to publish commute';
+    }
     submitting.value = false;
   }
 };

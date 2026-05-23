@@ -19,7 +19,7 @@
         <div class="w-full space-y-6">
           <div v-if="isSignUp" class="text-left space-y-1">
             <h2 class="text-2xl font-bold text-on-surface font-headline">Create Account</h2>
-            <p class="text-on-surface-variant text-sm">Sign up to start commuting with Abuja professionals.</p>
+            <p class="text-on-surface-variant text-sm">Sign up to start commuting with professionals in your city.</p>
           </div>
           <div v-else class="text-left space-y-1">
             <h2 class="text-2xl font-bold text-on-surface font-headline">Welcome Back</h2>
@@ -124,8 +124,10 @@ const handleSignIn = async () => {
     } else {
       router.replace('/setup-identity');
     }
-  } catch (error: any) {
-    errorMessage.value = error.message || 'Sign-in failed. Please try again.';
+  } catch (err: unknown) {
+    errorMessage.value = err instanceof Error
+      ? err.message
+      : 'Sign-in failed. Please try again.';
     loading.value = false;
   }
 };
@@ -139,8 +141,10 @@ const handleSignUp = async () => {
     // Clear any recovery URL for new sign-ups
     sessionStorage.removeItem('sessionRecoveryUrl');
     router.replace('/setup-identity');
-  } catch (error: any) {
-    errorMessage.value = error.message || 'Registration failed. Please try again.';
+  } catch (err: unknown) {
+    errorMessage.value = err instanceof Error
+      ? err.message
+      : 'Registration failed. Please try again.';
     loading.value = false;
   }
 };

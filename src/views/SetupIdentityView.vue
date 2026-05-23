@@ -117,7 +117,7 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
-import { api } from '../lib/api';
+import { api, ApiClientError } from '../lib/api';
 import { authService } from '../services/authService';
 
 const router = useRouter();
@@ -162,8 +162,16 @@ const handleNext = async () => {
     });
 
     router.push('/verification');
-  } catch (error: any) {
-    errorMessage.value = error.message || 'Failed to save profile. Please try again.';
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      errorMessage.value = err.statusCode >= 500
+        ? 'Service is temporarily unavailable. Please try again.'
+        : (err.message || 'Failed to save profile. Please try again.');
+    } else {
+      errorMessage.value = err instanceof Error
+        ? err.message
+        : 'Failed to save profile. Please try again.';
+    }
     loading.value = false;
   }
 };

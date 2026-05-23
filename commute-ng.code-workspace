@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../commute-ng-backend"
+		}
+	],
+	"settings": {}
+}

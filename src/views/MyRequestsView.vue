@@ -9,96 +9,123 @@
           <p class="text-on-surface-variant text-sm">Manage ride requests from passengers.</p>
         </section>
 
-        <div v-if="loading" class="text-center py-16">
-          <ion-spinner name="dots" color="primary"></ion-spinner>
-          <p class="text-on-surface-variant mt-4">Loading requests...</p>
-        </div>
-        <div v-else-if="error" class="text-center py-16">
-          <span class="material-symbols-outlined text-4xl text-red-500 mb-4">error_outline</span>
-          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">Error</h3>
-          <p class="text-on-surface-variant text-sm">{{ error }}</p>
-        </div>
-        <div v-else-if="requests.length === 0" class="text-center py-16">
-          <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">inbox</span>
-          </div>
-          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No pending requests</h3>
-          <p class="text-on-surface-variant text-sm max-w-sm mx-auto">
-            When passengers request to join your rides, they'll appear here. You can also publish a ride to start receiving requests.
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
-            <button
-              @click="router.push('/offer-ride')"
-              class="w-full px-6 py-3 bg-gradient-to-br from-primary to-primary-container text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all"
-            >
-              Offer a Ride
-            </button>
-            <button
-              @click="router.push('/home')"
-              class="w-full px-6 py-3 bg-surface-container-highest text-on-surface rounded-xl font-bold text-sm active:scale-95 transition-all"
-            >
-              Back to Home
-            </button>
-          </div>
-        </div>
-        <div v-else>
-          <div v-for="request in requests" :key="request.id" class="request-card bg-white p-6 mb-6 rounded-2xl">
-            <div class="flex items-center mb-4">
-              <img :src="request.passengerPhotoURL || '/path/to/default/avatar.png'" alt="Passenger Avatar" class="w-12 h-12 rounded-full mr-4 object-cover">
-              <div>
-                <h3 class="text-lg font-headline font-bold text-on-surface">{{ request.passengerName }}</h3>
-                <p class="text-sm text-on-surface-variant">{{ request.departureTime }}</p>
-              </div>
+        <LoadingState :loading="loading" :error="error" loading-text="Loading requests..." @retry="fetchRequests">
+          <div v-if="requests.length === 0" class="text-center py-16">
+            <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
+              <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">inbox</span>
             </div>
-            <div class="mb-4 text-sm text-on-surface-variant">
-              <p><span class="material-symbols-outlined text-primary text-base align-middle mr-1">alt_route</span> {{ request.startPoint }} to {{ request.destination }}</p>
+            <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No pending requests</h3>
+            <p class="text-on-surface-variant text-sm max-w-sm mx-auto">
+              When passengers request to join your rides, they'll appear here. You can also publish a ride to start receiving requests.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+              <button
+                @click="router.push('/offer-ride')"
+                class="w-full px-6 py-3 bg-gradient-to-br from-primary to-primary-container text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all"
+              >
+                Offer a Ride
+              </button>
+              <button
+                @click="router.push('/home')"
+                class="w-full px-6 py-3 bg-surface-container-highest text-on-surface rounded-xl font-bold text-sm active:scale-95 transition-all"
+              >
+                Back to Home
+              </button>
             </div>
+          </div>
 
-            <div class="driver-actions flex justify-around items-center mt-4 pt-4 border-t border-surface-container-lowest">
-              <div v-if="request.status === 'auto_suggested'" class="w-full">
-                <div class="flex items-center gap-2 mb-3 px-1">
-                  <span class="material-symbols-outlined text-primary text-sm">auto_awesome</span>
-                  <span class="text-[10px] font-bold text-primary uppercase tracking-wider">Auto-Suggested Match</span>
-                  <span v-if="request.matchScore" class="text-[10px] text-on-surface-variant ml-auto">
-                    {{ matchScoreToPercent(request.matchScore) }}% match
+          <div v-else class="space-y-4">
+          <div
+            v-for="request in requests"
+            :key="request.id"
+            class="bg-surface-container-low rounded-xl p-5 border border-outline-variant/10"
+          >
+            <div class="flex items-center gap-4 mb-3">
+              <div class="w-11 h-11 rounded-full bg-secondary flex items-center justify-center text-white font-bold text-lg shrink-0">
+                {{ request.passengerName?.charAt(0) || 'P' }}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-bold text-on-surface truncate">{{ request.passengerName }}</h3>
+                  <span
+                    v-if="request.status !== 'completed' && request.status !== 'cancelled' && request.status !== 'rejected'"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0"
+                    :class="request.status === 'auto_suggested' ? 'bg-purple-100 text-purple-700' : 'bg-yellow-100 text-yellow-700'"
+                  >
+                    {{ request.status === 'auto_suggested' ? 'Suggested' : 'Pending' }}
                   </span>
                 </div>
-                <div class="flex justify-around w-full">
-                  <button @click="acceptRide(request)" class="accept-btn flex items-center px-4 py-2 rounded-lg text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-95 transition-all">
-                    <span class="material-symbols-outlined action-button-icon">check_circle</span> Accept
-                  </button>
-                  <button @click="rejectRide(request)" class="reject-btn flex items-center px-4 py-2 rounded-lg text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-95 transition-all">
-                    <span class="material-symbols-outlined action-button-icon">cancel</span> Reject
-                  </button>
-                </div>
-              </div>
-
-              <div v-else-if="request.status === 'pending'" class="flex justify-around w-full">
-                <button @click="acceptRide(request)" class="accept-btn flex items-center px-4 py-2 rounded-lg text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-95 transition-all">
-                  <span class="material-symbols-outlined action-button-icon">check_circle</span> Accept
-                </button>
-                <button @click="rejectRide(request)" class="reject-btn flex items-center px-4 py-2 rounded-lg text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-95 transition-all">
-                  <span class="material-symbols-outlined action-button-icon">cancel</span> Reject
-                </button>
-              </div>
-
-              <div v-else-if="request.status === 'accepted'" class="flex justify-around w-full">
-                <button @click="completeRide(request)" class="complete-btn flex items-center px-4 py-2 rounded-lg text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-95 transition-all">
-                  <span class="material-symbols-outlined action-button-icon">task_alt</span> Complete
-                </button>
-                <button @click="cancelRide(request)" class="cancel-btn flex items-center px-4 py-2 rounded-lg text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-95 transition-all">
-                  <span class="material-symbols-outlined action-button-icon">block</span> Cancel
-                </button>
-              </div>
-
-              <div v-else class="text-center w-full">
-                <span class="text-sm font-semibold capitalize" :class="{'text-green-600': request.status === 'completed', 'text-red-600': request.status === 'cancelled', 'text-blue-600': request.status === 'rejected'}">
-                  Status: {{ request.status }}
-                </span>
+                <p class="text-xs text-on-surface-variant mt-0.5">{{ request.departureTime }}</p>
               </div>
             </div>
+
+            <div class="bg-surface-container-lowest rounded-lg p-3 mb-3 flex items-center gap-3">
+              <div class="flex flex-col items-center gap-0.5">
+                <span class="material-symbols-outlined text-primary text-base">my_location</span>
+                <div class="w-[2px] h-3 bg-outline-variant/30"></div>
+                <span class="material-symbols-outlined text-primary text-base" style="font-variation-settings: 'FILL' 1;">location_on</span>
+              </div>
+              <div class="flex-1 text-sm min-w-0">
+                <p class="text-on-surface font-medium truncate">{{ request.startPoint }}</p>
+                <p class="text-on-surface-variant truncate">{{ request.destination }}</p>
+              </div>
+            </div>
+
+            <div v-if="request.status === 'auto_suggested'" class="mb-3 flex items-center gap-2 px-3 py-2 bg-purple-50 rounded-lg">
+              <span class="material-symbols-outlined text-primary text-sm">auto_awesome</span>
+              <span class="text-[11px] font-semibold text-primary uppercase tracking-wider">Auto-Suggested Match</span>
+              <span v-if="request.matchScore" class="text-[11px] text-on-surface-variant ml-auto">
+                {{ matchScoreToPercent(request.matchScore) }}% match
+              </span>
+            </div>
+
+            <div v-if="canAct(request.status)" class="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant/10">
+              <button
+                @click="rejectRide(request)"
+                :disabled="actingRequestId === request.id"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-500 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
+              >
+                <span class="material-symbols-outlined text-sm">cancel</span>
+                {{ actingRequestId === request.id ? '...' : 'Reject' }}
+              </button>
+              <button
+                @click="acceptRide(request)"
+                :disabled="actingRequestId === request.id"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-green-600 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
+              >
+                <span class="material-symbols-outlined text-sm">check_circle</span>
+                {{ actingRequestId === request.id ? '...' : 'Accept' }}
+              </button>
+            </div>
+
+            <div v-else-if="request.status === 'accepted'" class="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant/10">
+              <button
+                @click="cancelRide(request)"
+                :disabled="actingRequestId === request.id"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-500 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
+              >
+                <span class="material-symbols-outlined text-sm">block</span>
+                {{ actingRequestId === request.id ? '...' : 'Cancel' }}
+              </button>
+              <button
+                @click="completeRide(request)"
+                :disabled="actingRequestId === request.id"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
+              >
+                <span class="material-symbols-outlined text-sm">task_alt</span>
+                {{ actingRequestId === request.id ? '...' : 'Complete' }}
+              </button>
+            </div>
+
+            <p v-else-if="request.status === 'completed'" class="text-xs text-green-700 font-medium pt-3 border-t border-outline-variant/10">
+              <span class="material-symbols-outlined text-sm align-middle mr-1">check_circle</span> This ride was completed.
+            </p>
+            <p v-else-if="request.status === 'cancelled' || request.status === 'rejected'" class="text-xs text-on-surface-variant font-medium pt-3 border-t border-outline-variant/10">
+              <span class="material-symbols-outlined text-sm align-middle mr-1">cancel</span> This request was {{ request.status }}.
+            </p>
           </div>
         </div>
+        </LoadingState>
       </main>
 
       <AppBottomNav />
@@ -107,77 +134,81 @@
 </template>
 
 <script setup lang="ts">
-import { IonPage, IonContent, IonSpinner } from '@ionic/vue';
+import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
-import { api } from '../lib/api';
+import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
+import LoadingState from '../components/LoadingState.vue';
 import type { RideRequest, MyRequestsResponse } from '../types/api';
 
 function matchScoreToPercent(score: number): number {
   return Math.max(0, Math.min(100, Math.round(100 - (score / 50))));
 }
 
+function canAct(status: string): boolean {
+  return status === 'pending' || status === 'auto_suggested';
+}
+
 const router = useRouter();
 const requests = ref<RideRequest[]>([]);
 const loading = ref(true);
-const error = ref<string | null>(null);
+const error = ref('');
+const actingRequestId = ref<string | null>(null);
 
 const fetchRequests = async () => {
   loading.value = true;
-  error.value = null;
+  error.value = '';
   try {
     const response = await api.get<MyRequestsResponse>('/api/rides/my-requests');
     requests.value = response.rides || [];
-  } catch (err: any) {
-    console.error('Error fetching ride requests:', err);
-    error.value = err.message || 'Failed to fetch ride requests. Please try again later.';
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      error.value = err.statusCode >= 500
+        ? 'Service is temporarily unavailable. Please try again.'
+        : 'Failed to load requests. Please try again.';
+    } else if (err instanceof TypeError) {
+      error.value = 'No internet connection. Check your network and try again.';
+    } else {
+      error.value = 'Failed to load requests. Please try again.';
+    }
   } finally {
     loading.value = false;
   }
 };
 
 const performAction = async (ride: RideRequest, action: 'accept' | 'reject' | 'complete' | 'cancel') => {
-  loading.value = true;
-  error.value = null;
+  actingRequestId.value = ride.id;
+  error.value = '';
   try {
-    const endpoint = `/api/rides/${ride.id}/${action}`;
-    await api.patch(endpoint, {});
-    alert(`${action.charAt(0).toUpperCase() + action.slice(1)} ride request for ${ride.passengerName} successful!`);
+    await api.patch(`/api/rides/${ride.id}/${action}`, {});
     await fetchRequests();
-  } catch (err: any) {
-    console.error(`Error performing action '${action}' on ride ${ride.id}:`, err);
-    const errorMessage = err.message || 'An unexpected error occurred.';
-    error.value = `Failed to ${action} ride request. ${errorMessage}`;
-    alert(`Failed to ${action} ride request for ${ride.passengerName}. ${errorMessage}`);
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError) {
+      error.value = `Failed to ${action} request. Please try again.`;
+    } else {
+      error.value = `Failed to ${action} request. ${err instanceof Error ? err.message : ''}`;
+    }
   } finally {
-    loading.value = false;
+    actingRequestId.value = null;
   }
 };
 
 const acceptRide = (ride: RideRequest) => {
-  if (confirm(`Are you sure you want to accept the ride request from ${ride.passengerName} for ${ride.departureTime}?`)) {
-    performAction(ride, 'accept');
-  }
+  performAction(ride, 'accept');
 };
 
 const rejectRide = (ride: RideRequest) => {
-  if (confirm(`Are you sure you want to reject the ride request from ${ride.passengerName} for ${ride.departureTime}?`)) {
-    performAction(ride, 'reject');
-  }
+  performAction(ride, 'reject');
 };
 
 const completeRide = (ride: RideRequest) => {
-  if (confirm(`Are you sure you want to mark the ride with ${ride.passengerName} as completed?`)) {
-    performAction(ride, 'complete');
-  }
+  performAction(ride, 'complete');
 };
 
 const cancelRide = (ride: RideRequest) => {
-  if (confirm(`Are you sure you want to cancel the ride with ${ride.passengerName}?`)) {
-    performAction(ride, 'cancel');
-  }
+  performAction(ride, 'cancel');
 };
 
 onMounted(fetchRequests);
@@ -186,34 +217,5 @@ onMounted(fetchRequests);
 <style scoped>
 ion-content {
   --background: transparent;
-}
-.request-card {
-  border-radius: 16px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-}
-.driver-actions button {
-  margin: 0 4px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-weight: bold;
-  transition: all 0.2s ease-in-out;
-  display: flex;
-  align-items: center;
-}
-.accept-btn {
-  background-color: #4CAF50;
-  color: white;
-}
-.reject-btn {
-  background-color: #f44336;
-  color: white;
-}
-.complete-btn, .cancel-btn {
-  background-color: #ff9800;
-  color: white;
-}
-.action-button-icon {
-  margin-right: 8px;
-  font-size: 1.2em;
 }
 </style>

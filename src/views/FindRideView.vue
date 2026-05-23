@@ -159,7 +159,8 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref } from 'vue';
-import { api } from '../lib/api';
+import { geocodeAddress, GeocodingError } from '../lib/geocoding';
+import type { GeocodeResult } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 
@@ -179,45 +180,51 @@ const search = ref({
 const geocoding = ref(false);
 const searchError = ref('');
 
-const pickupSuggestions = ref<Array<{ displayName: string; lat: number; lng: number }>>([]);
-const destSuggestions = ref<Array<{ displayName: string; lat: number; lng: number }>>([]);
+const pickupSuggestions = ref<GeocodeResult[]>([]);
+const destSuggestions = ref<GeocodeResult[]>([]);
 const showPickupSuggestions = ref(false);
 const showDestSuggestions = ref(false);
 
 let pickupDebounce: ReturnType<typeof setTimeout> | null = null;
 let destDebounce: ReturnType<typeof setTimeout> | null = null;
 
-async function geocodeAddress(query: string): Promise<Array<{ displayName: string; lat: number; lng: number }>> {
-  if (query.length < 3) return [];
-  try {
-    const result = await api.geocode<{ lat: number; lng: number; displayName: string }>(query);
-    return [result];
-  } catch {
-    return [];
-  }
-}
-
-function onPickupInput() {
+async function onPickupInput() {
   search.value.pickupLat = null;
   search.value.pickupLng = null;
   if (pickupDebounce) clearTimeout(pickupDebounce);
   pickupDebounce = setTimeout(async () => {
-    pickupSuggestions.value = await geocodeAddress(search.value.pickup);
-    showPickupSuggestions.value = pickupSuggestions.value.length > 0;
+    try {
+      pickupSuggestions.value = await geocodeAddress(search.value.pickup);
+      showPickupSuggestions.value = pickupSuggestions.value.length > 0;
+    } catch (err) {
+      pickupSuggestions.value = [];
+      showPickupSuggestions.value = false;
+      if (err instanceof GeocodingError && err.kind === 'network') {
+        searchError.value = 'No internet connection. Check your network and try again.';
+      }
+    }
   }, 400);
 }
 
-function onDestinationInput() {
+async function onDestinationInput() {
   search.value.destLat = null;
   search.value.destLng = null;
   if (destDebounce) clearTimeout(destDebounce);
   destDebounce = setTimeout(async () => {
-    destSuggestions.value = await geocodeAddress(search.value.destination);
-    showDestSuggestions.value = destSuggestions.value.length > 0;
+    try {
+      destSuggestions.value = await geocodeAddress(search.value.destination);
+      showDestSuggestions.value = destSuggestions.value.length > 0;
+    } catch (err) {
+      destSuggestions.value = [];
+      showDestSuggestions.value = false;
+      if (err instanceof GeocodingError && err.kind === 'network') {
+        searchError.value = 'No internet connection. Check your network and try again.';
+      }
+    }
   }, 400);
 }
 
-function selectPickup(s: { displayName: string; lat: number; lng: number }) {
+function selectPickup(s: GeocodeResult) {
   search.value.pickup = s.displayName;
   search.value.pickupLat = s.lat;
   search.value.pickupLng = s.lng;
@@ -225,7 +232,7 @@ function selectPickup(s: { displayName: string; lat: number; lng: number }) {
   pickupSuggestions.value = [];
 }
 
-function selectDestination(s: { displayName: string; lat: number; lng: number }) {
+function selectDestination(s: GeocodeResult) {
   search.value.destination = s.displayName;
   search.value.destLat = s.lat;
   search.value.destLng = s.lng;
@@ -279,8 +286,12 @@ async function handleSearch() {
       time: search.value.time
     });
     router.push(`/ride-results?${query.toString()}`);
-  } catch (err: any) {
-    searchError.value = err.message || 'Failed to search. Please try again.';
+  } catch (err: unknown) {
+    if (err instanceof GeocodingError) {
+      searchError.value = err.message;
+    } else {
+      searchError.value = 'Failed to search. Please try again.';
+    }
   } finally {
     geocoding.value = false;
   }

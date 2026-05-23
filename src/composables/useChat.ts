@@ -1,24 +1,27 @@
 import { ref } from 'vue';
-import { api } from '../lib/api';
+import { api, ApiClientError } from '../lib/api';
+import type { ChatMessage, ChatMessagesResponse } from '../types/api';
 
 export function useChat() {
-  const messages = ref<any[]>([]);
+  const messages = ref<ChatMessage[]>([]);
   const isLoading = ref(false);
   const error = ref<string | null>(null);
 
-  const sendMessage = async (rideId: string, message: string) => {
+  const sendMessage = async (rideId: string, message: string): Promise<boolean> => {
     error.value = null;
     try {
-      // Assuming the API returns the new message or confirmation
-      const response = await api.post(`/api/chat/${rideId}`, { message });
-      // Optionally, you might want to add the new message to the local messages list immediately
-      // or refetch messages after sending. For now, we'll assume sending is successful.
-      console.log('Message sent successfully:', response);
-      return true; // Indicate success
-    } catch (err: any) {
-      error.value = err.message || 'Failed to send message.';
+      await api.post(`/api/chat/${rideId}`, { message });
+      return true;
+    } catch (err: unknown) {
+      if (err instanceof ApiClientError) {
+        error.value = err.statusCode >= 500
+          ? 'Chat service is temporarily unavailable.'
+          : 'Failed to send message.';
+      } else {
+        error.value = 'Failed to send message.';
+      }
       console.error('Error sending message:', err);
-      return false; // Indicate failure
+      return false;
     }
   };
 
@@ -26,17 +29,22 @@ export function useChat() {
     error.value = null;
     isLoading.value = true;
     try {
-      const response = await api.get<{ messages: any[] }>(`/api/chat/${rideId}`);
+      const response = await api.get<ChatMessagesResponse>(`/api/chat/${rideId}`);
       messages.value = response.messages || [];
-    } catch (err: any) {
-      error.value = err.message || 'Failed to fetch messages.';
+    } catch (err: unknown) {
+      if (err instanceof ApiClientError) {
+        error.value = err.statusCode >= 500
+          ? 'Chat service is temporarily unavailable.'
+          : 'Failed to fetch messages.';
+      } else {
+        error.value = 'Failed to fetch messages.';
+      }
       console.error('Error fetching messages:', err);
     } finally {
       isLoading.value = false;
     }
   };
 
-  // Function to refetch messages, useful for polling or after sending a new message
   const refreshMessages = async (rideId: string) => {
     await fetchMessages(rideId);
   };
