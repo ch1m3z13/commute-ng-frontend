@@ -9,13 +9,15 @@ export function useNotifications() {
   const notifications = ref<Notification[]>([]);
   const unreadCount = ref<number>(0);
   const isLoading = ref(false);
-  const error = ref<string | null>(null);
+  const error = ref('');
   const connected = ref(false);
 
-  let eventSource: EventSource | null = null;
+  let abortController: AbortController | null = null;
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  let isDestroyed = false;
 
   const fetchAllNotifications = async () => {
-    error.value = null;
+    error.value = '';
     isLoading.value = true;
     try {
       const response = await api.get<NotificationListResponse>('/api/notifications');
@@ -35,22 +37,18 @@ export function useNotifications() {
   };
 
   const fetchUnreadCount = async () => {
-    error.value = null;
+    error.value = '';
     try {
       const response = await api.get<UnreadCountResponse>('/api/notifications/unread-count');
       unreadCount.value = response.count || 0;
     } catch (err: unknown) {
-      if (err instanceof ApiClientError) {
-        error.value = 'Failed to fetch unread count.';
-      } else {
-        error.value = 'Failed to fetch unread count.';
-      }
+      error.value = 'Failed to fetch unread count.';
       console.error('Error fetching unread count:', err);
     }
   };
 
   const markAsRead = async (notificationId: string) => {
-    error.value = null;
+    error.value = '';
     try {
       await api.patch(`/api/notifications/${notificationId}/read`, {});
       await fetchUnreadCount();
@@ -62,7 +60,7 @@ export function useNotifications() {
   };
 
   const markAllAsRead = async () => {
-    error.value = null;
+    error.value = '';
     try {
       await api.patch('/api/notifications/read-all', {});
       await fetchUnreadCount();
@@ -74,7 +72,7 @@ export function useNotifications() {
   };
 
   const deleteNotification = async (notificationId: string) => {
-    error.value = null;
+    error.value = '';
     try {
       await api.delete(`/api/notifications/${notificationId}`);
       notifications.value = notifications.value.filter(notif => notif.id !== notificationId);
@@ -87,21 +85,22 @@ export function useNotifications() {
 
   // SSE connection for real-time notifications
   const connectSSE = () => {
-    if (eventSource) return;
+    if (abortController || isDestroyed) return;
 
     const token = authService.getAccessToken();
     if (!token) return;
 
-    // Use fetch-based SSE since EventSource doesn't support custom headers
-    // We'll use a polyfill approach with ReadableStream
     const url = `${API_BASE_URL}/api/notifications/stream`;
+    abortController = new AbortController();
 
     fetch(url, {
       headers: { 'Authorization': `Bearer ${token}` },
       credentials: 'include',
+      signal: abortController.signal,
     }).then(response => {
       if (!response.ok) {
         console.error('SSE connection failed:', response.status);
+        scheduleReconnect();
         return;
       }
       connected.value = true;
@@ -113,12 +112,12 @@ export function useNotifications() {
       let buffer = '';
 
       function read() {
+        if (isDestroyed) return;
         reader!.read().then(({ done, value }) => {
-          if (done) {
+          if (done || isDestroyed) {
             connected.value = false;
-            // Reconnect after 3s
-            eventSource = null;
-            setTimeout(connectSSE, 3000);
+            abortController = null;
+            scheduleReconnect();
             return;
           }
 
@@ -129,10 +128,10 @@ export function useNotifications() {
           for (const line of lines) {
             if (line.startsWith('data: ')) {
               try {
-                const data = JSON.parse(line.slice(6));
+                const data = JSON.parse(line.slice(6)) as Notification;
                 notifications.value.unshift(data);
                 unreadCount.value++;
-              } catch (e) {
+              } catch {
                 // heartbeat or malformed, ignore
               }
             }
@@ -140,35 +139,50 @@ export function useNotifications() {
 
           read();
         }).catch(err => {
+          if (isDestroyed) return;
           console.error('SSE read error:', err);
           connected.value = false;
-          eventSource = null;
-          setTimeout(connectSSE, 5000);
+          abortController = null;
+          scheduleReconnect();
         });
       }
 
       read();
     }).catch(err => {
+      if (isDestroyed) return;
       console.error('SSE connection error:', err);
       connected.value = false;
-      eventSource = null;
-      setTimeout(connectSSE, 5000);
+      abortController = null;
+      scheduleReconnect();
     });
-
-    eventSource = {} as EventSource; // marker to prevent duplicate connections
   };
 
+  function scheduleReconnect() {
+    if (isDestroyed) return;
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(() => {
+      abortController = null;
+      connectSSE();
+    }, 5000);
+  }
+
   const disconnectSSE = () => {
-    if (eventSource) {
-      eventSource = null;
-      connected.value = false;
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
     }
+    if (abortController) {
+      abortController.abort();
+      abortController = null;
+    }
+    connected.value = false;
   };
 
   // Auto-connect
   connectSSE();
 
   onUnmounted(() => {
+    isDestroyed = true;
     disconnectSSE();
   });
 
