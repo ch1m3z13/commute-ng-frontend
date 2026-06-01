@@ -88,13 +88,10 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
 import { api, ApiClientError } from '../lib/api';
+import type { VerificationStatus } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import LoadingState from '../components/LoadingState.vue';
-
-interface VerificationStatus {
-  isVerified: boolean;
-}
 
 const router = useRouter();
 const verificationStatus = ref<VerificationStatus | null>(null);
@@ -105,7 +102,7 @@ const fetchVerificationStatus = async () => {
   error.value = '';
   loading.value = true;
   try {
-    const data = await api.get<VerificationStatus>('/api/verification/status');
+    const data = await api.getVerificationStatus();
     if (data.isVerified) {
       router.replace('/home');
       return;

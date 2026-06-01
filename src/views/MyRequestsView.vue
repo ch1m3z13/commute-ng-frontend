@@ -141,7 +141,7 @@ import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import LoadingState from '../components/LoadingState.vue';
-import type { RideRequest, MyRequestsResponse } from '../types/api';
+import type { RideRequest, RideAction } from '../types/api';
 
 function matchScoreToPercent(score: number): number {
   return Math.max(0, Math.min(100, Math.round(100 - (score / 50))));
@@ -161,7 +161,7 @@ const fetchRequests = async () => {
   loading.value = true;
   error.value = '';
   try {
-    const response = await api.get<MyRequestsResponse>('/api/rides/my-requests');
+    const response = await api.getMyRequests();
     requests.value = response.rides || [];
   } catch (err: unknown) {
     if (err instanceof ApiClientError) {
@@ -182,7 +182,7 @@ const performAction = async (ride: RideRequest, action: 'accept' | 'reject' | 'c
   actingRequestId.value = ride.id;
   error.value = '';
   try {
-    await api.patch(`/api/rides/${ride.id}/${action}`, {});
+    await api.performRideAction(ride.id, action as RideAction);
     await fetchRequests();
   } catch (err: unknown) {
     if (err instanceof ApiClientError) {

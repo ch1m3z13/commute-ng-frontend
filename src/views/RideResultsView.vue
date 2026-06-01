@@ -164,7 +164,7 @@ import { ref, onMounted } from 'vue';
 import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
-import type { CommuteMatch, SearchCommutesResponse } from '../types/api';
+import type { CommuteMatch } from '../types/api';
 
 const router = useRouter();
 const route = useRoute();
@@ -229,7 +229,7 @@ onMounted(async () => {
   }
 
   try {
-    const data = await api.searchCommutes<SearchCommutesResponse>({
+    const data = await api.searchCommutes({
       pickupLat: query.value.pickupLat,
       pickupLng: query.value.pickupLng,
       dropoffLat: query.value.destLat,
@@ -259,16 +259,24 @@ onMounted(async () => {
 
 const requestRide = async (match: CommuteMatch) => {
   try {
-    await api.post('/api/rides', {
+    await api.createRide({
       commuteId: match.commute.id,
       matchScore: match.matchScore,
       detourMeters: match.totalDetourMeters,
     });
     router.push('/my-bookings');
   } catch (err: unknown) {
-    // Don't overwrite page-level error; the results are still valid.
-    // A full implementation would show a toast or inline feedback.
-    console.error('Failed to request ride:', err);
+    if (err instanceof ApiClientError) {
+      if (err.statusCode === 422) {
+        error.value = 'This ride is no longer available. It may have been filled or cancelled.';
+      } else if (err.statusCode >= 500) {
+        error.value = 'Service is temporarily unavailable. Please try again.';
+      } else {
+        error.value = 'Failed to request ride. Please try again.';
+      }
+    } else {
+      error.value = 'Network error. Please check your connection and try again.';
+    }
   }
 };
 </script>

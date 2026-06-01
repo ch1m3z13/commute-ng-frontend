@@ -165,20 +165,12 @@ onMounted(async () => {
     userEmail.value = user.email;
   }
   try {
-    const profile = await api.get<{
-      email: string;
-      displayName: string;
-      mobileNumber?: string;
-      nin?: string;
-    }>('/api/users/me');
-    if (profile) {
-      userEmail.value = profile.email || userEmail.value;
-      form.fullName = profile.displayName || '';
-      form.mobile = profile.mobileNumber || '';
-      // Show NIN if saved but masked
-      if (profile.nin) {
-        form.nin = profile.nin;
-      }
+    const profile = await api.getMyProfile();
+    if (profile?.user) {
+      userEmail.value = profile.user.email || userEmail.value;
+      form.fullName = profile.user.displayName || '';
+      form.mobile = profile.user.phoneNumber || '';
+      form.nin = (profile.user as unknown as { nin?: string }).nin || '';
     }
   } catch {
     // No profile yet — fine
@@ -189,7 +181,7 @@ const handleNext = async () => {
   loading.value = true;
   errorMessage.value = '';
   try {
-    await api.post('/api/users', {
+    await api.createUserProfile({
       displayName: form.fullName.trim(),
       mobileNumber: form.mobile.trim(),
       nin: form.nin.replace(/\s/g, '').trim(),

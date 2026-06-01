@@ -166,6 +166,7 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { authService } from '../services/authService';
+import { ApiClientError } from '../lib/api';
 
 const router = useRouter();
 const loading = ref(false);
@@ -192,9 +193,19 @@ const handleSignIn = async () => {
       router.replace('/setup-identity');
     }
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error
-      ? err.message
-      : 'Sign-in failed. Please try again.';
+    if (err instanceof ApiClientError) {
+      if (err.statusCode === 401) {
+        errorMessage.value = 'Invalid email or password.';
+      } else if (err.statusCode === 422) {
+        errorMessage.value = 'This email is already registered.';
+      } else if (err.statusCode >= 500) {
+        errorMessage.value = 'Service is temporarily unavailable. Please try again later.';
+      } else {
+        errorMessage.value = err.message || 'Sign-in failed. Please try again.';
+      }
+    } else {
+      errorMessage.value = 'Network error. Please check your connection.';
+    }
     loading.value = false;
   }
 };
@@ -207,9 +218,17 @@ const handleSignUp = async () => {
     sessionStorage.removeItem('sessionRecoveryUrl');
     router.replace('/setup-identity');
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error
-      ? err.message
-      : 'Registration failed. Please try again.';
+    if (err instanceof ApiClientError) {
+      if (err.statusCode === 422) {
+        errorMessage.value = 'This email is already registered.';
+      } else if (err.statusCode >= 500) {
+        errorMessage.value = 'Service is temporarily unavailable. Please try again later.';
+      } else {
+        errorMessage.value = err.message || 'Registration failed. Please try again.';
+      }
+    } else {
+      errorMessage.value = 'Network error. Please check your connection.';
+    }
     loading.value = false;
   }
 };

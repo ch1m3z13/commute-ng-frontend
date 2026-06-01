@@ -1,6 +1,6 @@
 import { ref, onUnmounted } from 'vue';
 import { api, ApiClientError } from '../lib/api';
-import type { Notification, NotificationListResponse, UnreadCountResponse } from '../types/api';
+import type { Notification } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 const { authService } = await import('../services/authService');
@@ -20,7 +20,7 @@ export function useNotifications() {
     error.value = '';
     isLoading.value = true;
     try {
-      const response = await api.get<NotificationListResponse>('/api/notifications');
+      const response = await api.getNotifications();
       notifications.value = response.notifications || [];
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
@@ -39,7 +39,7 @@ export function useNotifications() {
   const fetchUnreadCount = async () => {
     error.value = '';
     try {
-      const response = await api.get<UnreadCountResponse>('/api/notifications/unread-count');
+      const response = await api.getUnreadCount();
       unreadCount.value = response.count || 0;
     } catch (err: unknown) {
       error.value = 'Failed to fetch unread count.';
@@ -50,7 +50,7 @@ export function useNotifications() {
   const markAsRead = async (notificationId: string) => {
     error.value = '';
     try {
-      await api.patch(`/api/notifications/${notificationId}/read`, {});
+      await api.markNotificationRead(notificationId);
       await fetchUnreadCount();
       await fetchAllNotifications();
     } catch (err: unknown) {
@@ -62,7 +62,7 @@ export function useNotifications() {
   const markAllAsRead = async () => {
     error.value = '';
     try {
-      await api.patch('/api/notifications/read-all', {});
+      await api.markAllNotificationsRead();
       await fetchUnreadCount();
       await fetchAllNotifications();
     } catch (err: unknown) {
@@ -74,7 +74,7 @@ export function useNotifications() {
   const deleteNotification = async (notificationId: string) => {
     error.value = '';
     try {
-      await api.delete(`/api/notifications/${notificationId}`);
+      await api.deleteNotification(notificationId);
       notifications.value = notifications.value.filter(notif => notif.id !== notificationId);
       await fetchUnreadCount();
     } catch (err: unknown) {

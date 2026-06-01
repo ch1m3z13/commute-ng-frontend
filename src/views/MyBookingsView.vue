@@ -129,7 +129,7 @@ import { ref, onMounted } from 'vue';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import { api, ApiClientError } from '../lib/api';
-import type { Booking, MyBookingsResponse } from '../types/api';
+import type { Booking } from '../types/api';
 
 const router = useRouter();
 const bookings = ref<Booking[]>([]);
@@ -160,7 +160,7 @@ const fetchBookings = async () => {
   loading.value = true;
   error.value = '';
   try {
-    const response = await api.get<MyBookingsResponse>('/api/rides/my-bookings');
+    const response = await api.getMyBookings();
     bookings.value = response.rides || [];
   } catch (err: unknown) {
     if (err instanceof ApiClientError) {
@@ -178,7 +178,7 @@ const fetchBookings = async () => {
 const performAction = async (booking: Booking, action: 'cancel' | 'complete') => {
   actingBookingId.value = booking.id;
   try {
-    await api.patch(`/api/rides/${booking.id}/${action}`, {});
+    await api.performRideAction(booking.id, action);
     await fetchBookings();
   } catch (err: unknown) {
     if (err instanceof ApiClientError) {

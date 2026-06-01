@@ -228,3 +228,55 @@ export interface ChatMessagesResponse {
 export interface SendMessageResponse {
   message: ChatMessage;
 }
+
+// Verification
+export interface VerificationStatus {
+  isVerified: boolean;
+}
+
+export interface SubmitVerificationResponse {
+  isVerified: boolean;
+}
+
+// Matching preferences
+export interface MatchingPreferences {
+  maxDetourMeters?: number;
+  preferredShift?: 'morning' | 'evening';
+  [key: string]: unknown;
+}
+
+// Address
+export interface UpdateAddressesRequest {
+  addresses: Array<{
+    id: string;
+    label: string;
+    street: string;
+    lat: number;
+    lng: number;
+  }>;
+}
+
+// Pagination params
+export interface PaginationParams {
+  page?: number;
+  pageSize?: number;
+}
+
+// Paginated response wrapper
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+// Ride action (accept, reject, cancel, complete)
+export type RideAction = 'accept' | 'reject' | 'cancel' | 'complete';
+
+export interface RideActionResponse {
+  ride: Ride;
+}
+
+export interface EmptyResponse {
+  // Intentionally empty — for 200 responses with no body
+}

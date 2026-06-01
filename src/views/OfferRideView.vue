@@ -364,8 +364,8 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
-import { api } from '../lib/api';
-import { geocodeAddress } from '../lib/geocoding';
+import { api, ApiClientError } from '../lib/api';
+import { geocodeAddress, GeocodingError } from '../lib/geocoding';
 import type { GeocodeResult } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
@@ -458,15 +458,25 @@ onMounted(async () => {
       errorMessage.value = 'Invalid commute ID in URL.'; return;
     }
     try {
-      const data = await api.getCommuteById<Record<string, unknown>>(commuteId);
+      const data = await api.getCommuteById(commuteId);
       commute.value = {
-        startPoint: (data.startPoint as string) || '', startLat: (data.startLat as number) || null, startLng: (data.startLng as number) || null,
-        destination: (data.destination as string) || '', destLat: (data.destLat as number) || null, destLng: (data.destLng as number) || null,
-        departureTime: (data.departureTime as string) || '', seatsAvailable: Number(data.seatsAvailable) || 3,
-        carMake: (data.carMake as string) || '', carModel: (data.carModel as string) || '', carYear: (data.carYear as string) || '', plateNumber: (data.plateNumber as string) || '',
-        shift: (data.shift as string) || 'morning', recurring: Boolean(data.recurring),
+        startPoint: data.startPoint || '',
+        startLat: data.startPointLat ?? null,
+        startLng: data.startPointLng ?? null,
+        destination: data.destination || '',
+        destLat: data.destinationLat ?? null,
+        destLng: data.destinationLng ?? null,
+        departureTime: data.departureTime || '',
+        seatsAvailable: Number(data.seatsAvailable) || 3,
+        carMake: data.carMake || '',
+        carModel: data.carModel || '',
+        carYear: String(data.carYear ?? ''),
+        plateNumber: data.plateNumber || '',
+        shift: data.shift || 'morning',
+        recurring: Boolean(data.recurring),
         daysOfWeek: Array.isArray(data.daysOfWeek) ? data.daysOfWeek : (data.daysOfWeek ? String(data.daysOfWeek).split(',') : []),
-        pickupRadiusMeters: Number(data.pickupRadiusMeters) || 2000, timeFlexibilityMinutes: Number(data.timeFlexibilityMinutes) || 30,
+        pickupRadiusMeters: 2000,
+        timeFlexibilityMinutes: 30,
       };
       if (!commute.value.departureTime) commute.value.departureTime = '08:00';
     } catch (err: unknown) {
@@ -489,24 +499,52 @@ const handlePublish = async () => {
       commute.value.destLat = destResults[0].lat; commute.value.destLng = destResults[0].lng;
     }
 
-    const commuteId = route.params.commuteId as string;
+    const commuteId = route.params.commuteId as string | undefined;
     const payload = {
-      startPoint: commute.value.startPoint, startLat: commute.value.startLat, startLng: commute.value.startLng,
-      destination: commute.value.destination, destLat: commute.value.destLat, destLng: commute.value.destLng,
-      departureTime: commute.value.departureTime, seatsAvailable: commute.value.seatsAvailable,
-      carMake: commute.value.carMake, carModel: commute.value.carModel, carYear: commute.value.carYear, plateNumber: commute.value.plateNumber,
-      shift: commute.value.shift, recurring: commute.value.recurring, daysOfWeek: commute.value.daysOfWeek,
-      pickupRadiusMeters: commute.value.pickupRadiusMeters, timeFlexibilityMinutes: commute.value.timeFlexibilityMinutes,
+      startPoint: commute.value.startPoint,
+      startLat: commute.value.startLat,
+      startLng: commute.value.startLng,
+      destination: commute.value.destination,
+      destLat: commute.value.destLat,
+      destLng: commute.value.destLng,
+      departureTime: commute.value.departureTime,
+      seatsAvailable: commute.value.seatsAvailable,
+      carMake: commute.value.carMake,
+      carModel: commute.value.carModel,
+      carYear: commute.value.carYear,
+      plateNumber: commute.value.plateNumber,
+      shift: commute.value.shift,
+      recurring: commute.value.recurring,
+      daysOfWeek: commute.value.daysOfWeek,
+      pickupRadiusMeters: commute.value.pickupRadiusMeters,
+      timeFlexibilityMinutes: commute.value.timeFlexibilityMinutes,
     };
 
     if (commuteId) {
-      await api.patch(`/api/commutes/${commuteId}`, payload);
+      await api.updateCommute(commuteId, payload);
     } else {
-      await api.post('/api/commutes', payload);
+      await api.createCommute(payload);
     }
     router.push('/home');
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Failed to publish commute. Please try again.';
+    if (err instanceof GeocodingError) {
+      errorMessage.value = err.message;
+    } else if (err instanceof ApiClientError) {
+      if (err.statusCode === 403) {
+        errorMessage.value = 'You do not have permission to edit this commute.';
+      } else if (err.statusCode === 422) {
+        errorMessage.value = 'Invalid commute data. Please check all fields and try again.';
+      } else if (err.statusCode >= 500) {
+        errorMessage.value = 'Service is temporarily unavailable. Please try again later.';
+      } else {
+        errorMessage.value = err.message || 'Failed to publish commute.';
+      }
+    } else if (err instanceof Error) {
+      errorMessage.value = err.message || 'Failed to publish commute';
+    } else {
+      errorMessage.value = 'Failed to publish commute';
+    }
+  } finally {
     submitting.value = false;
   }
 };

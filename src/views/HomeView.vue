@@ -306,14 +306,14 @@ onMounted(async () => {
   loading.value = true;
 
   const [userResult, commutesResult, bookingsResult, topDriversResult] = await Promise.allSettled([
-    api.get<{ user: UserProfile }>('/api/users/me'),
-    api.get<Commute[]>('/api/commutes/my'),
-    api.get<Booking[]>('/api/rides/my-bookings'),
-    api.get<User[]>('/api/users/drivers/top-rated'),
+    api.getMyProfile(),
+    api.getMyCommutes(),
+    api.getMyBookings(),
+    api.getTopRatedDrivers(),
   ]);
 
   if (userResult.status === 'fulfilled') {
-    user.value = userResult.value?.user ?? userResult.value;
+    user.value = userResult.value?.user ?? userResult.value as unknown as UserProfile;
   } else {
     error.value = userResult.reason?.message || 'Failed to load profile';
   }
@@ -323,7 +323,7 @@ onMounted(async () => {
   }
 
   if (bookingsResult.status === 'fulfilled') {
-    bookings.value = bookingsResult.value || [];
+    bookings.value = bookingsResult.value?.rides || [];
   }
 
   loading.value = false;
