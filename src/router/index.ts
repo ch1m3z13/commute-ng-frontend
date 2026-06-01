@@ -93,6 +93,36 @@ const router = createRouter({
 
 const publicRoutes = ['/splash', '/login', '/auth/callback'];
 
+// Routes that require minimum verification tier
+// 'standard' = phone + NIN done → can offer rides
+// 'basic' = phone done → can browse/search rides (no restriction applied)
+const tierGates: Record<string, string> = {
+  '/offer-ride': 'standard',
+};
+
+// Keys for session storage cache
+const VERIFICATION_CACHE_KEY = 'commute_ng_vstatus';
+
+export function cacheVerificationStatus(status: Record<string, unknown>): void {
+  try {
+    sessionStorage.setItem(VERIFICATION_CACHE_KEY, JSON.stringify(status));
+  } catch { /* ignore storage errors */ }
+}
+
+export function getCachedVerificationStatus(): Record<string, unknown> | null {
+  try {
+    const raw = sessionStorage.getItem(VERIFICATION_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+function getMinTier(path: string): string | null {
+  for (const [route, tier] of Object.entries(tierGates)) {
+    if (path.startsWith(route)) return tier;
+  }
+  return null;
+}
+
 router.beforeEach(async (to, _from, next) => {
   const isAuthenticated = authService.isAuthenticated();
   const path = to.path;
@@ -105,6 +135,28 @@ router.beforeEach(async (to, _from, next) => {
   if (!isAuthenticated) {
     next('/login');
     return;
+  }
+
+  // Tier gate check
+  const minTier = getMinTier(path);
+  if (minTier) {
+    const tierOrder = ['basic', 'standard', 'full'];
+    const minIdx = tierOrder.indexOf(minTier);
+
+    // Try cached status first (avoids extra API call on every navigation)
+    const cached = getCachedVerificationStatus();
+    if (cached && typeof cached.tier === 'string') {
+      const userTierIdx = tierOrder.indexOf(cached.tier as string);
+      if (userTierIdx < minIdx) {
+        // Insufficient tier — redirect to verification
+        next('/verification');
+        return;
+      }
+    } else {
+      // No cache — let them through for now, VerificationView will fetch and cache
+      // In a stricter setup, you'd await api.getVerificationStatus() here.
+      // Skipping the blocking call so users aren't stuck on slow connections.
+    }
   }
 
   next();

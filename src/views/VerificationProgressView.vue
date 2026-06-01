@@ -11,73 +11,143 @@
 
         <!-- Page heading -->
         <div class="mb-8 text-center">
-          <h1 class="text-3xl font-headline font-extrabold text-neutral-900 tracking-tight mb-3">
+          <h1 class="text-2xl font-headline font-extrabold text-neutral-900 tracking-tight mb-2">
             Verification Progress
           </h1>
-          <p class="text-neutral-600 text-sm max-w-xs mx-auto leading-relaxed">
-            Track the status of your identity verification.
+          <p class="text-neutral-600 text-sm leading-relaxed">
+            Track your identity verification steps.
           </p>
         </div>
 
-        <!-- Loading/error/content from LoadingState -->
         <LoadingState
           :loading="loading"
           :error="error"
           error-title="Could not fetch status"
           @retry="fetchVerificationStatus"
         >
-          <div v-if="verificationStatus" class="space-y-5">
+          <div v-if="status" class="space-y-5">
 
-            <!-- Status card -->
-            <div class="card p-6">
+            <!-- Tier status card -->
+            <div class="card p-5">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="font-headline font-bold text-neutral-900 text-base">Verification Status</h3>
-                <span v-if="verificationStatus.isVerified" class="badge badge-verified">
-                  <span class="material-symbols-rounded" style="font-size:10px;">verified</span>
-                  Verified
-                </span>
-                <span v-else class="badge badge-pending">In Progress</span>
+                <h3 class="font-headline font-bold text-neutral-900 text-base">Verification Level</h3>
+                <span class="tier-badge" :class="`tier-${status.tier}`">{{ tierLabel(status.tier) }}</span>
               </div>
 
-              <!-- Steps (only show if not yet verified) -->
-              <div v-if="!verificationStatus.isVerified" class="space-y-4 mt-5">
-                <div class="step-item">
-                  <div class="step-icon bg-green-50 text-primary">
-                    <span class="material-symbols-rounded" style="font-size:18px;">description</span>
-                  </div>
-                  <div class="step-body">
-                    <p class="font-semibold text-neutral-900 text-sm">Document Submission</p>
-                    <p class="text-xs text-neutral-500 mt-0.5">Awaiting your documents.</p>
-                  </div>
-                  <span class="badge badge-pending shrink-0">Pending</span>
-                </div>
-
-                <div class="step-item">
-                  <div class="step-icon bg-amber-50 text-amber-600">
-                    <span class="material-symbols-rounded" style="font-size:18px;">manage_accounts</span>
-                  </div>
-                  <div class="step-body">
-                    <p class="font-semibold text-neutral-900 text-sm">Background Check</p>
-                    <p class="text-xs text-neutral-500 mt-0.5">May take up to 24 hours.</p>
-                  </div>
-                  <span class="badge badge-pending shrink-0">In Progress</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Next steps card -->
-            <div class="card p-6">
-              <h3 class="font-headline font-bold text-neutral-900 text-base mb-3">Next Steps</h3>
-              <p class="text-sm text-neutral-600 leading-relaxed">
-                Once your documents are reviewed and the background check is complete, your account will be fully activated.
+              <!-- Tier description -->
+              <p class="text-sm text-neutral-600 leading-relaxed mb-4">
+                {{ tierDescription(status.tier) }}
               </p>
+
+              <!-- Tier reached checkmarks -->
+              <div class="flex items-center gap-2">
+                <span
+                  v-for="t in ['basic', 'standard', 'full']"
+                  :key="t"
+                  class="tier-pip"
+                  :class="{
+                    'tier-pip--reached': tierReached(t as Tier),
+                    'tier-pip--current': t === status.tier,
+                  }"
+                ></span>
+                <span class="text-xs text-neutral-500 ml-1">{{ tierProgressLabel(status.tier) }}</span>
+              </div>
             </div>
+
+            <!-- Steps card -->
+            <div class="card p-5">
+              <h3 class="text-sm font-semibold text-neutral-700 mb-4 uppercase tracking-wide">Steps</h3>
+
+              <!-- Phone step -->
+              <div class="step-item" :class="{ 'step-item--done': status.phoneVerified }">
+                <div class="step-icon">
+                  <span v-if="status.phoneVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
+                  <span v-else-if="status.phoneVerified === false && pendingStep === 'phone'" class="material-symbols-rounded text-amber-500 animate-pulse" style="font-size:18px;">radio_button_checked</span>
+                  <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">smartphone</span>
+                </div>
+                <div class="step-body">
+                  <p class="font-semibold text-sm" :class="status.phoneVerified ? 'text-neutral-900' : 'text-neutral-700'">Phone Verification</p>
+                  <p class="text-xs text-neutral-500 mt-0.5">
+                    <span v-if="status.phoneVerified">Confirmed — your line is verified</span>
+                    <span v-else>Confirm your mobile number via OTP</span>
+                  </p>
+                </div>
+                <span
+                  v-if="status.phoneVerified"
+                  class="badge-status badge-done"
+                >Done</span>
+                <span v-else class="badge-status badge-todo">To do</span>
+              </div>
+
+              <!-- NIN step -->
+              <div class="step-item" :class="{ 'step-item--done': status.ninVerified }">
+                <div class="step-icon">
+                  <span v-if="status.ninVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
+                  <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">fingerprint</span>
+                </div>
+                <div class="step-body">
+                  <p class="font-semibold text-sm" :class="status.ninVerified ? 'text-neutral-900' : 'text-neutral-700'">NIN Validation</p>
+                  <p class="text-xs text-neutral-500 mt-0.5">
+                    <span v-if="status.ninVerified">Validated — 11-digit NIN confirmed</span>
+                    <span v-else>Submit your National Identity Number</span>
+                  </p>
+                </div>
+                <span v-if="status.ninVerified" class="badge-status badge-done">Done</span>
+                <span v-else class="badge-status badge-todo">To do</span>
+              </div>
+
+              <!-- ID Card step -->
+              <div class="step-item" :class="{ 'step-item--done': status.idCardVerified }">
+                <div class="step-icon">
+                  <span v-if="status.idCardVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
+                  <span v-else-if="status.idCardStatus === 'pending_review'" class="material-symbols-rounded text-amber-500" style="font-size:18px;">hourglass_top</span>
+                  <span v-else-if="status.idCardStatus === 'rejected'" class="material-symbols-rounded text-red-500" style="font-size:18px;">cancel</span>
+                  <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">badge</span>
+                </div>
+                <div class="step-body">
+                  <p class="font-semibold text-sm" :class="status.idCardVerified ? 'text-neutral-900' : 'text-neutral-700'">Government ID Review</p>
+                  <p class="text-xs text-neutral-500 mt-0.5">
+                    <span v-if="status.idCardVerified">Approved — full verification complete</span>
+                    <span v-else-if="status.idCardStatus === 'pending_review'">Under review — usually &lt; 24 hrs</span>
+                    <span v-else-if="status.idCardStatus === 'rejected'">Rejected — {{ status.rejectionReason || 'submit a clearer image' }}</span>
+                    <span v-else>Upload your ID for admin review</span>
+                  </p>
+                </div>
+                <span v-if="status.idCardVerified" class="badge-status badge-done">Done</span>
+                <span v-else-if="status.idCardStatus === 'pending_review'" class="badge-status badge-pending">Pending</span>
+                <span v-else-if="status.idCardStatus === 'rejected'" class="badge-status badge-rejected">Rejected</span>
+                <span v-else class="badge-status badge-todo">To do</span>
+              </div>
+            </div>
+
+            <!-- Action card -->
+            <div v-if="status.idCardStatus !== 'pending_review' && !status.idCardVerified" class="card p-5">
+              <h3 class="font-headline font-bold text-neutral-900 text-base mb-2">Continue Verification</h3>
+              <p class="text-sm text-neutral-600 leading-relaxed mb-4">
+                Complete the remaining steps to unlock all platform features.
+              </p>
+              <button @click="router.push('/setup-identity')" class="btn-primary w-full" style="height:48px;">
+                {{ nextActionLabel }}
+                <span class="material-symbols-rounded" style="font-size:18px;">arrow_forward</span>
+              </button>
+            </div>
+
+            <!-- Rejected card -->
+            <div v-if="status.idCardStatus === 'rejected'" class="rejection-card">
+              <div class="flex items-start gap-3">
+                <span class="material-symbols-rounded text-red-500 shrink-0" style="font-size:20px;">info</span>
+                <div>
+                  <p class="font-semibold text-sm text-red-700 mb-1">Verification Rejected</p>
+                  <p class="text-xs text-red-600">{{ status.rejectionReason || 'Your ID could not be verified. Please upload a clearer image.' }}</p>
+                </div>
+              </div>
+            </div>
+
           </div>
         </LoadingState>
 
       </main>
 
-      <!-- Use the shared nav component — no more duplicate markup -->
       <AppBottomNav />
     </ion-content>
   </ion-page>
@@ -86,28 +156,68 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { api, ApiClientError } from '../lib/api';
-import type { VerificationStatus } from '../types/api';
+import type { VerificationStatus, VerificationTier } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import LoadingState from '../components/LoadingState.vue';
+import { cacheVerificationStatus } from '../router/index';
+
+type Tier = VerificationTier;
 
 const router = useRouter();
-const verificationStatus = ref<VerificationStatus | null>(null);
+const status = ref<VerificationStatus | null>(null);
 const loading = ref(true);
 const error = ref('');
 
-const fetchVerificationStatus = async () => {
+const tierOrder: Tier[] = ['basic', 'standard', 'full'];
+
+const tierLabel = (tier: Tier): string => {
+  const labels: Record<Tier, string> = { basic: 'Basic', standard: 'Standard', full: 'Full' };
+  return labels[tier] ?? 'Basic';
+};
+
+const tierDescription = (tier: Tier): string => {
+  const descriptions: Record<Tier, string> = {
+    basic: 'You can browse rides. Full features require Standard or Full verification.',
+    standard: 'You can browse and offer rides. Upload a government ID for full access.',
+    full: 'You have full access to all platform features.',
+  };
+  return descriptions[tier] ?? descriptions.basic;
+};
+
+const tierProgressLabel = (tier: Tier): string => {
+  const idx = tierOrder.indexOf(tier);
+  return `${idx + 1} / ${tierOrder.length} levels reached`;
+};
+
+const tierReached = (tier: Tier): boolean => {
+  return tierOrder.indexOf(tier) <= tierOrder.indexOf(status.value?.tier ?? 'basic');
+};
+
+const pendingStep = computed<string>(() => {
+  if (!status.value) return 'phone';
+  if (!status.value.phoneVerified) return 'phone';
+  if (!status.value.ninVerified) return 'nin';
+  return 'idCard';
+});
+
+const nextActionLabel = computed<string>(() => {
+  if (!status.value) return 'Start Verification';
+  if (!status.value.phoneVerified) return 'Verify Phone';
+  if (!status.value.ninVerified) return 'Validate NIN';
+  if (!status.value.idCardVerified) return 'Upload ID Card';
+  return 'View Progress';
+});
+
+const fetchVerificationStatus = async (): Promise<void> => {
   error.value = '';
   loading.value = true;
   try {
     const data = await api.getVerificationStatus();
-    if (data.isVerified) {
-      router.replace('/home');
-      return;
-    }
-    verificationStatus.value = data;
+    status.value = data;
+    cacheVerificationStatus(data as unknown as Record<string, unknown>);
   } catch (err: unknown) {
     if (err instanceof ApiClientError) {
       error.value = err.statusCode >= 500
@@ -137,39 +247,95 @@ ion-content { --background: transparent; }
   box-shadow: var(--shadow-sm);
 }
 
-/* Badge */
-.badge {
+/* Tier badge */
+.tier-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
+  padding: 3px 12px;
   border-radius: 9999px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
-.badge-verified { background: var(--gold-100); color: var(--gold-600); }
-.badge-pending  { background: var(--neutral-200); color: var(--neutral-700); }
+.tier-basic { background: var(--neutral-200); color: var(--neutral-700); }
+.tier-standard { background: var(--blue-100); color: var(--blue-700); }
+.tier-full { background: var(--gold-100); color: var(--gold-600); }
+
+/* Tier pips */
+.tier-pip {
+  width: 32px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--neutral-200);
+  transition: background 0.2s;
+}
+.tier-pip--reached { background: var(--green-600); }
+.tier-pip--current { background: var(--green-600); }
 
 /* Step item */
 .step-item {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--neutral-100);
 }
+.step-item:last-child { border-bottom: none; padding-bottom: 0; }
+.step-item--done { opacity: 0.7; }
+.step-icon { flex-shrink: 0; }
+.step-body { flex: 1; min-width: 0; }
 
-.step-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  display: flex;
+/* Status badges */
+.badge-status {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   flex-shrink: 0;
 }
+.badge-done { background: var(--green-100); color: var(--green-700); }
+.badge-pending { background: var(--amber-100); color: var(--amber-600); }
+.badge-rejected { background: #FEE2E2; color: var(--color-error); }
+.badge-todo { background: var(--neutral-200); color: var(--neutral-700); }
 
-.step-body {
-  flex: 1;
-  min-width: 0;
+/* Rejection card */
+.rejection-card {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
 }
+
+/* Pulse animation */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.animate-pulse { animation: pulse 2s ease-in-out infinite; }
+
+/* Primary button */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  background: var(--green-600);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(22,163,74,0.25);
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+.btn-primary:hover { background: var(--green-700); }
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:focus-visible { box-shadow: var(--shadow-glow); outline: none; }
 </style>
