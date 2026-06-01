@@ -47,19 +47,23 @@ export const authService = {
   },
 
   async signInWithGoogle(): Promise<void> {
-    // For MVP: redirect to backend OAuth endpoint (to be implemented)
-    // window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/auth/google`;
-    throw new Error('Google sign-in coming soon. Use email/password.');
+    window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/auth/google`;
   },
 
   async signInWithLinkedIn(): Promise<void> {
-    // For MVP: redirect to backend OAuth endpoint (to be implemented)
-    // window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/auth/linkedin`;
-    throw new Error('LinkedIn sign-in coming soon. Use email/password.');
+    window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/auth/linkedin`;
+  },
+
+  async signInWithTikTok(): Promise<void> {
+    window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/auth/tiktok`;
   },
 
   async signOut(): Promise<void> {
     localStorage.removeItem(TOKEN_KEY);
+  },
+
+  setAccessToken(token: string): void {
+    localStorage.setItem(TOKEN_KEY, token);
   },
 
   getAccessToken(): string | null {

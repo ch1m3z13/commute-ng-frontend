@@ -32,6 +32,17 @@ import { authService } from '../services/authService';
 const router = useRouter();
 
 onMounted(() => {
+  const hash = window.location.hash;
+  const token = hash.startsWith('#token=') ? decodeURIComponent(hash.slice('#token='.length)) : null;
+
+  if (token) {
+    authService.setAccessToken(token);
+    // Clear fragment from browser history for security
+    window.history.replaceState({}, '', window.location.pathname + window.location.search);
+    router.replace('/home');
+    return;
+  }
+
   if (authService.isAuthenticated()) {
     router.replace('/home');
   } else {
