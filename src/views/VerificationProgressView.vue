@@ -1,82 +1,84 @@
 <template>
   <ion-page>
-    <header class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm shadow-black/5 flex justify-between items-center px-6 h-16">
-      <div class="flex items-center gap-3">
-        <button @click="router.back()" class="p-2 -ml-2 rounded-xl hover:bg-stone-100/50 transition-colors active:scale-95 duration-200">
-          <span class="material-symbols-outlined text-primary">arrow_back</span>
-        </button>
-        <span class="text-xl font-extrabold tracking-tighter text-primary font-headline">CommuteNG</span>
-      </div>
-    </header>
+    <AppPageHeader
+      title="CommuteNG"
+      eyebrow="Verification"
+      :showBack="true"
+    />
 
     <ion-content class="ion-padding">
-      <main class="pt-20 pb-12 px-6 max-w-2xl mx-auto">
-        <div class="mb-10 text-center">
-          <h1 class="text-4xl font-headline font-extrabold tracking-tight text-on-surface mb-3">
+      <main class="pt-20 pb-12 px-6 max-w-md mx-auto">
+
+        <!-- Page heading -->
+        <div class="mb-8 text-center">
+          <h1 class="text-3xl font-headline font-extrabold text-neutral-900 tracking-tight mb-3">
             Verification Progress
           </h1>
-          <p class="text-on-surface-variant font-body text-base">
+          <p class="text-neutral-600 text-sm max-w-xs mx-auto leading-relaxed">
             Track the status of your identity verification.
           </p>
         </div>
 
-        <LoadingState :loading="loading" :error="error" error-title="Could not fetch status" @retry="fetchVerificationStatus">
-          <div v-if="verificationStatus" class="space-y-8">
-            <div class="bg-surface-container-low rounded-xl p-6 shadow-sm">
+        <!-- Loading/error/content from LoadingState -->
+        <LoadingState
+          :loading="loading"
+          :error="error"
+          error-title="Could not fetch status"
+          @retry="fetchVerificationStatus"
+        >
+          <div v-if="verificationStatus" class="space-y-5">
+
+            <!-- Status card -->
+            <div class="card p-6">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-on-surface">Verification Status</h3>
-                <span v-if="verificationStatus.isVerified" class="text-primary font-bold flex items-center gap-1">
-                  <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">verified</span> Verified
+                <h3 class="font-headline font-bold text-neutral-900 text-base">Verification Status</h3>
+                <span v-if="verificationStatus.isVerified" class="badge badge-verified">
+                  <span class="material-symbols-rounded" style="font-size:10px;">verified</span>
+                  Verified
                 </span>
-                <span v-else class="text-on-surface-variant font-medium">In Progress</span>
+                <span v-else class="badge badge-pending">In Progress</span>
               </div>
 
-              <div v-if="!verificationStatus.isVerified" class="flex flex-col gap-4">
-                <div class="flex items-center gap-3">
-                  <span class="material-symbols-outlined text-primary">description</span>
-                  <div class="flex-1">
-                    <p class="font-medium text-on-surface">Document Submission</p>
-                    <p class="text-xs text-on-surface-variant">Awaiting your documents.</p>
+              <!-- Steps (only show if not yet verified) -->
+              <div v-if="!verificationStatus.isVerified" class="space-y-4 mt-5">
+                <div class="step-item">
+                  <div class="step-icon bg-green-50 text-primary">
+                    <span class="material-symbols-rounded" style="font-size:18px;">description</span>
                   </div>
-                  <span class="text-primary font-bold">Pending</span>
+                  <div class="step-body">
+                    <p class="font-semibold text-neutral-900 text-sm">Document Submission</p>
+                    <p class="text-xs text-neutral-500 mt-0.5">Awaiting your documents.</p>
+                  </div>
+                  <span class="badge badge-pending shrink-0">Pending</span>
                 </div>
-                <div class="flex items-center gap-3">
-                  <span class="material-symbols-outlined text-primary">account_balance_wallet</span>
-                  <div class="flex-1">
-                    <p class="font-medium text-on-surface">Background Check</p>
-                    <p class="text-xs text-on-surface-variant">May take up to 24 hours.</p>
+
+                <div class="step-item">
+                  <div class="step-icon bg-amber-50 text-amber-600">
+                    <span class="material-symbols-rounded" style="font-size:18px;">manage_accounts</span>
                   </div>
-                  <span class="text-on-surface-variant font-medium">In Progress</span>
+                  <div class="step-body">
+                    <p class="font-semibold text-neutral-900 text-sm">Background Check</p>
+                    <p class="text-xs text-neutral-500 mt-0.5">May take up to 24 hours.</p>
+                  </div>
+                  <span class="badge badge-pending shrink-0">In Progress</span>
                 </div>
               </div>
             </div>
 
-            <div class="bg-surface-container-low rounded-xl p-6 shadow-sm">
-              <h3 class="text-lg font-bold text-on-surface mb-4">Next Steps</h3>
-              <p class="text-on-surface-variant text-sm">Once your documents are reviewed and the background check is complete, your account will be fully activated.</p>
+            <!-- Next steps card -->
+            <div class="card p-6">
+              <h3 class="font-headline font-bold text-neutral-900 text-base mb-3">Next Steps</h3>
+              <p class="text-sm text-neutral-600 leading-relaxed">
+                Once your documents are reviewed and the background check is complete, your account will be fully activated.
+              </p>
             </div>
           </div>
         </LoadingState>
+
       </main>
 
-      <nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 backdrop-blur-xl z-50 rounded-t-2xl shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
-        <a @click.prevent="router.push('/home')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">home</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Home</span>
-        </a>
-        <a @click.prevent="router.push('/find-ride')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">search</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Find Ride</span>
-        </a>
-        <a @click.prevent="router.push('/offer-ride')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">directions_car</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Offer Ride</span>
-        </a>
-        <a @click.prevent="router.push('/account')" class="flex flex-col items-center justify-center text-stone-400 px-3 py-1 hover:text-primary transition-all" href="#">
-          <span class="material-symbols-outlined">person</span>
-          <span class="font-body text-[11px] font-medium tracking-wide">Profile</span>
-        </a>
-      </nav>
+      <!-- Use the shared nav component — no more duplicate markup -->
+      <AppBottomNav />
     </ion-content>
   </ion-page>
 </template>
@@ -86,6 +88,8 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
 import { api, ApiClientError } from '../lib/api';
+import AppBottomNav from '../components/AppBottomNav.vue';
+import AppPageHeader from '../components/AppPageHeader.vue';
 import LoadingState from '../components/LoadingState.vue';
 
 interface VerificationStatus {
@@ -102,11 +106,11 @@ const fetchVerificationStatus = async () => {
   loading.value = true;
   try {
     const data = await api.get<VerificationStatus>('/api/verification/status');
-    verificationStatus.value = data;
-
     if (data.isVerified) {
-      router.push('/home');
+      router.replace('/home');
+      return;
     }
+    verificationStatus.value = data;
   } catch (err: unknown) {
     if (err instanceof ApiClientError) {
       error.value = err.statusCode >= 500
@@ -126,7 +130,49 @@ onMounted(() => {
 </script>
 
 <style scoped>
-ion-content {
-  --background: transparent;
+ion-content { --background: transparent; }
+
+/* Card */
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.badge-verified { background: var(--gold-100); color: var(--gold-600); }
+.badge-pending  { background: var(--neutral-200); color: var(--neutral-700); }
+
+/* Step item */
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.step-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-body {
+  flex: 1;
+  min-width: 0;
 }
 </style>

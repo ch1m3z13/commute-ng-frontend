@@ -1,70 +1,104 @@
 <template>
   <ion-page>
-    <AppPageHeader title="Offer Ride" />
+    <AppPageHeader
+      title="Offer Ride"
+      :eyebrow="isEditing ? 'Editing' : 'Commute'"
+    />
 
     <ion-content class="ion-padding">
       <main class="pt-20 px-6 max-w-2xl mx-auto pb-32">
-        <section class="mb-12">
-          <span class="text-primary font-headline font-bold tracking-widest text-[10px] uppercase">Commute</span>
-          <h2 class="text-4xl font-headline font-extrabold text-on-surface tracking-tighter mt-2 leading-none">
+
+        <!-- Page heading -->
+        <section class="mb-8">
+          <p class="eyebrow text-primary mb-2">Commute</p>
+          <h2 class="text-3xl font-headline font-extrabold text-neutral-900 tracking-tight leading-tight">
             <span v-if="isEditing">Edit Your Journey</span>
-            <span v-else>Share your journey,</span>
-            <br/>
-            <span class="text-primary">{{ isEditing ? '' : 'elevate the experience.' }}</span>
+            <span v-else>Share your journey,<br/><span class="text-primary">elevate the experience.</span></span>
           </h2>
-          <p class="mt-4 text-on-surface-variant font-body text-sm max-w-xs">
+          <p class="mt-3 text-neutral-600 text-sm max-w-xs leading-relaxed">
             <span v-if="isEditing">Update the details of your offered commute.</span>
             <span v-else>Provide details of your route to find compatible professional partners for your commute.</span>
           </p>
         </section>
 
-        <div class="bg-surface-container-low rounded-xl p-8 relative overflow-hidden border border-outline-variant/20">
-          <form @submit.prevent="handlePublish" class="space-y-10">
-            <div class="relative pl-8">
-              <div class="absolute left-3 top-6 bottom-6 w-0.5 border-l-2 border-dashed border-outline-variant"></div>
-              <div class="absolute left-[9px] top-1 w-2 h-2 rounded-full bg-primary"></div>
-              <div class="absolute left-[9px] bottom-1 w-2 h-2 rounded-full bg-primary-container"></div>
+        <!-- Form card -->
+        <form @submit.prevent="handlePublish" class="space-y-8">
 
-              <div class="space-y-8">
-                <div>
-                  <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase mb-1">Start Point</label>
+          <!-- Route section -->
+          <div class="card p-6">
+            <p class="eyebrow text-neutral-500 mb-4">Route</p>
+
+            <!-- Route visualization: start → destination -->
+            <div class="relative pl-8 mb-6">
+              <div class="absolute left-3 top-3 bottom-8 w-0.5 border-l-2 border-dashed border-neutral-300"></div>
+              <div class="absolute left-[9px] top-2 w-2 h-2 rounded-full bg-primary"></div>
+              <div class="absolute left-[9px] bottom-8 w-2 h-2 rounded-full bg-neutral-300"></div>
+
+              <div class="space-y-5">
+                <!-- Start point -->
+                <div class="field">
+                  <label for="startPoint" class="field-label">Start Point</label>
                   <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-rounded text-primary text-sm pointer-events-none">trip_origin</span>
                     <input
+                      id="startPoint"
                       v-model="commute.startPoint"
                       @input="onStartInput"
                       @focus="showStartSuggestions = true"
                       @blur="hideStartSuggestions"
-                      class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim font-medium py-2 transition-colors"
+                      class="input-with-icon"
                       placeholder="e.g. 12 Aso Drive, Maitama"
                       type="text"
                       autocomplete="off"
                       required
                     />
-                    <div v-if="showStartSuggestions && startSuggestions.length > 0" class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto">
-                      <button v-for="(s, i) in startSuggestions" :key="i" @mousedown.prevent="selectStart(s)" class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0">
-                        <span class="material-symbols-outlined text-primary text-sm align-middle mr-2">location_on</span>
+                    <div
+                      v-if="showStartSuggestions && startSuggestions.length > 0"
+                      class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-lg border border-neutral-200 max-h-48 overflow-y-auto"
+                    >
+                      <button
+                        v-for="(s, i) in startSuggestions"
+                        :key="i"
+                        @mousedown.prevent="selectStart(s)"
+                        type="button"
+                        class="w-full text-left px-4 py-3 hover:bg-neutral-50 transition-colors text-sm text-neutral-900 border-b border-neutral-100 last:border-0 flex items-center gap-2"
+                      >
+                        <span class="material-symbols-rounded text-primary text-sm">location_on</span>
                         {{ s.displayName }}
                       </button>
                     </div>
                   </div>
                 </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase mb-1">Final Destination</label>
+
+                <!-- Destination -->
+                <div class="field">
+                  <label for="destination" class="field-label">Final Destination</label>
                   <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-rounded text-neutral-400 text-sm pointer-events-none">place</span>
                     <input
+                      id="destination"
                       v-model="commute.destination"
                       @input="onDestInput"
                       @focus="showDestSuggestions = true"
                       @blur="hideDestSuggestions"
-                      class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim font-medium py-2 transition-colors"
+                      class="input-with-icon"
                       placeholder="e.g. NAFDAC Headquarters, Wuse"
                       type="text"
                       autocomplete="off"
                       required
                     />
-                    <div v-if="showDestSuggestions && destSuggestions.length > 0" class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto">
-                      <button v-for="(s, i) in destSuggestions" :key="i" @mousedown.prevent="selectDest(s)" class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0">
-                        <span class="material-symbols-outlined text-primary text-sm align-middle mr-2">location_on</span>
+                    <div
+                      v-if="showDestSuggestions && destSuggestions.length > 0"
+                      class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-lg border border-neutral-200 max-h-48 overflow-y-auto"
+                    >
+                      <button
+                        v-for="(s, i) in destSuggestions"
+                        :key="i"
+                        @mousedown.prevent="selectDest(s)"
+                        type="button"
+                        class="w-full text-left px-4 py-3 hover:bg-neutral-50 transition-colors text-sm text-neutral-900 border-b border-neutral-100 last:border-0 flex items-center gap-2"
+                      >
+                        <span class="material-symbols-rounded text-neutral-400 text-sm">location_on</span>
                         {{ s.displayName }}
                       </button>
                     </div>
@@ -73,215 +107,252 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
-              <div>
-                <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase mb-1">Departure Time</label>
+            <!-- Time + Seats row -->
+            <div class="grid grid-cols-2 gap-6">
+              <div class="field">
+                <label for="departureTime" class="field-label">Departure Time</label>
                 <div class="relative">
                   <input
+                    id="departureTime"
                     v-model="commute.departureTime"
-                    class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface font-medium py-2 transition-colors appearance-none"
+                    class="input pr-10"
                     type="time"
                     required
                   />
-                  <span class="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">schedule</span>
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-rounded text-neutral-400 text-sm pointer-events-none">schedule</span>
                 </div>
               </div>
-              <div>
-                <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase mb-1">Seats Available</label>
-                <div class="flex items-center justify-between py-2 border-b-2 border-surface-dim">
+
+              <div class="field">
+                <label class="field-label">Seats Available</label>
+                <div class="flex items-center justify-between h-[52px] px-3 bg-neutral-100 rounded-xl border border-neutral-200">
                   <button
                     @click="commute.seatsAvailable > 1 && commute.seatsAvailable--"
-                    class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface active:scale-90 transition-transform"
                     type="button"
+                    class="w-8 h-8 rounded-lg bg-white border border-neutral-200 flex items-center justify-center hover:bg-neutral-50 active:scale-90 transition-all"
+                    :disabled="commute.seatsAvailable <= 1"
+                    aria-label="Decrease seats"
                   >
-                    <span class="material-symbols-outlined text-sm">remove</span>
+                    <span class="material-symbols-rounded text-sm text-neutral-700">remove</span>
                   </button>
-                  <span class="text-xl font-headline font-extrabold text-primary">{{ commute.seatsAvailable }}</span>
+                  <span class="text-2xl font-headline font-bold text-primary">{{ commute.seatsAvailable }}</span>
                   <button
                     @click="commute.seatsAvailable < 6 && commute.seatsAvailable++"
-                    class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary active:scale-90 transition-transform"
                     type="button"
+                    class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center hover:bg-green-200 active:scale-90 transition-all"
+                    :disabled="commute.seatsAvailable >= 6"
+                    aria-label="Increase seats"
                   >
-                    <span class="material-symbols-outlined text-sm">add</span>
+                    <span class="material-symbols-rounded text-sm text-primary">add</span>
                   </button>
                 </div>
               </div>
             </div>
+          </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div>
-                <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase mb-3">Shift</label>
-                <div class="flex bg-surface-container-low p-1 rounded-lg">
+          <!-- Schedule section -->
+          <div class="card p-6">
+            <p class="eyebrow text-neutral-500 mb-4">Schedule</p>
+            <div class="grid grid-cols-2 gap-6">
+              <!-- Shift -->
+              <div class="field">
+                <label class="field-label">Shift</label>
+                <div class="flex bg-neutral-100 p-1 rounded-xl">
                   <button
-                    @click="commute.shift = 'morning'"
-                    :class="commute.shift === 'morning' ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant'"
-                    class="flex-1 py-2 text-sm font-semibold rounded-md transition-all"
                     type="button"
+                    @click="commute.shift = 'morning'"
+                    :class="commute.shift === 'morning' ? 'bg-white shadow-sm text-primary font-semibold' : 'text-neutral-500'"
+                    class="flex-1 py-2.5 text-sm rounded-lg transition-all"
                   >
                     Morning
                   </button>
                   <button
-                    @click="commute.shift = 'evening'"
-                    :class="commute.shift === 'evening' ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant'"
-                    class="flex-1 py-2 text-sm font-semibold rounded-md transition-all"
                     type="button"
+                    @click="commute.shift = 'evening'"
+                    :class="commute.shift === 'evening' ? 'bg-white shadow-sm text-primary font-semibold' : 'text-neutral-500'"
+                    class="flex-1 py-2.5 text-sm rounded-lg transition-all"
                   >
                     Evening
                   </button>
                 </div>
               </div>
 
-              <div>
-                <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase mb-3">Recurring</label>
-                <div class="flex items-center gap-3 h-[42px]">
+              <!-- Recurring -->
+              <div class="field">
+                <label class="field-label">Recurring</label>
+                <div class="flex items-center gap-3 h-[52px]">
                   <button
-                    @click="commute.recurring = !commute.recurring"
-                    :class="commute.recurring ? 'bg-primary' : 'bg-surface-container-high'"
-                    class="relative inline-flex h-6 w-12 items-center rounded-full transition-colors focus:outline-none"
                     type="button"
+                    @click="commute.recurring = !commute.recurring"
+                    :class="commute.recurring ? 'bg-primary' : 'bg-neutral-300'"
+                    class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:shadow-glow"
+                    :aria-checked="commute.recurring"
+                    role="switch"
                   >
                     <span
-                      :class="commute.recurring ? 'translate-x-6' : 'translate-x-1'"
-                      class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                      :class="commute.recurring ? 'translate-x-5' : 'translate-x-1'"
+                      class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform"
                     />
                   </button>
-                  <span class="text-sm font-medium text-on-surface-variant">{{ commute.recurring ? 'Daily recurring' : 'One-time' }}</span>
+                  <span class="text-sm font-medium text-neutral-600">{{ commute.recurring ? 'Daily recurring' : 'One-time' }}</span>
                 </div>
               </div>
             </div>
 
-            <div v-if="commute.recurring" class="space-y-3">
-              <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase">Days of Week</label>
+            <!-- Days of week (collapsible) -->
+            <div v-if="commute.recurring" class="mt-5 animate-fade-in">
+              <label class="field-label mb-3">Days of Week</label>
               <div class="flex gap-2 flex-wrap">
                 <button
                   v-for="day in weekDays"
                   :key="day.value"
-                  @click="toggleDay(day.value)"
-                  :class="commute.daysOfWeek.includes(day.value) ? 'bg-primary text-white border-primary' : 'bg-surface-container-low text-on-surface-variant border-surface-dim'"
-                  class="px-3 py-2 rounded-full text-xs font-bold border-2 transition-all active:scale-95"
                   type="button"
+                  @click="toggleDay(day.value)"
+                  :class="commute.daysOfWeek.includes(day.value) ? 'bg-primary text-white border-primary' : 'bg-neutral-100 text-neutral-600 border-neutral-200 hover:bg-neutral-50'"
+                  class="px-3 py-2 rounded-full text-xs font-semibold border transition-all active:scale-95"
                 >
                   {{ day.label }}
                 </button>
               </div>
             </div>
+          </div>
 
+          <!-- Preferences section -->
+          <div class="card p-6">
+            <p class="eyebrow text-neutral-500 mb-4">Matching Preferences</p>
             <div class="space-y-6">
-              <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase">Matching Preferences</label>
-
               <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs text-on-surface-variant">Pickup Radius</span>
-                  <span class="text-xs font-bold text-primary">{{ formatRadius(commute.pickupRadiusMeters) }}</span>
+                <div class="flex items-center justify-between mb-3">
+                  <label for="pickupRadius" class="field-label">Pickup Radius</label>
+                  <span class="text-sm font-bold text-primary">{{ formatRadius(commute.pickupRadiusMeters) }}</span>
                 </div>
                 <input
+                  id="pickupRadius"
                   type="range"
                   v-model.number="commute.pickupRadiusMeters"
                   min="500"
                   max="5000"
                   step="250"
-                  class="w-full h-2 bg-surface-container-high rounded-lg appearance-none cursor-pointer accent-primary"
+                  class="range-slider"
                 />
-                <div class="flex justify-between text-[10px] text-on-surface-variant mt-1">
+                <div class="flex justify-between text-xs text-neutral-400 mt-1">
                   <span>500m (strict)</span>
                   <span>5km (flexible)</span>
                 </div>
               </div>
 
               <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs text-on-surface-variant">Time Flexibility</span>
-                  <span class="text-xs font-bold text-primary">±{{ commute.timeFlexibilityMinutes }} min</span>
+                <div class="flex items-center justify-between mb-3">
+                  <label for="timeFlex" class="field-label">Time Flexibility</label>
+                  <span class="text-sm font-bold text-primary">±{{ commute.timeFlexibilityMinutes }} min</span>
                 </div>
                 <input
+                  id="timeFlex"
                   type="range"
                   v-model.number="commute.timeFlexibilityMinutes"
                   min="5"
                   max="120"
                   step="5"
-                  class="w-full h-2 bg-surface-container-high rounded-lg appearance-none cursor-pointer accent-primary"
+                  class="range-slider"
                 />
-                <div class="flex justify-between text-[10px] text-on-surface-variant mt-1">
+                <div class="flex justify-between text-xs text-neutral-400 mt-1">
                   <span>±5 min</span>
                   <span>±2 hours</span>
                 </div>
               </div>
             </div>
+          </div>
 
-            <div class="pt-2">
-              <label class="block text-[11px] font-bold text-on-surface-variant tracking-widest uppercase mb-4">Vehicle Details</label>
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <input
-                    v-model="commute.carMake"
-                    class="w-full bg-surface-container-low border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim text-sm font-medium py-2 transition-colors"
-                    placeholder="Make (e.g. Toyota)"
-                    type="text"
-                    required
-                  />
-                </div>
-                <div>
-                  <input
-                    v-model="commute.carModel"
-                    class="w-full bg-surface-container-low border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim text-sm font-medium py-2 transition-colors"
-                    placeholder="Model (e.g. Camry)"
-                    type="text"
-                    required
-                  />
-                </div>
-                <div>
-                  <input
-                    v-model="commute.carYear"
-                    class="w-full bg-surface-container-low border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim text-sm font-medium py-2 transition-colors"
-                    placeholder="Year"
-                    type="text"
-                    required
-                  />
-                </div>
-                <div>
-                  <input
-                    v-model="commute.plateNumber"
-                    class="w-full bg-surface-container-low border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary text-on-surface placeholder:text-surface-dim text-sm font-medium py-2 transition-colors"
-                    placeholder="Plate No."
-                    type="text"
-                    required
-                  />
-                </div>
+          <!-- Vehicle section -->
+          <div class="card p-6">
+            <p class="eyebrow text-neutral-500 mb-4">Vehicle Details</p>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="field">
+                <label for="carMake" class="field-label">Make</label>
+                <input
+                  id="carMake"
+                  v-model="commute.carMake"
+                  class="input"
+                  placeholder="Toyota"
+                  type="text"
+                  required
+                />
               </div>
-            </div>
-
-            <div class="pt-6">
-              <div v-if="errorMessage" class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg mb-4">
-                {{ errorMessage }}
+              <div class="field">
+                <label for="carModel" class="field-label">Model</label>
+                <input
+                  id="carModel"
+                  v-model="commute.carModel"
+                  class="input"
+                  placeholder="Camry"
+                  type="text"
+                  required
+                />
               </div>
-              <button
-                type="submit"
-                :disabled="submitting"
-                class="w-full h-14 rounded-lg bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold text-lg shadow-xl shadow-primary/20 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50"
-              >
-                <span v-if="submitting" class="material-symbols-outlined animate-spin">progress_activity</span>
-                <span v-else class="material-symbols-outlined">send</span>
-                {{ submitting ? (isEditing ? 'Updating Commute' : 'Publish Commute') : (isEditing ? 'Update Commute' : 'Publish Commute') }}
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <section class="mt-16">
-          <h3 class="font-headline font-bold text-on-surface-variant text-xs tracking-widest uppercase mb-6">Recent Routine</h3>
-          <div class="grid grid-cols-2 gap-4">
-            <div class="bg-white p-5 rounded-xl shadow-sm border border-outline-variant/10">
-              <span class="material-symbols-outlined text-primary mb-3">history</span>
-              <p class="text-xs font-bold text-on-surface">Home ↔ Office</p>
-              <p class="text-[10px] text-on-surface-variant mt-1">Last published: Mon</p>
-            </div>
-            <div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm border border-outline-variant/10">
-              <span class="material-symbols-outlined text-secondary mb-3">auto_awesome</span>
-              <p class="text-xs font-bold text-on-surface">Auto-Recurring</p>
-              <p class="text-[10px] text-on-surface-variant mt-1">Set daily schedule</p>
+              <div class="field">
+                <label for="carYear" class="field-label">Year</label>
+                <input
+                  id="carYear"
+                  v-model="commute.carYear"
+                  class="input"
+                  placeholder="2022"
+                  type="text"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="plateNumber" class="field-label">Plate Number</label>
+                <input
+                  id="plateNumber"
+                  v-model="commute.plateNumber"
+                  class="input"
+                  placeholder="ABC 123 XY"
+                  type="text"
+                  required
+                />
+              </div>
             </div>
           </div>
+
+          <!-- Error + Submit -->
+          <div>
+            <div v-if="errorMessage" role="alert" class="error-banner mb-4">
+              <span class="material-symbols-rounded" style="font-size:18px; flex-shrink:0;">error</span>
+              {{ errorMessage }}
+            </div>
+
+            <button
+              type="submit"
+              :disabled="submitting"
+              class="btn-primary w-full"
+              style="height:56px; font-size:1rem;"
+            >
+              <span v-if="submitting" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+              <template v-else>
+                <span class="material-symbols-rounded" style="font-size:20px;">send</span>
+                {{ isEditing ? 'Update Commute' : 'Publish Commute' }}
+              </template>
+            </button>
+          </div>
+        </form>
+
+        <!-- Recent Routine -->
+        <section class="mt-12">
+          <p class="eyebrow text-neutral-500 mb-4">Recent Routine</p>
+          <div class="grid grid-cols-2 gap-4">
+            <button type="button" class="card p-5 text-left hover:shadow-md transition-shadow" @click="router.push('/offer-ride')">
+              <span class="material-symbols-rounded text-primary mb-3 block" style="font-size:24px;">history</span>
+              <p class="text-sm font-semibold text-neutral-900">Home ↔ Office</p>
+              <p class="text-xs text-neutral-500 mt-1">Last published: Mon</p>
+            </button>
+            <button type="button" class="card p-5 text-left hover:shadow-md transition-shadow" @click="router.push('/offer-ride')">
+              <span class="material-symbols-rounded text-amber-500 mb-3 block" style="font-size:24px;">auto_awesome</span>
+              <p class="text-sm font-semibold text-neutral-900">Auto-Recurring</p>
+              <p class="text-xs text-neutral-500 mt-1">Set daily schedule</p>
+            </button>
+          </div>
         </section>
+
       </main>
 
       <AppBottomNav />
@@ -294,7 +365,7 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 import { api } from '../lib/api';
-import { geocodeAddress, GeocodingError } from '../lib/geocoding';
+import { geocodeAddress } from '../lib/geocoding';
 import type { GeocodeResult } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
@@ -304,7 +375,7 @@ const route = useRoute();
 const submitting = ref(false);
 const errorMessage = ref('');
 
-const isEditing = computed(() => route.params.commuteId !== undefined);
+const isEditing = computed(() => !!route.params.commuteId);
 
 const weekDays = [
   { label: 'Mon', value: 'monday' },
@@ -313,27 +384,16 @@ const weekDays = [
   { label: 'Thu', value: 'thursday' },
   { label: 'Fri', value: 'friday' },
   { label: 'Sat', value: 'saturday' },
-  { label: 'Sun', value: 'sunday' }
+  { label: 'Sun', value: 'sunday' },
 ];
 
 const commute = ref({
-  startPoint: '',
-  startLat: null as number | null,
-  startLng: null as number | null,
-  destination: '',
-  destLat: null as number | null,
-  destLng: null as number | null,
-  departureTime: '',
-  seatsAvailable: 3,
-  carMake: '',
-  carModel: '',
-  carYear: '',
-  plateNumber: '',
-  shift: 'morning',
-  recurring: false,
-  daysOfWeek: [] as string[],
-  pickupRadiusMeters: 2000,
-  timeFlexibilityMinutes: 30,
+  startPoint: '', startLat: null as number | null, startLng: null as number | null,
+  destination: '', destLat: null as number | null, destLng: null as number | null,
+  departureTime: '', seatsAvailable: 3,
+  carMake: '', carModel: '', carYear: '', plateNumber: '',
+  shift: 'morning', recurring: false, daysOfWeek: [] as string[],
+  pickupRadiusMeters: 2000, timeFlexibilityMinutes: 30,
 });
 
 const startSuggestions = ref<GeocodeResult[]>([]);
@@ -344,113 +404,71 @@ let startDebounce: ReturnType<typeof setTimeout> | null = null;
 let destDebounce: ReturnType<typeof setTimeout> | null = null;
 
 function onStartInput() {
-  commute.value.startLat = null;
-  commute.value.startLng = null;
+  commute.value.startLat = null; commute.value.startLng = null;
   if (startDebounce) clearTimeout(startDebounce);
   startDebounce = setTimeout(async () => {
     try {
       startSuggestions.value = await geocodeAddress(commute.value.startPoint);
       showStartSuggestions.value = startSuggestions.value.length > 0;
-    } catch (err) {
-      startSuggestions.value = [];
-      showStartSuggestions.value = false;
-      if (err instanceof GeocodingError && err.kind === 'network') {
-        errorMessage.value = 'No internet connection. Check your network and try again.';
-      }
+    } catch {
+      startSuggestions.value = []; showStartSuggestions.value = false;
     }
   }, 400);
 }
 
 function onDestInput() {
-  commute.value.destLat = null;
-  commute.value.destLng = null;
+  commute.value.destLat = null; commute.value.destLng = null;
   if (destDebounce) clearTimeout(destDebounce);
   destDebounce = setTimeout(async () => {
     try {
       destSuggestions.value = await geocodeAddress(commute.value.destination);
       showDestSuggestions.value = destSuggestions.value.length > 0;
-    } catch (err) {
-      destSuggestions.value = [];
-      showDestSuggestions.value = false;
-      if (err instanceof GeocodingError && err.kind === 'network') {
-        errorMessage.value = 'No internet connection. Check your network and try again.';
-      }
+    } catch {
+      destSuggestions.value = []; showDestSuggestions.value = false;
     }
   }, 400);
 }
 
 function selectStart(s: GeocodeResult) {
   commute.value.startPoint = s.displayName;
-  commute.value.startLat = s.lat;
-  commute.value.startLng = s.lng;
-  showStartSuggestions.value = false;
-  startSuggestions.value = [];
+  commute.value.startLat = s.lat; commute.value.startLng = s.lng;
+  showStartSuggestions.value = false; startSuggestions.value = [];
 }
 
 function selectDest(s: GeocodeResult) {
   commute.value.destination = s.displayName;
-  commute.value.destLat = s.lat;
-  commute.value.destLng = s.lng;
-  showDestSuggestions.value = false;
-  destSuggestions.value = [];
+  commute.value.destLat = s.lat; commute.value.destLng = s.lng;
+  showDestSuggestions.value = false; destSuggestions.value = [];
 }
 
-function hideStartSuggestions() {
-  setTimeout(() => { showStartSuggestions.value = false; }, 200);
-}
+function hideStartSuggestions() { setTimeout(() => { showStartSuggestions.value = false; }, 200); }
+function hideDestSuggestions() { setTimeout(() => { showDestSuggestions.value = false; }, 200); }
+function formatRadius(meters: number): string { return meters >= 1000 ? `${(meters / 1000).toFixed(1)}km` : `${meters}m`; }
 
-function hideDestSuggestions() {
-  setTimeout(() => { showDestSuggestions.value = false; }, 200);
-}
-
-function formatRadius(meters: number): string {
-  if (meters >= 1000) return `${(meters / 1000).toFixed(1)}km`;
-  return `${meters}m`;
-}
-
-const toggleDay = (day: string) => {
+function toggleDay(day: string) {
   const idx = commute.value.daysOfWeek.indexOf(day);
-  if (idx === -1) {
-    commute.value.daysOfWeek.push(day);
-  } else {
-    commute.value.daysOfWeek.splice(idx, 1);
-  }
-};
+  if (idx === -1) commute.value.daysOfWeek.push(day);
+  else commute.value.daysOfWeek.splice(idx, 1);
+}
 
 onMounted(async () => {
   const commuteId = route.params.commuteId as string;
   if (commuteId) {
-    // Validate commuteId format (non-empty, reasonable length, no special chars)
     if (commuteId.length > 64 || /[^a-zA-Z0-9_-]/.test(commuteId)) {
-      errorMessage.value = 'Invalid commute ID in URL.';
-      return;
+      errorMessage.value = 'Invalid commute ID in URL.'; return;
     }
     try {
       const data = await api.getCommuteById<Record<string, unknown>>(commuteId);
       commute.value = {
-        startPoint: (data.startPoint as string) || '',
-        startLat: (data.startLat as number) || null,
-        startLng: (data.startLng as number) || null,
-        destination: (data.destination as string) || '',
-        destLat: (data.destLat as number) || null,
-        destLng: (data.destLng as number) || null,
-        departureTime: (data.departureTime as string) || '',
-        seatsAvailable: Number(data.seatsAvailable) || 3,
-        carMake: (data.carMake as string) || '',
-        carModel: (data.carModel as string) || '',
-        carYear: (data.carYear as string) || '',
-        plateNumber: (data.plateNumber as string) || '',
-        shift: (data.shift as string) || 'morning',
-        recurring: Boolean(data.recurring),
+        startPoint: (data.startPoint as string) || '', startLat: (data.startLat as number) || null, startLng: (data.startLng as number) || null,
+        destination: (data.destination as string) || '', destLat: (data.destLat as number) || null, destLng: (data.destLng as number) || null,
+        departureTime: (data.departureTime as string) || '', seatsAvailable: Number(data.seatsAvailable) || 3,
+        carMake: (data.carMake as string) || '', carModel: (data.carModel as string) || '', carYear: (data.carYear as string) || '', plateNumber: (data.plateNumber as string) || '',
+        shift: (data.shift as string) || 'morning', recurring: Boolean(data.recurring),
         daysOfWeek: Array.isArray(data.daysOfWeek) ? data.daysOfWeek : (data.daysOfWeek ? String(data.daysOfWeek).split(',') : []),
-        pickupRadiusMeters: Number(data.pickupRadiusMeters) || 2000,
-        timeFlexibilityMinutes: Number(data.timeFlexibilityMinutes) || 30,
+        pickupRadiusMeters: Number(data.pickupRadiusMeters) || 2000, timeFlexibilityMinutes: Number(data.timeFlexibilityMinutes) || 30,
       };
       if (!commute.value.departureTime) commute.value.departureTime = '08:00';
-      if (!commute.value.carMake) commute.value.carMake = '';
-      if (!commute.value.carModel) commute.value.carModel = '';
-      if (!commute.value.carYear) commute.value.carYear = '';
-      if (!commute.value.plateNumber) commute.value.plateNumber = '';
     } catch (err: unknown) {
       errorMessage.value = err instanceof Error ? err.message : 'Failed to load commute details.';
     }
@@ -458,74 +476,154 @@ onMounted(async () => {
 });
 
 const handlePublish = async () => {
-  submitting.value = true;
-  errorMessage.value = '';
+  submitting.value = true; errorMessage.value = '';
   try {
     if (!commute.value.startLat || !commute.value.startLng) {
       const startResults = await geocodeAddress(commute.value.startPoint);
-      if (startResults.length === 0) {
-        errorMessage.value = 'Could not locate start address. Please be more specific.';
-        submitting.value = false;
-        return;
-      }
-      commute.value.startLat = startResults[0].lat;
-      commute.value.startLng = startResults[0].lng;
+      if (!startResults.length) { errorMessage.value = 'Could not locate start address. Please be more specific.'; submitting.value = false; return; }
+      commute.value.startLat = startResults[0].lat; commute.value.startLng = startResults[0].lng;
     }
     if (!commute.value.destLat || !commute.value.destLng) {
       const destResults = await geocodeAddress(commute.value.destination);
-      if (destResults.length === 0) {
-        errorMessage.value = 'Could not locate destination address. Please be more specific.';
-        submitting.value = false;
-        return;
-      }
-      commute.value.destLat = destResults[0].lat;
-      commute.value.destLng = destResults[0].lng;
+      if (!destResults.length) { errorMessage.value = 'Could not locate destination. Please be more specific.'; submitting.value = false; return; }
+      commute.value.destLat = destResults[0].lat; commute.value.destLng = destResults[0].lng;
     }
 
     const commuteId = route.params.commuteId as string;
     const payload = {
-      startPoint: commute.value.startPoint,
-      startLat: commute.value.startLat,
-      startLng: commute.value.startLng,
-      destination: commute.value.destination,
-      destLat: commute.value.destLat,
-      destLng: commute.value.destLng,
-      departureTime: commute.value.departureTime,
-      seatsAvailable: commute.value.seatsAvailable,
-      carMake: commute.value.carMake,
-      carModel: commute.value.carModel,
-      carYear: commute.value.carYear,
-      plateNumber: commute.value.plateNumber,
-      shift: commute.value.shift,
-      recurring: commute.value.recurring,
-      daysOfWeek: commute.value.daysOfWeek,
-      type: 'offer',
-      pickupRadiusMeters: commute.value.pickupRadiusMeters,
-      timeFlexibilityMinutes: commute.value.timeFlexibilityMinutes,
+      startPoint: commute.value.startPoint, startLat: commute.value.startLat, startLng: commute.value.startLng,
+      destination: commute.value.destination, destLat: commute.value.destLat, destLng: commute.value.destLng,
+      departureTime: commute.value.departureTime, seatsAvailable: commute.value.seatsAvailable,
+      carMake: commute.value.carMake, carModel: commute.value.carModel, carYear: commute.value.carYear, plateNumber: commute.value.plateNumber,
+      shift: commute.value.shift, recurring: commute.value.recurring, daysOfWeek: commute.value.daysOfWeek,
+      pickupRadiusMeters: commute.value.pickupRadiusMeters, timeFlexibilityMinutes: commute.value.timeFlexibilityMinutes,
     };
 
     if (commuteId) {
       await api.patch(`/api/commutes/${commuteId}`, payload);
-      router.push('/home');
     } else {
       await api.post('/api/commutes', payload);
-      router.push('/home');
     }
+    router.push('/home');
   } catch (err: unknown) {
-    if (err instanceof GeocodingError) {
-      errorMessage.value = err.message;
-    } else if (err instanceof Error) {
-      errorMessage.value = err.message || 'Failed to publish commute';
-    } else {
-      errorMessage.value = 'Failed to publish commute';
-    }
+    errorMessage.value = err instanceof Error ? err.message : 'Failed to publish commute. Please try again.';
     submitting.value = false;
   }
 };
 </script>
 
 <style scoped>
-ion-content {
-  --background: transparent;
+ion-content { --background: transparent; }
+
+/* Card */
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
+
+/* Field */
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--neutral-700);
+  letter-spacing: 0.01em;
+}
+
+/* Inputs */
+.input {
+  height: 52px;
+  background: var(--neutral-100);
+  border: 1.5px solid var(--neutral-300);
+  border-radius: var(--radius-sm);
+  padding: 0 16px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--neutral-900);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+}
+.input::placeholder { color: var(--neutral-400); }
+.input:hover { border-color: var(--neutral-400); }
+.input:focus { background: #fff; border-color: var(--green-600); box-shadow: var(--shadow-glow); outline: none; }
+
+.input-with-icon {
+  height: 52px;
+  background: var(--neutral-100);
+  border: 1.5px solid var(--neutral-300);
+  border-radius: var(--radius-sm);
+  padding: 0 16px 0 40px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--neutral-900);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+}
+.input-with-icon::placeholder { color: var(--neutral-400); }
+.input-with-icon:focus { background: #fff; border-color: var(--green-600); box-shadow: var(--shadow-glow); outline: none; }
+
+/* Range slider */
+.range-slider {
+  width: 100%;
+  height: 6px;
+  background: var(--neutral-200);
+  border-radius: 9999px;
+  appearance: none;
+  cursor: pointer;
+  accent-color: var(--green-600);
+}
+.range-slider:focus { outline: none; box-shadow: var(--shadow-glow); border-radius: 9999px; }
+
+/* Eyebrow */
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Error banner */
+.error-banner {
+  background: #FEE2E2;
+  border: 1px solid #FECACA;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--color-error);
+}
+
+/* Primary button */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  background: var(--green-600);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(22,163,74,0.25);
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+.btn-primary:hover { background: var(--green-700); box-shadow: 0 4px 16px rgba(22,163,74,0.3); }
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+.btn-primary:focus-visible { box-shadow: var(--shadow-glow); outline: none; }
+
+@keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.animate-spin-slow { animation: spinSlow 1.5s linear infinite; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.animate-fade-in { animation: fadeIn 0.2s ease-out both; }
 </style>

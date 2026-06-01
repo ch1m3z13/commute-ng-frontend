@@ -72,7 +72,7 @@ export const api = {
     return this.request<T>(endpoint, { ...options, method: 'POST', body });
   },
 
-  patch<T>(endpoint: string, body: Record<string, unknown>, options?: ApiOptions): Promise<T> {
+  patch<T>(endpoint: string, body?: Record<string, unknown>, options?: ApiOptions): Promise<T> {
     return this.request<T>(endpoint, { ...options, method: 'PATCH', body });
   },
 

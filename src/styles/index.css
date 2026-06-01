@@ -1,75 +1,165 @@
 @import "tailwindcss";
 
-/* CommuteNG Theme Variables */
+/* ══════════════════════════════════════════════════════════════════════
+   CommuteNG Design System v1.0
+   Premium mobile-first carpool platform for Abuja professionals
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Google Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+/* ── Design Tokens ── */
 @theme {
-  --font-headline: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-label: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Brand — Forest Green */
+  --green-950:  #052E16;
+  --green-900:  #14532D;
+  --green-800:  #166534;
+  --green-700:  #15803D;
+  --green-600:  #16A34A;
+  --green-500:  #22C55E;
+  --green-400:  #4ADE80;
+  --green-100:  #DCFCE7;
+  --green-50:   #F0FDF4;
 
-  --primary: 0 73 0;
-  --primary-container: 0 100 0;
-  --on-primary: 255 255 255;
-  --on-primary-container: 134 223 114;
+  /* Gold Accent */
+  --gold-600:   #B45309;
+  --gold-500:   #D97706;
+  --gold-400:   #F59E0B;
+  --gold-100:   #FEF3C7;
 
-  --background: 248 249 250;
-  --surface: 248 249 250;
-  --on-surface: 25 28 29;
-  --on-surface-variant: 64 74 59;
+  /* Warm Neutral Scale */
+  --neutral-950: #0C0A09;
+  --neutral-900: #1C1917;
+  --neutral-800: #292524;
+  --neutral-700: #44403C;
+  --neutral-600: #57534E;
+  --neutral-500: #78716C;
+  --neutral-400: #A8A29E;
+  --neutral-300: #D6D3D1;
+  --neutral-200: #E7E5E4;
+  --neutral-100: #F5F5F4;
+  --neutral-50:  #FAFAF9;
 
-  --outline: 112 122 106;
-  --outline-variant: 191 202 183;
+  /* Semantic */
+  --color-success: #16A34A;
+  --color-warning: #D97706;
+  --color-error:   #DC2626;
+  --color-info:    #0369A1;
 
-  --surface-container-low: 243 244 245;
+  /* Typography */
+  --font-headline: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-body:     "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:     "JetBrains Mono", ui-monospace, monospace;
+
+  /* Border Radius */
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   24px;
+  --radius-full: 9999px;
+
+  /* Elevation — warm-tinted shadows */
+  --shadow-sm:   0 1px 2px rgba(28,25,23,0.06), 0 1px 3px rgba(28,25,23,0.04);
+  --shadow-md:   0 4px 6px rgba(28,25,23,0.05), 0 2px 4px rgba(28,25,23,0.04);
+  --shadow-lg:   0 10px 15px rgba(28,25,23,0.07), 0 4px 6px rgba(28,25,23,0.04);
+  --shadow-xl:   0 20px 25px rgba(28,25,23,0.08), 0 8px 10px rgba(28,25,23,0.04);
+  --shadow-glow: 0 0 0 3px rgba(22,163,74,0.18);
+
+  /* Mapped to existing utility tokens for backward compatibility */
+  --primary:         22 163 74;   /* green-600 */
+  --primary-dark:    22 51 0;     /* green-800 */
+  --primary-container: 220 252 231; /* green-100 */
+  --on-primary:      255 255 255;
+  --on-primary-container: 21 128 61; /* green-700 */
+
+  --background:      250 250 249;  /* neutral-50 */
+  --surface:         250 250 249;
+  --surface-container-low: 245 245 244; /* neutral-100 */
   --surface-container: 237 238 239;
   --surface-container-high: 231 232 233;
   --surface-container-highest: 225 227 228;
   --surface-container-lowest: 255 255 255;
 
-  --error: 186 26 26;
-  --error-container: 255 218 214;
-  --on-error: 255 255 255;
-  --on-error-container: 147 0 9;
+  --on-surface:     28 25 23;     /* neutral-900 */
+  --on-surface-variant: 68 64 60; /* neutral-700 */
 
-  --secondary: 86 95 72;
-  --secondary-container: 219 227 209;
-  --on-secondary: 255 255 255;
-  --on-secondary-container: 24 39 19;
+  --outline:         112 122 106;
+  --outline-variant: 214 211 209;  /* neutral-200 */
 
-  --surface-dim: 161 167 160;
+  --error:           220 38 38;
+  --error-container: 254 226 226;
+  --on-error:        255 255 255;
+  --on-error-container: 153 27 27;
+
+  --secondary:       68 69 57;    /* neutral-700 */
+  --secondary-container: 231 230 225; /* neutral-200 */
+  --on-secondary:    255 255 255;
+  --on-secondary-container: 28 25 23;
+
+  --surface-dim:     161 167 160;
 }
 
+/* ── Base Reset & Typography ── */
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     background-color: rgb(var(--background));
     color: rgb(var(--on-surface));
     font-family: var(--font-body);
-    antialiased: -webkit-font-smoothing;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-headline);
+    color: rgb(var(--on-surface));
+    letter-spacing: -0.015em;
+  }
+
+  /* Respect user motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+/* ── Material Symbols Rounded ── */
+.material-symbols-rounded {
+  font-variation-settings: 'opsz' 24, 'wght' 400, 'FILL' 0, 'GRAD' 0;
+  font-size: 24px;
+  vertical-align: middle;
+  user-select: none;
 }
 
+/* Active (filled) variant for selected nav items */
+.material-symbols-rounded.filled {
+  font-variation-settings: 'opsz' 24, 'wght' 600, 'FILL' 1, 'GRAD' 0;
+}
+
+/* ── Ionic Overrides ── */
 ion-content {
   --background: transparent;
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
+/* ── Scrollbar Hide ── */
+.no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
+/* ── Animations ── */
 @keyframes fadeIn {
   from { opacity: 0; }
-  to { opacity: 1; }
+  to   { opacity: 1; }
 }
 
 @keyframes fadeInUp {
@@ -84,12 +174,22 @@ ion-content {
 }
 
 @keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%       { transform: scale(1.05); opacity: 0.8; }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.3s ease-out;
+  animation: fadeIn 0.3s ease-out both;
 }
 
 .animate-fade-in-up {
@@ -100,6 +200,44 @@ ion-content {
   animation: pulse 2s ease-in-out infinite;
 }
 
-.primary-gradient {
-  background: linear-gradient(135deg, rgb(var(--primary)) 0%, rgb(var(--primary-container)) 100%);
+.animate-spin-slow {
+  animation: spinSlow 2s linear infinite;
 }
+
+/* Skeleton shimmer for loading states */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--neutral-200)) 25%,
+    rgb(var(--surface-container-low)) 50%,
+    rgb(var(--neutral-200)) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* ── Focus Styles ── */
+*:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-glow);
+  border-radius: var(--radius-sm);
+}
+
+/* ── Gradient Helpers ── */
+.primary-gradient {
+  background: linear-gradient(
+    135deg,
+    rgb(var(--primary)) 0%,
+    rgb(var(--primary-container)) 100%
+  );
+}
+
+/* ── Typography Utilities ── */
+.font-headline { font-family: var(--font-headline); }
+.font-body     { font-family: var(--font-body); }
+.font-mono     { font-family: var(--font-mono); }
+
+/* ── Surface Utilities ── */
+.bg-surface-base    { background-color: rgb(var(--background)); }
+.bg-surface-card   { background-color: rgb(var(--surface-container-lowest)); }
+.bg-surface-sunken { background-color: rgb(var(--surface-container-low)); }

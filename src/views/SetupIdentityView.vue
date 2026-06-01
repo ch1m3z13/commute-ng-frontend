@@ -1,112 +1,133 @@
 <template>
   <ion-page>
-    <header class="bg-white/80 backdrop-blur-md fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 shadow-sm shadow-black/5">
-      <div class="flex items-center gap-4">
-        <button @click="router.back()" class="flex items-center justify-center p-2 rounded-xl hover:bg-stone-100/50 transition-colors active:scale-95 duration-200">
-          <span class="material-symbols-outlined text-primary">arrow_back</span>
-        </button>
-        <h1 class="text-xl font-extrabold tracking-tighter text-primary font-headline">CommuteNG</h1>
-      </div>
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-full overflow-hidden bg-stone-200">
-          <div class="w-full h-full flex items-center justify-center bg-primary text-white text-xs">
-            U
-          </div>
-        </div>
-      </div>
-    </header>
+    <AppPageHeader
+      title="CommuteNG"
+      eyebrow="Step 02 of 04"
+      :showBack="true"
+    />
 
     <ion-content class="ion-padding">
-      <main class="pt-20 pb-12 px-6 max-w-2xl mx-auto">
-        <div class="mb-12">
-          <span class="text-primary font-label text-[11px] font-bold tracking-[0.1em] uppercase block mb-4">Step 02 of 04</span>
-          <h2 class="text-4xl font-headline font-extrabold text-on-surface tracking-tight leading-tight max-w-2xl">
-            Set up your <br/>Professional Identity.
+      <main class="pt-20 pb-12 px-6 max-w-md mx-auto">
+
+        <!-- Page heading -->
+        <div class="mb-10">
+          <h2 class="text-3xl font-headline font-extrabold text-neutral-900 tracking-tight leading-tight mb-3">
+            Set up your<br/>Professional Identity.
           </h2>
-          <p class="mt-4 text-on-surface-variant max-w-md font-body leading-relaxed">
+          <p class="text-neutral-600 text-sm leading-relaxed">
             We use the National Identity Number (NIN) to ensure a secure community of vetted professionals.
           </p>
         </div>
 
-        <form @submit.prevent="handleNext" class="space-y-10">
-          <div v-if="errorMessage" class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg">
+        <form @submit.prevent="handleNext" class="space-y-8">
+
+          <!-- Error -->
+          <div v-if="errorMessage" role="alert" class="error-banner">
+            <span class="material-symbols-rounded text-sm" style="font-size:18px; flex-shrink:0;">error</span>
             {{ errorMessage }}
           </div>
-          <div class="space-y-8">
-            <div class="group">
-              <label class="block text-on-surface-variant font-label text-sm font-medium mb-2 tracking-wide">Legal Full Name</label>
+
+          <!-- Legal Full Name -->
+          <div class="field">
+            <label for="fullName" class="field-label">Legal Full Name</label>
+            <input
+              id="fullName"
+              v-model="form.fullName"
+              class="input"
+              placeholder="e.g. Chinedu Okafor"
+              type="text"
+              required
+              minlength="2"
+              autocomplete="name"
+            />
+          </div>
+
+          <!-- Work Email (read-only, verified) -->
+          <div class="field">
+            <label for="workEmail" class="field-label">Work Email Address</label>
+            <div class="flex items-center gap-3">
               <input
-                v-model="form.fullName"
-                class="w-full bg-transparent border-0 border-b-2 border-surface-dim py-3 px-0 text-lg transition-all focus:ring-0 focus:border-primary placeholder:text-surface-dim text-on-surface font-medium"
-                placeholder="e.g. Chinedu Okafor"
-                type="text"
-                required
-                minlength="2"
+                id="workEmail"
+                :value="userEmail"
+                class="input flex-1"
+                disabled
+                type="email"
+                aria-describedby="email-helper"
               />
+              <span class="material-symbols-rounded text-primary flex-shrink-0" style="font-variation-settings: 'opsz' 20, 'wght' 600, 'FILL' 1;">verified</span>
             </div>
+            <p id="email-helper" class="field-helper">Email from your account</p>
+          </div>
 
-            <div class="group relative">
-              <label class="block text-on-surface-variant font-label text-sm font-medium mb-2 tracking-wide">Work Email Address</label>
-              <div class="flex items-center gap-3">
-                <input
-                  :value="userEmail"
-                  class="w-full bg-stone-100/50 border-0 border-b-2 border-outline-variant py-3 px-3 text-lg text-on-surface-variant font-medium rounded-t-lg cursor-not-allowed"
-                  disabled
-                  type="email"
-                />
-                <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
-              </div>
-              <p class="mt-2 text-[11px] text-on-surface-variant font-medium opacity-60">Email from your account</p>
-            </div>
-
-            <div class="group">
-              <label class="block text-on-surface-variant font-label text-sm font-medium mb-2 tracking-wide">Mobile Number</label>
-              <div class="flex">
-                <span class="inline-flex items-center px-0 border-b-2 border-surface-dim text-on-surface font-medium text-lg pr-4">+234</span>
-                <input
-                  v-model="form.mobile"
-                  class="w-full bg-transparent border-0 border-b-2 border-surface-dim py-3 px-0 text-lg transition-all focus:ring-0 focus:border-primary placeholder:text-surface-dim text-on-surface font-medium"
-                  placeholder="803 000 0000"
-                  type="tel"
-                  required
-                />
-              </div>
-            </div>
-
-            <div class="p-8 rounded-xl bg-surface-container-low border border-outline-variant/10">
-              <div class="flex items-start gap-4 mb-6">
-                <div class="bg-primary/5 p-2 rounded-lg">
-                  <span class="material-symbols-outlined text-primary">fingerprint</span>
-                </div>
-                <div>
-                  <label class="block text-on-surface font-headline text-lg font-bold tracking-tight">National Identity Number</label>
-                  <p class="text-on-surface-variant text-sm mt-1">Your 11-digit NIN for secure verification.</p>
-                </div>
-              </div>
+          <!-- Mobile Number -->
+          <div class="field">
+            <label for="mobile" class="field-label">Mobile Number</label>
+            <div class="input-phone-wrap">
+              <span class="input-phone-prefix">+234</span>
               <input
-                v-model="form.nin"
-                class="w-full bg-white border-0 border-b-2 border-surface-dim py-4 px-4 text-2xl tracking-[0.5em] transition-all focus:ring-0 focus:border-primary placeholder:tracking-normal placeholder:text-surface-dim text-on-surface font-bold rounded-t-xl shadow-sm"
-                maxlength="11"
-                placeholder="•••• •••• •••"
-                type="password"
+                id="mobile"
+                v-model="form.mobile"
+                class="input"
+                style="border-radius: 0 var(--radius-sm) var(--radius-sm) 0;"
+                placeholder="803 000 0000"
+                type="tel"
+                inputmode="tel"
                 required
+                autocomplete="tel"
               />
-              <div class="mt-4 flex items-center gap-2 text-[12px] text-on-surface-variant">
-                <span class="material-symbols-outlined text-sm">lock</span>
-                <span class="font-medium">Encrypted &amp; processed via NIMC secure gateway</span>
-              </div>
             </div>
           </div>
 
-          <div class="pt-6">
-            <button
-              type="submit"
-              class="w-full md:w-auto px-10 py-5 bg-gradient-to-br from-primary to-primary-container text-white rounded-xl font-headline font-bold text-lg shadow-xl shadow-primary/20 hover:shadow-primary/40 transition-all active:scale-[0.98] flex items-center justify-center gap-3"
-            >
-              Next: Verify Employment
-              <span class="material-symbols-outlined">arrow_forward</span>
-            </button>
+          <!-- NIN Card -->
+          <div class="card" style="padding: 24px;">
+            <div class="flex items-start gap-4 mb-5">
+              <div class="bg-green-50 p-2.5 rounded-lg shrink-0">
+                <span class="material-symbols-rounded text-primary" style="font-size:20px;">fingerprint</span>
+              </div>
+              <div>
+                <label for="nin" class="field-label mb-1 block">National Identity Number (NIN)</label>
+                <p class="text-xs text-neutral-500">Your 11-digit NIN for secure verification.</p>
+              </div>
+            </div>
+
+            <!-- FIXED: NIN is now visible (not masked), monospace, with inputmode numeric -->
+            <input
+              id="nin"
+              v-model="form.nin"
+              class="input input-mono"
+              style="font-family: var(--font-mono); font-size: 1.25rem; letter-spacing: 0.3em; text-align: center; border-radius: var(--radius-sm); background: var(--neutral-100); border: 1.5px solid var(--neutral-300); padding: 0 16px; width: 100%; transition: border-color 0.15s, box-shadow 0.15s;"
+              maxlength="11"
+              placeholder="•••• •••• •••"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              autocomplete="off"
+              aria-describedby="nin-helper nin-counter"
+              required
+              @input="formatNin"
+            />
+            <div class="flex items-center justify-between mt-2">
+              <p id="nin-helper" class="field-helper">
+                <span class="material-symbols-rounded" style="font-size:14px;">lock</span>
+                Encrypted &amp; processed via NIMC
+              </p>
+              <p id="nin-counter" class="text-xs font-mono" :class="form.nin.length === 11 ? 'text-primary font-semibold' : 'text-neutral-400'">
+                {{ form.nin.length }} / 11
+              </p>
+            </div>
           </div>
+
+          <!-- Submit -->
+          <button
+            type="submit"
+            :disabled="loading"
+            class="btn-primary w-full"
+            style="height:56px; font-size:1rem;"
+          >
+            <span v-if="loading" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+            <span>{{ loading ? 'Saving...' : 'Next: Verify Employment' }}</span>
+            <span v-if="!loading" class="material-symbols-rounded" style="font-size:20px;">arrow_forward</span>
+          </button>
         </form>
       </main>
     </ion-content>
@@ -116,37 +137,51 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { ref, onMounted } from 'vue';
+import { ref, reactive, onMounted } from 'vue';
+import AppPageHeader from '../components/AppPageHeader.vue';
 import { api, ApiClientError } from '../lib/api';
 import { authService } from '../services/authService';
 
 const router = useRouter();
 const userEmail = ref('');
-
-const form = ref({
-  fullName: '',
-  mobile: '',
-  nin: ''
-});
 const loading = ref(false);
 const errorMessage = ref('');
+
+const form = reactive({
+  fullName: '',
+  mobile: '',
+  nin: '',
+});
+
+/** Format NIN as user types: auto-insert spaces every 3 digits */
+function formatNin(): void {
+  // Remove non-digits
+  form.nin = form.nin.replace(/\D/g, '').slice(0, 11);
+}
 
 onMounted(async () => {
   const user = authService.getCurrentUser();
   if (user?.email) {
     userEmail.value = user.email;
   }
-  // Try to fetch existing profile to pre-fill
   try {
-    const profile = await api.get<{ email: string; displayName: string; mobileNumber?: string; nin?: string }>('/api/users/me');
+    const profile = await api.get<{
+      email: string;
+      displayName: string;
+      mobileNumber?: string;
+      nin?: string;
+    }>('/api/users/me');
     if (profile) {
       userEmail.value = profile.email || userEmail.value;
-      form.value.fullName = profile.displayName || '';
-      form.value.mobile = profile.mobileNumber || '';
-      form.value.nin = profile.nin || '';
+      form.fullName = profile.displayName || '';
+      form.mobile = profile.mobileNumber || '';
+      // Show NIN if saved but masked
+      if (profile.nin) {
+        form.nin = profile.nin;
+      }
     }
   } catch {
-    // No profile yet, that's fine
+    // No profile yet — fine
   }
 });
 
@@ -155,12 +190,11 @@ const handleNext = async () => {
   errorMessage.value = '';
   try {
     await api.post('/api/users', {
-      displayName: form.value.fullName.trim(),
-      mobileNumber: form.value.mobile.trim(),
-      nin: form.value.nin.trim(),
+      displayName: form.fullName.trim(),
+      mobileNumber: form.mobile.trim(),
+      nin: form.nin.replace(/\s/g, '').trim(),
       email: userEmail.value,
     });
-
     router.push('/verification');
   } catch (err: unknown) {
     if (err instanceof ApiClientError) {
@@ -181,4 +215,147 @@ const handleNext = async () => {
 ion-content {
   --background: transparent;
 }
+
+/* ── Field system ── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--neutral-700);
+  letter-spacing: 0.01em;
+}
+
+.field-helper {
+  font-size: 0.75rem;
+  color: var(--neutral-500);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.input {
+  height: 52px;
+  background: var(--neutral-100);
+  border: 1.5px solid var(--neutral-300);
+  border-radius: var(--radius-sm);
+  padding: 0 16px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--neutral-900);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  width: 100%;
+}
+
+.input::placeholder { color: var(--neutral-400); }
+
+.input:hover { border-color: var(--neutral-400); }
+
+.input:focus {
+  background: #fff;
+  border-color: var(--green-600);
+  box-shadow: var(--shadow-glow);
+  outline: none;
+}
+
+.input:disabled {
+  background: var(--neutral-100);
+  color: var(--neutral-600);
+  cursor: not-allowed;
+}
+
+/* Phone prefix */
+.input-phone-wrap {
+  display: flex;
+  align-items: stretch;
+}
+
+.input-phone-prefix {
+  height: 52px;
+  background: var(--neutral-100);
+  border: 1.5px solid var(--neutral-300);
+  border-right: none;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--neutral-700);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Monospace NIN input */
+.input-mono {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+/* Error banner */
+.error-banner {
+  background: #FEE2E2;
+  border: 1px solid #FECACA;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--color-error);
+}
+
+/* Card */
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Primary button */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 56px;
+  padding: 0 24px;
+  background: var(--green-600);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  box-shadow: 0 2px 8px rgba(22,163,74,0.25);
+}
+
+.btn-primary:hover {
+  background: var(--green-700);
+  box-shadow: 0 4px 16px rgba(22,163,74,0.3);
+}
+
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-primary:focus-visible { box-shadow: var(--shadow-glow); outline: none; }
+
+/* Spinner */
+@keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.animate-spin-slow { animation: spinSlow 1.5s linear infinite; }
 </style>
