@@ -230,12 +230,62 @@ export interface SendMessageResponse {
 }
 
 // Verification
+export type VerificationTier = 'basic' | 'standard' | 'full';
+export type IdCardStatus = 'not_submitted' | 'pending_review' | 'approved' | 'rejected';
+
 export interface VerificationStatus {
+  /** Backward-compatible flag (true only at 'full' tier) */
   isVerified: boolean;
+  /** 'unverified' | 'pending' | 'verified' | 'rejected' */
+  verificationStatus: 'unverified' | 'pending' | 'verified' | 'rejected';
+  /** 'basic' | 'standard' | 'full' */
+  tier: VerificationTier;
+  /** Phone OTP step completed */
+  phoneVerified: boolean;
+  /** NIN format validated */
+  ninVerified: boolean;
+  /** ID card approved by admin */
+  idCardVerified: boolean;
+  /** State of ID card document submission */
+  idCardStatus: IdCardStatus;
+  /** Present when verificationStatus === 'rejected' */
+  rejectionReason?: string;
 }
 
 export interface SubmitVerificationResponse {
   isVerified: boolean;
+}
+
+// OTP
+export interface SendOtpResponse {
+  message: string;
+  expiresInSeconds: number;
+  /** Dev only — remove in production */
+  _debug_otp?: string;
+}
+
+export interface VerifyOtpResponse {
+  message: string;
+  phoneVerified: boolean;
+}
+
+export interface ResendOtpResponse {
+  message: string;
+  expiresInSeconds: number;
+  _debug_otp?: string;
+}
+
+// NIN
+export interface ValidateNinResponse {
+  message: string;
+  ninVerified: boolean;
+}
+
+// ID Card
+export interface SubmitIdCardResponse {
+  message: string;
+  idCardStatus: IdCardStatus;
+  verificationStatus: 'pending';
 }
 
 // Matching preferences

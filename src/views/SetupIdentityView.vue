@@ -2,133 +2,237 @@
   <ion-page>
     <AppPageHeader
       title="CommuteNG"
-      eyebrow="Step 02 of 04"
+      :eyebrow="`Step ${currentStep} of 3`"
       :showBack="true"
     />
 
     <ion-content class="ion-padding">
       <main class="pt-20 pb-12 px-6 max-w-md mx-auto">
 
-        <!-- Page heading -->
-        <div class="mb-10">
-          <h2 class="text-3xl font-headline font-extrabold text-neutral-900 tracking-tight leading-tight mb-3">
-            Set up your<br/>Professional Identity.
-          </h2>
-          <p class="text-neutral-600 text-sm leading-relaxed">
-            We use the National Identity Number (NIN) to ensure a secure community of vetted professionals.
-          </p>
+        <!-- Step indicator -->
+        <div class="step-track mb-10">
+          <div v-for="n in 3" :key="n" class="step-dot-group">
+            <div
+              class="step-dot"
+              :class="{
+                'step-dot--done': n < currentStep,
+                'step-dot--active': n === currentStep,
+              }"
+            >
+              <span v-if="n < currentStep" class="material-symbols-rounded" style="font-size:12px; font-variation-settings:'opsz'12,'wght'700,'FILL'1">check</span>
+              <span v-else>{{ n }}</span>
+            </div>
+            <div v-if="n < 3" class="step-line" :class="{ 'step-line--done': n < currentStep }"></div>
+          </div>
         </div>
 
-        <form @submit.prevent="handleNext" class="space-y-8">
+        <!-- Error -->
+        <div v-if="errorMessage" role="alert" class="error-banner mb-6">
+          <span class="material-symbols-rounded" style="font-size:18px; flex-shrink:0;">error</span>
+          {{ errorMessage }}
+        </div>
 
-          <!-- Error -->
-          <div v-if="errorMessage" role="alert" class="error-banner">
-            <span class="material-symbols-rounded text-sm" style="font-size:18px; flex-shrink:0;">error</span>
-            {{ errorMessage }}
+        <!-- ═══ STEP 1: NIN + Name ═══ -->
+        <div v-if="currentStep === 1" class="animate-fade-in">
+          <div class="mb-8">
+            <h2 class="text-2xl font-headline font-extrabold text-neutral-900 tracking-tight leading-tight mb-3">
+              Verify your National Identity Number
+            </h2>
+            <p class="text-neutral-600 text-sm leading-relaxed">
+              Your NIN is used to confirm your legal identity. It is encrypted and never stored in plain text.
+            </p>
           </div>
 
-          <!-- Legal Full Name -->
-          <div class="field">
-            <label for="fullName" class="field-label">Legal Full Name</label>
-            <input
-              id="fullName"
-              v-model="form.fullName"
-              class="input"
-              placeholder="e.g. Chinedu Okafor"
-              type="text"
-              required
-              minlength="2"
-              autocomplete="name"
-            />
-          </div>
-
-          <!-- Work Email (read-only, verified) -->
-          <div class="field">
-            <label for="workEmail" class="field-label">Work Email Address</label>
-            <div class="flex items-center gap-3">
+          <form @submit.prevent="handleStep1Next" class="space-y-6">
+            <!-- Full Name -->
+            <div class="field">
+              <label for="fullName" class="field-label">Legal Full Name</label>
               <input
-                id="workEmail"
-                :value="userEmail"
-                class="input flex-1"
-                disabled
-                type="email"
-                aria-describedby="email-helper"
-              />
-              <span class="material-symbols-rounded text-primary flex-shrink-0" style="font-variation-settings: 'opsz' 20, 'wght' 600, 'FILL' 1;">verified</span>
-            </div>
-            <p id="email-helper" class="field-helper">Email from your account</p>
-          </div>
-
-          <!-- Mobile Number -->
-          <div class="field">
-            <label for="mobile" class="field-label">Mobile Number</label>
-            <div class="input-phone-wrap">
-              <span class="input-phone-prefix">+234</span>
-              <input
-                id="mobile"
-                v-model="form.mobile"
+                id="fullName"
+                v-model="form.fullName"
                 class="input"
-                style="border-radius: 0 var(--radius-sm) var(--radius-sm) 0;"
-                placeholder="803 000 0000"
-                type="tel"
-                inputmode="tel"
+                placeholder="e.g. Chinedu Okafor"
+                type="text"
                 required
-                autocomplete="tel"
+                minlength="2"
+                autocomplete="name"
               />
             </div>
-          </div>
 
-          <!-- NIN Card -->
-          <div class="card" style="padding: 24px;">
-            <div class="flex items-start gap-4 mb-5">
-              <div class="bg-green-50 p-2.5 rounded-lg shrink-0">
-                <span class="material-symbols-rounded text-primary" style="font-size:20px;">fingerprint</span>
+            <!-- NIN Card -->
+            <div class="card" style="padding: 20px;">
+              <div class="flex items-start gap-3 mb-4">
+                <div class="bg-green-50 p-2 rounded-lg shrink-0">
+                  <span class="material-symbols-rounded text-primary" style="font-size:18px;">fingerprint</span>
+                </div>
+                <div>
+                  <label for="nin" class="field-label mb-0.5 block">National Identity Number (NIN)</label>
+                  <p class="text-xs text-neutral-500">11-digit number on your NIN slip</p>
+                </div>
               </div>
-              <div>
-                <label for="nin" class="field-label mb-1 block">National Identity Number (NIN)</label>
-                <p class="text-xs text-neutral-500">Your 11-digit NIN for secure verification.</p>
-              </div>
-            </div>
-
-            <!-- FIXED: NIN is now visible (not masked), monospace, with inputmode numeric -->
-            <input
-              id="nin"
-              v-model="form.nin"
-              class="input input-mono"
-              style="font-family: var(--font-mono); font-size: 1.25rem; letter-spacing: 0.3em; text-align: center; border-radius: var(--radius-sm); background: var(--neutral-100); border: 1.5px solid var(--neutral-300); padding: 0 16px; width: 100%; transition: border-color 0.15s, box-shadow 0.15s;"
-              maxlength="11"
-              placeholder="•••• •••• •••"
-              type="text"
-              inputmode="numeric"
-              pattern="[0-9]*"
-              autocomplete="off"
-              aria-describedby="nin-helper nin-counter"
-              required
-              @input="formatNin"
-            />
-            <div class="flex items-center justify-between mt-2">
-              <p id="nin-helper" class="field-helper">
-                <span class="material-symbols-rounded" style="font-size:14px;">lock</span>
+              <input
+                id="nin"
+                v-model="form.nin"
+                class="input input-mono"
+                style="font-family: var(--font-mono); font-size: 1.25rem; letter-spacing: 0.3em; text-align: center; background: var(--neutral-100); border: 1.5px solid var(--neutral-300); padding: 0 16px; width: 100%;"
+                maxlength="11"
+                placeholder="•••• •••• •••"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                autocomplete="off"
+                required
+                @input="formatNin"
+              />
+              <p class="field-helper mt-2">
+                <span class="material-symbols-rounded" style="font-size:13px;">lock</span>
                 Encrypted &amp; processed via NIMC
               </p>
-              <p id="nin-counter" class="text-xs font-mono" :class="form.nin.length === 11 ? 'text-primary font-semibold' : 'text-neutral-400'">
-                {{ form.nin.length }} / 11
-              </p>
             </div>
+
+            <button type="submit" :disabled="loading.step1" class="btn-primary w-full" style="height:56px;">
+              <span v-if="loading.step1" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+              <span>{{ loading.step1 ? 'Validating...' : 'Continue' }}</span>
+              <span v-if="!loading.step1" class="material-symbols-rounded" style="font-size:20px;">arrow_forward</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- ═══ STEP 2: Phone + OTP ═══ -->
+        <div v-else-if="currentStep === 2" class="animate-fade-in">
+          <div class="mb-8">
+            <h2 class="text-2xl font-headline font-extrabold text-neutral-900 tracking-tight leading-tight mb-3">
+              Confirm your phone number
+            </h2>
+            <p class="text-neutral-600 text-sm leading-relaxed">
+              We'll send a 6-digit code to your number. This verifies you own the line.
+            </p>
           </div>
 
-          <!-- Submit -->
-          <button
-            type="submit"
-            :disabled="loading"
-            class="btn-primary w-full"
-            style="height:56px; font-size:1rem;"
-          >
-            <span v-if="loading" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
-            <span>{{ loading ? 'Saving...' : 'Next: Verify Employment' }}</span>
-            <span v-if="!loading" class="material-symbols-rounded" style="font-size:20px;">arrow_forward</span>
-          </button>
-        </form>
+          <!-- Phone input phase -->
+          <div v-if="!otpSent">
+            <form @submit.prevent="handleSendOtp" class="space-y-5">
+              <div class="field">
+                <label for="mobile" class="field-label">Mobile Number</label>
+                <div class="input-phone-wrap">
+                  <span class="input-phone-prefix">+234</span>
+                  <input
+                    id="mobile"
+                    v-model="form.mobile"
+                    class="input"
+                    style="border-radius: 0 var(--radius-sm) var(--radius-sm) 0;"
+                    placeholder="803 000 0000"
+                    type="tel"
+                    inputmode="tel"
+                    required
+                    autocomplete="tel"
+                  />
+                </div>
+              </div>
+              <button type="submit" :disabled="loading.sendOtp" class="btn-primary w-full" style="height:56px;">
+                <span v-if="loading.sendOtp" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+                <span>{{ loading.sendOtp ? 'Sending...' : 'Send Code' }}</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- OTP verification phase -->
+          <div v-else>
+            <div class="card p-5 mb-5" style="background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: var(--radius-md);">
+              <p class="text-sm text-neutral-600">
+                Code sent to <span class="font-semibold text-neutral-900">+234 {{ form.mobile }}</span>
+                &nbsp;
+                <button type="button" class="text-primary text-sm font-semibold underline" @click="otpSent = false">
+                  Change
+                </button>
+              </p>
+            </div>
+
+            <form @submit.prevent="handleVerifyOtp" class="space-y-5">
+              <div class="field">
+                <label for="otpCode" class="field-label">6-digit Code</label>
+                <input
+                  id="otpCode"
+                  v-model="form.otpCode"
+                  class="input input-mono"
+                  style="font-family: var(--font-mono); font-size: 1.5rem; letter-spacing: 0.5em; text-align: center; background: var(--neutral-100); border: 1.5px solid var(--neutral-300);"
+                  maxlength="6"
+                  placeholder="• • • • • •"
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <!-- Dev-mode OTP reveal -->
+              <div v-if="debugOtp" class="text-center text-xs text-neutral-400 font-mono">
+                Dev OTP: {{ debugOtp }}
+              </div>
+
+              <button type="submit" :disabled="loading.verifyOtp" class="btn-primary w-full" style="height:56px;">
+                <span v-if="loading.verifyOtp" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+                <span>{{ loading.verifyOtp ? 'Verifying...' : 'Verify Phone' }}</span>
+              </button>
+
+              <div class="text-center">
+                <p class="text-xs text-neutral-400 mb-1">Didn't receive it?</p>
+                <button
+                  type="button"
+                  :disabled="resendCountdown > 0"
+                  class="text-sm font-semibold text-primary disabled:text-neutral-400"
+                  @click="handleResendOtp"
+                >
+                  {{ resendCountdown > 0 ? `Resend in ${resendCountdown}s` : 'Resend code' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- ═══ STEP 3: ID Card ═══ -->
+        <div v-else-if="currentStep === 3" class="animate-fade-in">
+          <div class="mb-8">
+            <h2 class="text-2xl font-headline font-extrabold text-neutral-900 tracking-tight leading-tight mb-3">
+              Upload your government ID
+            </h2>
+            <p class="text-neutral-600 text-sm leading-relaxed">
+              A clear photo of your ID card is required for full account verification. Accepted: National ID, Voter's Card, Driver's Licence.
+            </p>
+          </div>
+
+          <form @submit.prevent="handleStep3Submit" class="space-y-5">
+            <div class="field">
+              <label for="idCardUrl" class="field-label">ID Card Image URL</label>
+              <input
+                id="idCardUrl"
+                v-model="form.idCardUrl"
+                class="input"
+                placeholder="https://"
+                type="url"
+                required
+              />
+              <p class="field-helper">Upload your ID image to a cloud service and paste the public URL here.</p>
+            </div>
+
+            <div v-if="form.idCardUrl" class="card" style="padding: 16px; background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: var(--radius-md);">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-rounded text-neutral-500" style="font-size:24px;">image</span>
+                <div>
+                  <p class="text-sm font-medium text-neutral-700 truncate" style="max-width: 240px;">{{ shortenUrl(form.idCardUrl) }}</p>
+                  <p class="text-xs text-neutral-400">Ready for submission</p>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" :disabled="loading.submitIdCard" class="btn-primary w-full" style="height:56px;">
+              <span v-if="loading.submitIdCard" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+              <span>{{ loading.submitIdCard ? 'Submitting...' : 'Submit for Review' }}</span>
+            </button>
+          </form>
+        </div>
+
       </main>
     </ion-content>
   </ion-page>
@@ -137,91 +241,249 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onUnmounted } from 'vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import { api, ApiClientError } from '../lib/api';
-import { authService } from '../services/authService';
 
 const router = useRouter();
-const userEmail = ref('');
-const loading = ref(false);
-const errorMessage = ref('');
 
+// ── Step management ──────────────────────────────────────────────────────────
+const currentStep = ref(1);
+
+// ── Form state ────────────────────────────────────────────────────────────────
 const form = reactive({
   fullName: '',
-  mobile: '',
   nin: '',
+  mobile: '',
+  otpCode: '',
+  idCardUrl: '',
 });
 
-/** Format NIN as user types: auto-insert spaces every 3 digits */
+// ── Loading flags per step ────────────────────────────────────────────────────
+const loading = reactive({
+  step1: false,
+  sendOtp: false,
+  verifyOtp: false,
+  submitIdCard: false,
+});
+
+// ── OTP phase state ───────────────────────────────────────────────────────────
+const otpSent = ref(false);
+const debugOtp = ref('');
+let countdownTimer: ReturnType<typeof setInterval> | null = null;
+const resendCountdown = ref(0);
+
+// ── Error ─────────────────────────────────────────────────────────────────────
+const errorMessage = ref('');
+
 function formatNin(): void {
-  // Remove non-digits
   form.nin = form.nin.replace(/\D/g, '').slice(0, 11);
 }
 
-onMounted(async () => {
-  const user = authService.getCurrentUser();
-  if (user?.email) {
-    userEmail.value = user.email;
-  }
+function shortenUrl(url: string): string {
   try {
-    const profile = await api.getMyProfile();
-    if (profile?.user) {
-      userEmail.value = profile.user.email || userEmail.value;
-      form.fullName = profile.user.displayName || '';
-      form.mobile = profile.user.phoneNumber || '';
-      form.nin = (profile.user as unknown as { nin?: string }).nin || '';
-    }
+    const u = new URL(url);
+    return u.pathname.length > 30 ? u.pathname.slice(-30) : url;
   } catch {
-    // No profile yet — fine
+    return url.length > 40 ? url.slice(-40) : url;
   }
+}
+
+function clearError(): void {
+  errorMessage.value = '';
+}
+
+function setError(err: unknown): void {
+  if (err instanceof ApiClientError) {
+    errorMessage.value = err.statusCode >= 500
+      ? 'Service is temporarily unavailable. Please try again.'
+      : (err.message || 'Something went wrong.');
+  } else {
+    errorMessage.value = err instanceof Error ? err.message : 'Something went wrong.';
+  }
+}
+
+// ── Countdown for resend ──────────────────────────────────────────────────────
+function startCountdown(seconds: number): void {
+  resendCountdown.value = seconds;
+  if (countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = setInterval(() => {
+    resendCountdown.value -= 1;
+    if (resendCountdown.value <= 0) {
+      clearInterval(countdownTimer!);
+    }
+  }, 1000);
+}
+
+onUnmounted(() => {
+  if (countdownTimer) clearInterval(countdownTimer);
 });
 
-const handleNext = async () => {
-  loading.value = true;
-  errorMessage.value = '';
+// ── Step 1: Validate NIN ───────────────────────────────────────────────────────
+async function handleStep1Next(): Promise<void> {
+  if (!form.fullName.trim()) {
+    errorMessage.value = 'Please enter your full name.';
+    return;
+  }
+  if (form.nin.length !== 11) {
+    errorMessage.value = 'NIN must be exactly 11 digits.';
+    return;
+  }
+
+  clearError();
+  loading.step1 = true;
   try {
-    await api.createUserProfile({
-      displayName: form.fullName.trim(),
-      mobileNumber: form.mobile.trim(),
-      nin: form.nin.replace(/\s/g, '').trim(),
-      email: userEmail.value,
-    });
+    await api.validateNin(form.nin);
+    currentStep.value = 2;
+  } catch (err: unknown) {
+    setError(err);
+  } finally {
+    loading.step1 = false;
+  }
+}
+
+// ── Step 2a: Send OTP ─────────────────────────────────────────────────────────
+async function handleSendOtp(): Promise<void> {
+  const digits = form.mobile.replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 15) {
+    errorMessage.value = 'Please enter a valid Nigerian mobile number.';
+    return;
+  }
+
+  clearError();
+  loading.sendOtp = true;
+  try {
+    const result = await api.sendOtp(digits);
+    otpSent.value = true;
+    if (result._debug_otp) debugOtp.value = result._debug_otp;
+    startCountdown(120);
+  } catch (err: unknown) {
+    setError(err);
+  } finally {
+    loading.sendOtp = false;
+  }
+}
+
+// ── Step 2b: Verify OTP ────────────────────────────────────────────────────────
+async function handleVerifyOtp(): Promise<void> {
+  if (form.otpCode.length !== 6) {
+    errorMessage.value = 'Please enter the 6-digit code.';
+    return;
+  }
+
+  clearError();
+  loading.verifyOtp = true;
+  try {
+    const digits = form.mobile.replace(/\D/g, '');
+    await api.verifyOtp(digits, form.otpCode);
+    currentStep.value = 3;
+  } catch (err: unknown) {
+    setError(err);
+    form.otpCode = '';
+  } finally {
+    loading.verifyOtp = false;
+  }
+}
+
+// ── Step 2c: Resend OTP ────────────────────────────────────────────────────────
+async function handleResendOtp(): Promise<void> {
+  clearError();
+  try {
+    const result = await api.resendOtp();
+    if (result._debug_otp) debugOtp.value = result._debug_otp;
+    startCountdown(120);
+  } catch (err: unknown) {
+    setError(err);
+  }
+}
+
+// ── Step 3: Submit ID Card ─────────────────────────────────────────────────────
+async function handleStep3Submit(): Promise<void> {
+  if (!form.idCardUrl.trim()) {
+    errorMessage.value = 'Please enter your ID card image URL.';
+    return;
+  }
+  try {
+    new URL(form.idCardUrl);
+  } catch {
+    errorMessage.value = 'Please enter a valid URL (https://...).';
+    return;
+  }
+
+  clearError();
+  loading.submitIdCard = true;
+  try {
+    await api.submitIdCard(form.idCardUrl);
     router.push('/verification');
   } catch (err: unknown) {
-    if (err instanceof ApiClientError) {
-      errorMessage.value = err.statusCode >= 500
-        ? 'Service is temporarily unavailable. Please try again.'
-        : (err.message || 'Failed to save profile. Please try again.');
-    } else {
-      errorMessage.value = err instanceof Error
-        ? err.message
-        : 'Failed to save profile. Please try again.';
-    }
-    loading.value = false;
+    setError(err);
+  } finally {
+    loading.submitIdCard = false;
   }
-};
+}
 </script>
 
 <style scoped>
-ion-content {
-  --background: transparent;
+ion-content { --background: transparent; }
+
+/* Step track */
+.step-track {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  justify-content: center;
+}
+.step-dot-group {
+  display: flex;
+  align-items: center;
+}
+.step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 2px solid var(--neutral-300);
+  color: var(--neutral-400);
+  background: #fff;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.step-dot--done {
+  background: var(--green-600);
+  border-color: var(--green-600);
+  color: #fff;
+}
+.step-dot--active {
+  border-color: var(--green-600);
+  color: var(--green-600);
+  background: var(--green-50);
+}
+.step-line {
+  width: 48px;
+  height: 2px;
+  background: var(--neutral-200);
+  transition: background 0.2s;
+}
+.step-line--done {
+  background: var(--green-600);
 }
 
-/* ── Field system ── */
+/* Field system */
 .field {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-
 .field-label {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--neutral-700);
   letter-spacing: 0.01em;
 }
-
 .field-helper {
   font-size: 0.75rem;
   color: var(--neutral-500);
@@ -229,7 +491,6 @@ ion-content {
   align-items: center;
   gap: 4px;
 }
-
 .input {
   height: 52px;
   background: var(--neutral-100);
@@ -239,33 +500,26 @@ ion-content {
   font-family: var(--font-body);
   font-size: 0.9375rem;
   color: var(--neutral-900);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s, box-shadow 0.15s;
   width: 100%;
 }
-
 .input::placeholder { color: var(--neutral-400); }
-
 .input:hover { border-color: var(--neutral-400); }
-
 .input:focus {
   background: #fff;
   border-color: var(--green-600);
   box-shadow: var(--shadow-glow);
   outline: none;
 }
-
-.input:disabled {
-  background: var(--neutral-100);
-  color: var(--neutral-600);
-  cursor: not-allowed;
+/* Monospace NIN/OTP */
+.input-mono {
+  font-family: var(--font-mono);
 }
-
 /* Phone prefix */
 .input-phone-wrap {
   display: flex;
   align-items: stretch;
 }
-
 .input-phone-prefix {
   height: 52px;
   background: var(--neutral-100);
@@ -281,15 +535,13 @@ ion-content {
   white-space: nowrap;
   flex-shrink: 0;
 }
-
-/* Monospace NIN input */
-.input-mono {
-  font-family: var(--font-mono);
-  font-size: 1.25rem;
-  letter-spacing: 0.3em;
-  text-align: center;
+/* Card */
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
-
 /* Error banner */
 .error-banner {
   background: #FEE2E2;
@@ -302,15 +554,6 @@ ion-content {
   font-size: 0.875rem;
   color: var(--color-error);
 }
-
-/* Card */
-.card {
-  background: var(--surface-card);
-  border: 1px solid var(--neutral-200);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-
 /* Primary button */
 .btn-primary {
   display: inline-flex;
@@ -328,26 +571,26 @@ ion-content {
   font-weight: 700;
   font-size: 1rem;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
   box-shadow: 0 2px 8px rgba(22,163,74,0.25);
 }
-
 .btn-primary:hover {
   background: var(--green-700);
   box-shadow: 0 4px 16px rgba(22,163,74,0.3);
 }
-
 .btn-primary:active { transform: scale(0.97); }
-
 .btn-primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   pointer-events: none;
 }
-
 .btn-primary:focus-visible { box-shadow: var(--shadow-glow); outline: none; }
 
 /* Spinner */
 @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .animate-spin-slow { animation: spinSlow 1.5s linear infinite; }
+
+/* Fade in */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fade-in { animation: fadeIn 0.25s ease-out both; }
 </style>

@@ -24,6 +24,11 @@ import type {
   RideAction,
   EmptyResponse,
   PaginationParams,
+  ValidateNinResponse,
+  SendOtpResponse,
+  VerifyOtpResponse,
+  ResendOtpResponse,
+  SubmitIdCardResponse,
 } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
@@ -242,6 +247,29 @@ export const api = {
 
   submitVerification(body: Record<string, unknown>): Promise<SubmitVerificationResponse> {
     return this.post<SubmitVerificationResponse>('/api/verification/submit', body);
+  },
+
+  // NIN validation
+  validateNin(nin: string): Promise<ValidateNinResponse> {
+    return this.post<ValidateNinResponse>('/api/verification/nin/validate', { nin });
+  },
+
+  // OTP
+  sendOtp(mobileNumber: string): Promise<SendOtpResponse> {
+    return this.post<SendOtpResponse>('/api/verification/otp/send', { mobileNumber });
+  },
+
+  verifyOtp(mobileNumber: string, code: string): Promise<VerifyOtpResponse> {
+    return this.post<VerifyOtpResponse>('/api/verification/otp/verify', { mobileNumber, code });
+  },
+
+  resendOtp(): Promise<ResendOtpResponse> {
+    return this.post<ResendOtpResponse>('/api/verification/resend-otp', {});
+  },
+
+  // ID Card
+  submitIdCard(idCardUrl: string): Promise<SubmitIdCardResponse> {
+    return this.post<SubmitIdCardResponse>('/api/verification/id-card/submit', { idCardUrl });
   },
 
   // --- Geocoding ---
