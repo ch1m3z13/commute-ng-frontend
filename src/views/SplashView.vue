@@ -32,7 +32,6 @@ import { api } from '../lib/api';
 
 interface StartupProfile {
   displayName?: string;
-  mobileNumber?: string;
   nin?: string;
   isVerified?: boolean;
 }
@@ -59,7 +58,6 @@ async function waitForMinimumSplash(startedAt: number): Promise<void> {
 function resolveDestination(profile: StartupProfile): string {
   const hasIdentity = Boolean(
     profile.displayName?.trim() &&
-      profile.mobileNumber?.trim() &&
       profile.nin?.trim()
   );
 

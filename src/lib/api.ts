@@ -254,12 +254,12 @@ export const api = {
   },
 
   // OTP
-  sendOtp(mobileNumber: string): Promise<SendOtpResponse> {
-    return this.post<SendOtpResponse>('/api/verification/otp/send', { mobileNumber });
+  sendOtp(): Promise<SendOtpResponse> {
+    return this.post<SendOtpResponse>('/api/verification/otp/send', {});
   },
 
-  verifyOtp(mobileNumber: string, code: string): Promise<VerifyOtpResponse> {
-    return this.post<VerifyOtpResponse>('/api/verification/otp/verify', { mobileNumber, code });
+  verifyOtp(code: string): Promise<VerifyOtpResponse> {
+    return this.post<VerifyOtpResponse>('/api/verification/otp/verify', { code });
   },
 
   resendOtp(): Promise<ResendOtpResponse> {

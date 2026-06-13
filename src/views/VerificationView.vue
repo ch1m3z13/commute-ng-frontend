@@ -53,7 +53,7 @@
             <h3 class="text-sm font-semibold text-neutral-700 mb-3 uppercase tracking-wide">Completed Steps</h3>
             <div class="step-check">
               <span class="material-symbols-rounded text-primary" style="font-size:16px;">check_circle</span>
-              <span>Phone number verified</span>
+              <span>Email verified</span>
             </div>
             <div v-if="status.ninVerified" class="step-check">
               <span class="material-symbols-rounded text-primary" style="font-size:16px;">check_circle</span>
@@ -102,15 +102,15 @@
           <div class="card p-5 mb-5">
             <h3 class="text-sm font-semibold text-neutral-700 mb-4 uppercase tracking-wide">Your Steps</h3>
 
-            <!-- Phone -->
-            <div class="checklist-item" :class="{ 'checklist-item--done': status?.phoneVerified }">
+            <!-- Email -->
+            <div class="checklist-item" :class="{ 'checklist-item--done': status?.emailVerified }">
               <div class="checklist-icon">
-                <span v-if="status?.phoneVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
+                <span v-if="status?.emailVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
                 <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">radio_button_unchecked</span>
               </div>
               <div class="checklist-body">
-                <p class="text-sm font-medium" :class="status?.phoneVerified ? 'text-neutral-900' : 'text-neutral-700'">Phone Verification</p>
-                <p class="text-xs text-neutral-500">{{ status?.phoneVerified ? 'Your phone number is confirmed' : 'Confirm your mobile number' }}</p>
+                <p class="text-sm font-medium" :class="status?.emailVerified ? 'text-neutral-900' : 'text-neutral-700'">Email Verification</p>
+                <p class="text-xs text-neutral-500">{{ status?.emailVerified ? 'Your email address is confirmed' : 'Confirm your email address' }}</p>
               </div>
             </div>
 
@@ -143,7 +143,7 @@
 
           <!-- Next action -->
           <button
-            v-if="!status?.phoneVerified"
+            v-if="!status?.emailVerified"
             @click="router.push('/setup-identity')"
             class="btn-primary w-full"
             style="height:52px;"

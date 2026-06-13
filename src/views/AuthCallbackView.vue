@@ -28,18 +28,34 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { authService } from '../services/authService';
+import { api } from '../lib/api';
 
 const router = useRouter();
 
-onMounted(() => {
+onMounted(async () => {
   const hash = window.location.hash;
   const token = hash.startsWith('#token=') ? decodeURIComponent(hash.slice('#token='.length)) : null;
 
   if (token) {
     authService.setAccessToken(token);
-    // Clear fragment from browser history for security
     window.history.replaceState({}, '', window.location.pathname + window.location.search);
-    router.replace('/home');
+
+    try {
+      const profile = await api.getMyProfile() as unknown as Record<string, unknown>;
+      const hasIdentity = Boolean(
+        profile.displayName && String(profile.displayName).trim() &&
+        profile.nin && String(profile.nin).trim()
+      );
+      if (!hasIdentity) {
+        router.replace('/setup-identity');
+      } else if (!profile.isVerified) {
+        router.replace('/verification');
+      } else {
+        router.replace('/home');
+      }
+    } catch {
+      router.replace('/setup-identity');
+    }
     return;
   }
 

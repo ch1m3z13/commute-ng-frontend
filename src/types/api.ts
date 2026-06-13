@@ -249,8 +249,8 @@ export interface VerificationStatus {
   verificationStatus: 'unverified' | 'pending' | 'verified' | 'rejected';
   /** 'basic' | 'standard' | 'full' */
   tier: VerificationTier;
-  /** Phone OTP step completed */
-  phoneVerified: boolean;
+  /** Email OTP step completed */
+  emailVerified: boolean;
   /** NIN format validated */
   ninVerified: boolean;
   /** ID card approved by admin */
@@ -275,7 +275,7 @@ export interface SendOtpResponse {
 
 export interface VerifyOtpResponse {
   message: string;
-  phoneVerified: boolean;
+  emailVerified: boolean;
 }
 
 export interface ResendOtpResponse {

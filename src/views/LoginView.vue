@@ -80,7 +80,7 @@
                 required
                 aria-required="true"
                 minlength="8"
-                autocomplete="current-password"
+                :autocomplete="isSignUp ? 'new-password' : 'current-password'"
               />
             </div>
 
@@ -201,7 +201,6 @@ const handleSignIn = async () => {
       const profile = await api.getMyProfile() as unknown as Record<string, unknown>;
       const hasIdentity = Boolean(
         profile.displayName && String(profile.displayName).trim() &&
-        profile.mobileNumber && String(profile.mobileNumber).trim() &&
         profile.nin && String(profile.nin).trim()
       );
       if (!hasIdentity) {
@@ -240,8 +239,8 @@ const handleSignUp = async () => {
     sessionStorage.removeItem('sessionRecoveryUrl');
     router.replace('/setup-identity');
   } catch (err: unknown) {
-    if (err instanceof ApiClientError) {
-      if (err.statusCode === 422) {
+          if (err instanceof ApiClientError) {
+      if (err.statusCode === 409) {
         errorMessage.value = 'This email is already registered.';
       } else if (err.statusCode >= 500) {
         errorMessage.value = 'Service is temporarily unavailable. Please try again later.';
