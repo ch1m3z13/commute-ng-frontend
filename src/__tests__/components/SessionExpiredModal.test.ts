@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import { IonicVue } from '@ionic/vue';
-import SessionExpiredModal from '../../../components/SessionExpiredModal.vue';
+import SessionExpiredModal from '../../components/SessionExpiredModal.vue';
 
-vi.mock('../../../services/sessionManager', () => ({
+vi.mock('../../services/sessionManager', () => ({
   sessionManager: {
     getState: vi.fn().mockReturnValue({ status: 'active' }),
     on: vi.fn().mockReturnValue(() => {}),

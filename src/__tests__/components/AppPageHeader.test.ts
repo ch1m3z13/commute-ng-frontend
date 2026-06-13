@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import { IonicVue } from '@ionic/vue';
-import AppPageHeader from '../../../components/AppPageHeader.vue';
+import AppPageHeader from '../../components/AppPageHeader.vue';
 
 function createWrapper(props = {}) {
   const router = createRouter({

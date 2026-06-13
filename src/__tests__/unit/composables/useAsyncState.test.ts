@@ -41,11 +41,13 @@ describe('useAsyncState', () => {
   });
 
   it('resets error on new execution', async () => {
-    const { error, execute } = useAsyncState(async () => { throw new Error('fail'); });
+    const fn = vi.fn()
+      .mockRejectedValueOnce(new Error('fail'))
+      .mockResolvedValueOnce('ok');
+    const { error, execute } = useAsyncState(fn);
     await execute();
     expect(error.value).toBe('fail');
-    const { execute: execute2 } = useAsyncState(async () => 'ok');
-    await execute2();
+    await execute();
     expect(error.value).toBe('');
   });
 

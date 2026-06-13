@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { geocodeAddress, GeocodingError } from '../../../lib/geocoding';
-import { api } from '../../../lib/api';
+import { api, ApiClientError } from '../../../lib/api';
 
 vi.mock('../../../lib/api', () => ({
   api: {
@@ -40,9 +40,7 @@ describe('geocodeAddress', () => {
   });
 
   it('returns empty for 404', async () => {
-    const err = new Error('Not found');
-    (err as any).statusCode = 404;
-    (api.geocode as any).mockRejectedValueOnce(err);
+    (api.geocode as any).mockRejectedValueOnce(new ApiClientError(404, 'Not found'));
     const results = await geocodeAddress('Test Address');
     expect(results).toEqual([]);
   });

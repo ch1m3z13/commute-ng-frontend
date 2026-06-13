@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-import LoadingState from '../../../components/LoadingState.vue';
+import LoadingState from '../../components/LoadingState.vue';
 
 describe('LoadingState', () => {
   it('renders loading spinner when loading=true', () => {

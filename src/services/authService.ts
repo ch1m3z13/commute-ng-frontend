@@ -48,14 +48,6 @@ export const authService = {
     window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/auth/google`;
   },
 
-  async signInWithLinkedIn(): Promise<void> {
-    window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/auth/linkedin`;
-  },
-
-  async signInWithTikTok(): Promise<void> {
-    window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/auth/tiktok`;
-  },
-
   async signOut(): Promise<void> {
     localStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem('commute_ng_vstatus');

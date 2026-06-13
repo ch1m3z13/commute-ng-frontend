@@ -9,11 +9,12 @@ export default defineConfig({
     globals: true,
     environment: 'happy-dom',
     setupFiles: ['./src/__tests__/setup.ts'],
-    include: ['src/**/*.test.ts', 'src/**/*.test.vue'],
+    include: ['src/**/*.test.ts'],
     exclude: ['node_modules', 'dist'],
     css: false,
   },
   resolve: {
+    extensions: ['.ts', '.vue', '.js'],
     alias: {
       '@': path.resolve(__dirname, './src'),
     },

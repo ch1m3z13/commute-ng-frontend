@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import { IonicVue } from '@ionic/vue';
-import AppBottomNav from '../../../components/AppBottomNav.vue';
+import AppBottomNav from '../../components/AppBottomNav.vue';
 
-function createWrapper(currentRoute = '/') {
+async function createWrapper(currentRoute = '/') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -16,6 +16,7 @@ function createWrapper(currentRoute = '/') {
     ],
   });
   router.push(currentRoute);
+  await router.isReady();
 
   return mount(AppBottomNav, {
     global: {
@@ -25,8 +26,8 @@ function createWrapper(currentRoute = '/') {
 }
 
 describe('AppBottomNav', () => {
-  it('renders nav items', () => {
-    const wrapper = createWrapper();
-    expect(wrapper.findAll('ion-tab-button').length).toBeGreaterThanOrEqual(4);
+  it('renders nav items', async () => {
+    const wrapper = await createWrapper();
+    expect(wrapper.findAll('button.nav-btn').length).toBeGreaterThanOrEqual(4);
   });
 });
