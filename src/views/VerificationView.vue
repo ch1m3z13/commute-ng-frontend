@@ -262,8 +262,8 @@ ion-content { --background: transparent; }
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.03em;
-  background: var(--amber-100);
-  color: var(--amber-600);
+  background: var(--gold-100);
+  color: var(--gold-600);
 }
 
 /* Tier badge */
@@ -277,7 +277,7 @@ ion-content { --background: transparent; }
   letter-spacing: 0.03em;
 }
 .tier-basic { background: var(--neutral-200); color: var(--neutral-700); }
-.tier-standard { background: var(--blue-100); color: var(--blue-700); }
+.tier-standard { background: var(--green-50); color: var(--green-600); }
 .tier-full { background: var(--gold-100); color: var(--gold-600); }
 
 /* Error banner */

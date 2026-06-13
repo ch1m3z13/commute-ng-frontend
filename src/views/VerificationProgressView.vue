@@ -258,7 +258,7 @@ ion-content { --background: transparent; }
   letter-spacing: 0.02em;
 }
 .tier-basic { background: var(--neutral-200); color: var(--neutral-700); }
-.tier-standard { background: var(--blue-100); color: var(--blue-700); }
+.tier-standard { background: var(--green-50); color: var(--green-600); }
 .tier-full { background: var(--gold-100); color: var(--gold-600); }
 
 /* Tier pips */
@@ -297,7 +297,7 @@ ion-content { --background: transparent; }
   flex-shrink: 0;
 }
 .badge-done { background: var(--green-100); color: var(--green-700); }
-.badge-pending { background: var(--amber-100); color: var(--amber-600); }
+.badge-pending { background: var(--gold-100); color: var(--gold-600); }
 .badge-rejected { background: #FEE2E2; color: var(--color-error); }
 .badge-todo { background: var(--neutral-200); color: var(--neutral-700); }
 

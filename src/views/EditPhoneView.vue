@@ -35,7 +35,7 @@
           </div>
 
           <div v-if="success" class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg flex items-center gap-2">
-            <span class="material-symbols-outlined text-base">check_circle</span>
+            <span class="material-symbols-rounded text-base">check_circle</span>
             Phone number updated.
           </div>
 
@@ -44,7 +44,7 @@
             :disabled="saving"
             class="w-full py-4 primary-gradient text-white font-headline font-bold rounded-xl hover:opacity-90 transition-all duration-300 active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
           >
-            <span v-if="saving" class="material-symbols-outlined animate-spin">progress_activity</span>
+            <span v-if="saving" class="material-symbols-rounded animate-spin">progress_activity</span>
             {{ saving ? 'Saving...' : 'Save Changes' }}
           </button>
         </form>

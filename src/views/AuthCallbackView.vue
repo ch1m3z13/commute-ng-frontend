@@ -9,7 +9,7 @@
       <main class="relative z-10 w-full max-w-md mx-auto px-6 py-20 flex flex-col items-center justify-center min-h-full text-center">
         <div class="flex flex-col items-center space-y-4 animate-fade-in-up">
           <div class="w-24 h-24 bg-primary flex items-center justify-center rounded-2xl shadow-2xl shadow-primary/30">
-            <span class="material-symbols-outlined text-on-primary text-6xl animate-spin-slow">progress_activity</span>
+            <span class="material-symbols-rounded text-on-primary text-6xl animate-spin-slow">progress_activity</span>
           </div>
           <h1 class="text-5xl font-extrabold tracking-tighter text-primary font-headline animate-fade-in-up">
             CommuteNG

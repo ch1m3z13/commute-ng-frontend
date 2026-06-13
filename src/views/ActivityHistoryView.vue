@@ -16,7 +16,7 @@
         <section class="bg-surface-container-low rounded-2xl p-6 border border-outline-variant/10 shadow-sm">
           <div class="text-center py-10">
             <div class="w-20 h-20 bg-surface-container-high rounded-full flex items-center justify-center mx-auto mb-6">
-              <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">history</span>
+              <span class="material-symbols-rounded text-4xl text-outline" style="font-variation-settings: 'wght' 200;">history</span>
             </div>
             <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No activity yet</h3>
             <p class="text-on-surface-variant text-sm max-w-sm mx-auto">

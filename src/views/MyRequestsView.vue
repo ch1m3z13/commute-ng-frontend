@@ -12,7 +12,7 @@
         <LoadingState :loading="loading" :error="error" loading-text="Loading requests..." @retry="fetchRequests">
           <div v-if="requests.length === 0" class="text-center py-16">
             <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
-              <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">inbox</span>
+              <span class="material-symbols-rounded text-4xl text-outline" style="font-variation-settings: 'wght' 200;">inbox</span>
             </div>
             <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No pending requests</h3>
             <p class="text-on-surface-variant text-sm max-w-sm mx-auto">
@@ -50,7 +50,7 @@
                   <span
                     v-if="request.status !== 'completed' && request.status !== 'cancelled' && request.status !== 'rejected'"
                     class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0"
-                    :class="request.status === 'auto_suggested' ? 'bg-purple-100 text-purple-700' : 'bg-yellow-100 text-yellow-700'"
+                    :class="request.status === 'auto_suggested' ? 'badge-suggested' : 'badge-pending'"
                   >
                     {{ request.status === 'auto_suggested' ? 'Suggested' : 'Pending' }}
                   </span>
@@ -61,9 +61,9 @@
 
             <div class="bg-surface-container-lowest rounded-lg p-3 mb-3 flex items-center gap-3">
               <div class="flex flex-col items-center gap-0.5">
-                <span class="material-symbols-outlined text-primary text-base">my_location</span>
+                <span class="material-symbols-rounded text-primary text-base">my_location</span>
                 <div class="w-[2px] h-3 bg-outline-variant/30"></div>
-                <span class="material-symbols-outlined text-primary text-base" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                <span class="material-symbols-rounded text-primary text-base" style="font-variation-settings: 'FILL' 1;">location_on</span>
               </div>
               <div class="flex-1 text-sm min-w-0">
                 <p class="text-on-surface font-medium truncate">{{ request.startPoint }}</p>
@@ -71,8 +71,8 @@
               </div>
             </div>
 
-            <div v-if="request.status === 'auto_suggested'" class="mb-3 flex items-center gap-2 px-3 py-2 bg-purple-50 rounded-lg">
-              <span class="material-symbols-outlined text-primary text-sm">auto_awesome</span>
+            <div v-if="request.status === 'auto_suggested'" class="mb-3 flex items-center gap-2 px-3 py-2 rounded-lg" style="background: var(--green-50);">
+              <span class="material-symbols-rounded text-primary text-sm">auto_awesome</span>
               <span class="text-[11px] font-semibold text-primary uppercase tracking-wider">Auto-Suggested Match</span>
               <span v-if="request.matchScore" class="text-[11px] text-on-surface-variant ml-auto">
                 {{ matchScoreToPercent(request.matchScore) }}% match
@@ -85,7 +85,7 @@
                 :disabled="actingRequestId === request.id"
                 class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-500 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
               >
-                <span class="material-symbols-outlined text-sm">cancel</span>
+                <span class="material-symbols-rounded text-sm">cancel</span>
                 {{ actingRequestId === request.id ? '...' : 'Reject' }}
               </button>
               <button
@@ -93,7 +93,7 @@
                 :disabled="actingRequestId === request.id"
                 class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-green-600 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
               >
-                <span class="material-symbols-outlined text-sm">check_circle</span>
+                <span class="material-symbols-rounded text-sm">check_circle</span>
                 {{ actingRequestId === request.id ? '...' : 'Accept' }}
               </button>
             </div>
@@ -104,24 +104,24 @@
                 :disabled="actingRequestId === request.id"
                 class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-500 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
               >
-                <span class="material-symbols-outlined text-sm">block</span>
+                <span class="material-symbols-rounded text-sm">block</span>
                 {{ actingRequestId === request.id ? '...' : 'Cancel' }}
               </button>
               <button
                 @click="completeRide(request)"
                 :disabled="actingRequestId === request.id"
-                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg font-bold text-xs active:scale-95 transition-all disabled:opacity-50" style="background: var(--green-600); color: #fff;"
               >
-                <span class="material-symbols-outlined text-sm">task_alt</span>
+                <span class="material-symbols-rounded text-sm">task_alt</span>
                 {{ actingRequestId === request.id ? '...' : 'Complete' }}
               </button>
             </div>
 
             <p v-else-if="request.status === 'completed'" class="text-xs text-green-700 font-medium pt-3 border-t border-outline-variant/10">
-              <span class="material-symbols-outlined text-sm align-middle mr-1">check_circle</span> This ride was completed.
+              <span class="material-symbols-rounded text-sm align-middle mr-1">check_circle</span> This ride was completed.
             </p>
             <p v-else-if="request.status === 'cancelled' || request.status === 'rejected'" class="text-xs text-on-surface-variant font-medium pt-3 border-t border-outline-variant/10">
-              <span class="material-symbols-outlined text-sm align-middle mr-1">cancel</span> This request was {{ request.status }}.
+              <span class="material-symbols-rounded text-sm align-middle mr-1">cancel</span> This request was {{ request.status }}.
             </p>
           </div>
         </div>
@@ -218,4 +218,7 @@ onMounted(fetchRequests);
 ion-content {
   --background: transparent;
 }
+
+.badge-pending   { background: var(--gold-100);    color: var(--gold-600);    padding: 2px 10px; border-radius: 9999px; }
+.badge-suggested { background: var(--green-50);    color: var(--green-700);   padding: 2px 10px; border-radius: 9999px; }
 </style>

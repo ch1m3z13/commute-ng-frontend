@@ -66,6 +66,9 @@ export interface Commute {
   plateNumber: string;
   recurring?: boolean;
   daysOfWeek?: string[];
+  pickupRadiusMeters?: number;
+  timeFlexibilityMinutes?: number;
+  authorRating?: number;
   createdAt: string;
   updatedAt: string;
   /** Region metadata for multi-city support */
@@ -157,7 +160,7 @@ export interface MyRequestsResponse {
 
 export interface SearchCommutesResponse {
   matches: CommuteMatch[];
-  totalCount: number;
+  totalCount?: number;
 }
 
 export interface CreateRideResponse {
@@ -195,11 +198,17 @@ export interface GeocodeResponse {
 // Notifications
 export interface Notification {
   id: string;
-  type: 'ride_request' | 'ride_accepted' | 'ride_rejected' | 'ride_cancelled' | 'ride_completed' | 'system';
+  type: 'ride_request' | 'ride_accepted' | 'ride_rejected' | 'ride_cancelled' | 'ride_completed' | 'system' | string;
   title: string;
   body: string;
   read: boolean;
   rideId?: string;
+  actorUid?: string;
+  actorName?: string;
+  actorPhoto?: string | null;
+  startPoint?: string;
+  destination?: string;
+  departureTime?: string;
   createdAt: string;
 }
 

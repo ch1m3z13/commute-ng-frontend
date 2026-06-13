@@ -21,7 +21,7 @@
 
               <div class="flex items-start gap-4">
                 <div class="mt-2 w-12 h-12 flex items-center justify-center bg-surface-container-low rounded-full shrink-0 shadow-sm">
-                  <span class="material-symbols-outlined text-primary">my_location</span>
+                  <span class="material-symbols-rounded text-primary">my_location</span>
                 </div>
                 <div class="flex-1">
                   <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Pickup Location</label>
@@ -44,7 +44,7 @@
                         @mousedown.prevent="selectPickup(s)"
                         class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0"
                       >
-                        <span class="material-symbols-outlined text-primary text-sm align-middle mr-2">location_on</span>
+                        <span class="material-symbols-rounded text-primary text-sm align-middle mr-2">location_on</span>
                         {{ s.displayName }}
                       </button>
                     </div>
@@ -54,7 +54,7 @@
 
               <div class="flex items-start gap-4">
                 <div class="mt-2 w-12 h-12 flex items-center justify-center bg-primary rounded-full shrink-0 shadow-lg shadow-primary/20">
-                  <span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                  <span class="material-symbols-rounded text-white" style="font-variation-settings: 'FILL' 1;">location_on</span>
                 </div>
                 <div class="flex-1">
                   <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Destination</label>
@@ -77,7 +77,7 @@
                         @mousedown.prevent="selectDestination(s)"
                         class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0"
                       >
-                        <span class="material-symbols-outlined text-primary text-sm align-middle mr-2">location_on</span>
+                        <span class="material-symbols-rounded text-primary text-sm align-middle mr-2">location_on</span>
                         {{ s.displayName }}
                       </button>
                     </div>
@@ -122,7 +122,7 @@
                     <option>09:00 AM</option>
                   </select>
                   <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <span class="material-symbols-outlined text-on-surface-variant text-xl">expand_more</span>
+                    <span class="material-symbols-rounded text-on-surface-variant text-xl">expand_more</span>
                   </div>
                 </div>
               </div>
@@ -138,8 +138,8 @@
                 :disabled="geocoding"
                 class="w-full bg-gradient-to-br from-primary to-primary-container text-white py-4 rounded-lg font-headline font-bold text-lg shadow-xl shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50"
               >
-                <span v-if="geocoding" class="material-symbols-outlined animate-spin">progress_activity</span>
-                <span v-else class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+                <span v-if="geocoding" class="material-symbols-rounded animate-spin">progress_activity</span>
+                <span v-else class="material-symbols-rounded" style="font-variation-settings: 'FILL' 1;">verified_user</span>
                 {{ geocoding ? 'Finding Matches...' : 'Search Verified Drivers' }}
               </button>
               <p class="text-center text-[11px] text-outline mt-4 font-medium tracking-wide">

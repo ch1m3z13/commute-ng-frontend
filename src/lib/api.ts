@@ -20,7 +20,6 @@ import type {
   VerificationStatus,
   SubmitVerificationResponse,
   MatchingPreferences,
-  UpdateAddressesRequest,
   RideAction,
   EmptyResponse,
   PaginationParams,
@@ -143,8 +142,8 @@ export const api = {
     return this.patch<MatchingPreferences>('/api/users/me/matching-preferences', prefs as Record<string, unknown>);
   },
 
-  updateAddresses(addresses: UpdateAddressesRequest): Promise<UpdateProfileResponse> {
-    return this.patch<UpdateProfileResponse>('/api/users/me/addresses', addresses as unknown as Record<string, unknown>);
+  updateAddresses(addresses: Record<string, unknown>): Promise<UpdateProfileResponse> {
+    return this.patch<UpdateProfileResponse>('/api/users/me/addresses', addresses);
   },
 
   getTopRatedDrivers(): Promise<User[]> {
@@ -275,6 +274,12 @@ export const api = {
   // --- Geocoding ---
 
   geocode(query: string): Promise<GeocodeResponse> {
-    return this.get<GeocodeResponse>(`/api/geocode?q=${encodeURIComponent(query)}`);
+    return this.get<GeocodeResponse>(`/api/commutes/geocode?q=${encodeURIComponent(query)}`);
+  },
+
+  // --- Admin ---
+
+  adminUpdateVerification(uid: string, status: 'pending' | 'verified' | 'rejected', rejectionReason?: string): Promise<unknown> {
+    return this.patch<unknown>(`/api/verification/admin/${uid}`, { status, rejectionReason });
   },
 };

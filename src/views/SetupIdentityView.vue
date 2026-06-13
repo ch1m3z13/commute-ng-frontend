@@ -46,7 +46,7 @@
           <form @submit.prevent="handleStep1Next" class="space-y-6">
             <!-- Full Name -->
             <div class="field">
-              <label for="fullName" class="field-label">Legal Full Name</label>
+              <label for="fullName" class="field-label">Legal Full Name <span aria-hidden="true">*</span></label>
               <input
                 id="fullName"
                 v-model="form.fullName"
@@ -54,6 +54,7 @@
                 placeholder="e.g. Chinedu Okafor"
                 type="text"
                 required
+                aria-required="true"
                 minlength="2"
                 autocomplete="name"
               />
@@ -82,12 +83,20 @@
                 pattern="[0-9]*"
                 autocomplete="off"
                 required
+                aria-required="true"
+                aria-describedby="nin-counter nin-helper"
+                :aria-invalid="form.nin.length > 0 && form.nin.length !== 11 ? 'true' : undefined"
                 @input="formatNin"
               />
-              <p class="field-helper mt-2">
-                <span class="material-symbols-rounded" style="font-size:13px;">lock</span>
-                Encrypted &amp; processed via NIMC
-              </p>
+              <div class="flex items-center justify-between mt-2">
+                <p id="nin-helper" class="field-helper">
+                  <span class="material-symbols-rounded" style="font-size:13px;">lock</span>
+                  Encrypted &amp; processed via NIMC
+                </p>
+                <span id="nin-counter" class="text-label" :style="{ color: form.nin.length === 11 ? 'var(--green-600)' : 'var(--neutral-500)' }">
+                  {{ form.nin.length }} / 11
+                </span>
+              </div>
             </div>
 
             <button type="submit" :disabled="loading.step1" class="btn-primary w-full" style="height:56px;">
@@ -580,7 +589,9 @@ ion-content { --background: transparent; }
 }
 .btn-primary:active { transform: scale(0.97); }
 .btn-primary:disabled {
-  opacity: 0.5;
+  background: var(--neutral-200);
+  color: var(--neutral-500);
+  box-shadow: none;
   cursor: not-allowed;
   pointer-events: none;
 }

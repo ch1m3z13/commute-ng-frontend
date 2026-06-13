@@ -6,7 +6,8 @@
         <div class="flex items-center gap-3">
           <!-- Avatar with initials fallback -->
           <div
-            class="avatar-initial w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white font-bold text-base shrink-0 overflow-hidden"
+            class="avatar-initial w-10 h-10 rounded-xl flex items-center justify-center font-bold text-base shrink-0 overflow-hidden"
+            style="background: var(--green-100); color: var(--green-700);"
           >
             <img v-if="user?.photoURL" :src="user.photoURL" :alt="user.displayName" class="w-full h-full object-cover" @error="avatarImgError = true" />
             <span v-else>{{ initials }}</span>
@@ -29,7 +30,7 @@
           <span
             v-if="unreadCount > 0"
             class="absolute top-1 right-1 w-4 h-4 bg-red-500 rounded-full text-white text-[10px] font-bold flex items-center justify-center"
-            aria-label="{{ unreadCount }} unread notifications"
+            :aria-label="`${unreadCount} unread notifications`"
           >{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
         </button>
       </div>
@@ -193,10 +194,10 @@
               v-for="driver in topDrivers"
               :key="driver.uid"
               class="driver-card"
-              @click="router.push(`/driver/${driver.uid}`)"
+              @click="router.push(`/driver-profile/${driver.uid}`)"
               role="button"
               tabindex="0"
-              @keydown.enter="router.push(`/driver/${driver.uid}`)"
+              @keydown.enter="router.push(`/driver-profile/${driver.uid}`)"
               :aria-label="`View ${driver.displayName}'s profile`"
             >
               <!-- Avatar with photo or initials fallback -->
@@ -289,8 +290,7 @@ async function cancelCommute(commute: Commute): Promise<void> {
     await api.patch(`/api/commutes/${commute.id}/cancel`);
     commutes.value = commutes.value.filter(c => c.id !== commute.id);
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Failed to cancel commute.';
-    alert(msg); // TODO: replace with toast
+    error.value = err instanceof Error ? err.message : 'Failed to cancel commute.';
   } finally {
     cancellingId.value = null;
   }
@@ -305,11 +305,12 @@ function getCommuteStatus(_commute: Commute): 'active' | 'inactive' {
 onMounted(async () => {
   loading.value = true;
 
-  const [userResult, commutesResult, bookingsResult, topDriversResult] = await Promise.allSettled([
+  const [userResult, commutesResult, bookingsResult, topDriversResult, unreadResult] = await Promise.allSettled([
     api.getMyProfile(),
     api.getMyCommutes(),
     api.getMyBookings(),
     api.getTopRatedDrivers(),
+    api.getUnreadCount(),
   ]);
 
   if (userResult.status === 'fulfilled') {
@@ -333,6 +334,10 @@ onMounted(async () => {
     topDrivers.value = topDriversResult.value || [];
   } else if (topDriversResult.status === 'rejected') {
     topDriversError.value = topDriversResult.reason?.message || 'Could not load top drivers.';
+  }
+
+  if (unreadResult.status === 'fulfilled') {
+    unreadCount.value = unreadResult.value?.count ?? 0;
   }
 });
 </script>
@@ -360,10 +365,11 @@ ion-content {
 .commute-card {
   background: var(--surface-card);
   border: 1px solid var(--neutral-200);
+  border-left: 4px solid var(--green-500);
   border-radius: var(--radius-lg);
   padding: 16px;
   box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition: box-shadow var(--duration-normal) var(--ease-out), transform var(--duration-normal) var(--ease-out);
 }
 
 .commute-card:hover {
@@ -401,6 +407,7 @@ ion-content {
   font-family: var(--font-body);
   font-weight: 700;
   color: var(--green-700);
+  background: var(--green-100);
   flex-shrink: 0;
 }
 

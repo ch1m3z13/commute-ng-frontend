@@ -1,22 +1,23 @@
 <template>
-  <header class="fixed top-0 left-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-neutral-200 shadow-sm">
-    <div class="mx-auto flex h-16 w-full max-w-2xl items-center justify-between gap-4 px-6">
+  <header class="fixed top-0 left-0 w-full z-50 border-b border-neutral-200 shadow-sm" style="background: var(--surface-overlay); backdrop-filter: blur(12px);">
+    <div class="mx-auto flex w-full max-w-2xl items-center justify-between gap-4 px-6" style="height: 64px;">
       <div class="flex min-w-0 items-center gap-3">
         <button
           v-if="showBack"
           type="button"
           @click="goBack"
           aria-label="Go back"
-          class="p-2 -ml-2 rounded-xl hover:bg-neutral-100 active:scale-95 transition-all duration-200 shrink-0"
+          class="p-2 -ml-2 rounded-xl hover:bg-neutral-100 active:scale-95 shrink-0"
+          style="transition: background var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-in);"
         >
-          <span class="material-symbols-rounded text-primary">arrow_back</span>
+          <span class="material-symbols-rounded" style="color: var(--neutral-700);">arrow_back</span>
         </button>
 
         <div class="min-w-0">
-          <p v-if="eyebrow" class="eyebrow text-primary mb-0.5">
+          <p v-if="eyebrow" class="text-label-upper mb-0.5" style="color: var(--green-600);">
             {{ eyebrow }}
           </p>
-          <h1 class="text-xl font-extrabold tracking-tighter text-primary font-headline truncate">
+          <h1 class="text-h4 truncate" style="color: var(--neutral-900);">
             {{ title }}
           </h1>
         </div>

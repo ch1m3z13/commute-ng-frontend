@@ -16,7 +16,7 @@
 
         <div v-else-if="error" class="text-center py-16">
           <div class="w-20 h-20 bg-error-container rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-outlined text-4xl text-on-error-container">error</span>
+            <span class="material-symbols-rounded text-4xl text-on-error-container">error</span>
           </div>
           <h3 class="text-xl font-headline font-bold text-on-surface mb-2">Something went wrong</h3>
           <p class="text-on-surface-variant text-sm max-w-xs mx-auto mb-6">{{ error }}</p>
@@ -27,7 +27,7 @@
 
         <div v-else-if="bookings.length === 0" class="text-center py-16">
           <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">calendar_today</span>
+            <span class="material-symbols-rounded text-4xl text-outline" style="font-variation-settings: 'wght' 200;">calendar_today</span>
           </div>
           <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No bookings yet</h3>
           <p class="text-on-surface-variant text-sm max-w-sm mx-auto">
@@ -56,7 +56,7 @@
             class="bg-surface-container-low rounded-xl p-5 border border-outline-variant/10"
           >
             <div class="flex items-center gap-4 mb-3">
-              <div class="w-11 h-11 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg shrink-0">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-lg shrink-0" style="background: var(--green-100); color: var(--green-700);">
                 {{ booking.driverName?.charAt(0) || 'D' }}
               </div>
               <div class="flex-1 min-w-0">
@@ -75,9 +75,9 @@
 
             <div class="bg-surface-container-lowest rounded-lg p-3 mb-3 flex items-center gap-3">
               <div class="flex flex-col items-center gap-0.5">
-                <span class="material-symbols-outlined text-primary text-base">my_location</span>
+                <span class="material-symbols-rounded text-primary text-base">my_location</span>
                 <div class="w-[2px] h-3 bg-outline-variant/30"></div>
-                <span class="material-symbols-outlined text-primary text-base" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                <span class="material-symbols-rounded text-primary text-base" style="font-variation-settings: 'FILL' 1;">location_on</span>
               </div>
               <div class="flex-1 text-sm min-w-0">
                 <p class="text-on-surface font-medium truncate">{{ booking.startPoint }}</p>
@@ -94,7 +94,7 @@
                 :disabled="actingBookingId === booking.id"
                 class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-green-600 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
               >
-                <span class="material-symbols-outlined text-sm">task_alt</span>
+                <span class="material-symbols-rounded text-sm">task_alt</span>
                 {{ actingBookingId === booking.id ? '...' : 'Complete' }}
               </button>
               <button
@@ -102,16 +102,16 @@
                 :disabled="actingBookingId === booking.id"
                 class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-500 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
               >
-                <span class="material-symbols-outlined text-sm">block</span>
+                <span class="material-symbols-rounded text-sm">block</span>
                 {{ actingBookingId === booking.id ? '...' : 'Cancel' }}
               </button>
             </div>
 
             <p v-else-if="booking.status === 'completed'" class="text-xs text-green-700 font-medium pt-3 border-t border-outline-variant/10">
-              <span class="material-symbols-outlined text-sm align-middle mr-1">check_circle</span> This ride was completed.
+              <span class="material-symbols-rounded text-sm align-middle mr-1">check_circle</span> This ride was completed.
             </p>
             <p v-else-if="booking.status === 'cancelled' || booking.status === 'rejected'" class="text-xs text-on-surface-variant font-medium pt-3 border-t border-outline-variant/10">
-              <span class="material-symbols-outlined text-sm align-middle mr-1">cancel</span> This booking was {{ booking.status }}.
+              <span class="material-symbols-rounded text-sm align-middle mr-1">cancel</span> This booking was {{ booking.status }}.
             </p>
           </div>
         </div>
@@ -139,11 +139,11 @@ const actingBookingId = ref<string | null>(null);
 
 function statusClass(status: string): string {
   switch (status) {
-    case 'pending': return 'bg-yellow-100 text-yellow-700';
-    case 'auto_suggested': return 'bg-purple-100 text-purple-700';
-    case 'accepted': return 'bg-green-100 text-green-700';
-    case 'completed': return 'bg-blue-100 text-blue-700';
-    default: return 'bg-red-100 text-red-700';
+    case 'pending': return 'badge-pending';
+    case 'auto_suggested': return 'badge-suggested';
+    case 'accepted': return 'badge-active';
+    case 'completed': return 'badge-completed';
+    default: return 'badge-cancelled';
   }
 }
 
@@ -206,4 +206,10 @@ onMounted(fetchBookings);
 ion-content {
   --background: transparent;
 }
+
+.badge-active     { background: var(--green-100);  color: var(--green-700); padding: 2px 10px; border-radius: 9999px; }
+.badge-pending    { background: var(--gold-100);   color: var(--gold-600);  padding: 2px 10px; border-radius: 9999px; }
+.badge-suggested  { background: var(--green-50);   color: var(--green-700); padding: 2px 10px; border-radius: 9999px; }
+.badge-completed  { background: var(--neutral-200); color: var(--neutral-700); padding: 2px 10px; border-radius: 9999px; }
+.badge-cancelled  { background: #FEE2E2; color: var(--color-error); padding: 2px 10px; border-radius: 9999px; }
 </style>

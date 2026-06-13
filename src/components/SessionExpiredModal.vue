@@ -10,7 +10,7 @@
         <div class="text-center">
           <ion-icon
             :icon="warningOutline"
-            class="text-6xl text-yellow-600 mb-4"
+            class="text-6xl mb-4" style="color: var(--gold-500);"
           ></ion-icon>
           <h2 class="text-lg font-semibold mb-2">Your session has expired</h2>
           <p class="text-sm text-gray-600">
