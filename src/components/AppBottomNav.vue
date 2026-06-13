@@ -1,7 +1,7 @@
 <template>
   <nav
-    class="fixed bottom-0 left-0 w-full flex justify-around items-stretch z-50 bg-white/90 backdrop-blur-xl border-t border-neutral-200"
-    style="padding-bottom: max(env(safe-area-inset-bottom), 16px); height: 80px;"
+    class="fixed bottom-0 left-0 w-full flex justify-around items-start z-50 border-t"
+    style="background: var(--surface-overlay); backdrop-filter: blur(20px); border-color: var(--neutral-200); padding-top: 12px; padding-bottom: max(env(safe-area-inset-bottom), 24px);"
     aria-label="Main navigation"
   >
     <button
@@ -96,7 +96,7 @@ function goTo(path: string): void {
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   line-height: 1;
 }
 </style>

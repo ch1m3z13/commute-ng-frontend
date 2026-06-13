@@ -9,7 +9,7 @@
       <main class="relative z-10 w-full max-w-md mx-auto px-6 py-20 flex flex-col items-center justify-center min-h-full text-center">
         <div class="flex flex-col items-center space-y-4 animate-fade-in-up">
           <div class="w-24 h-24 bg-primary flex items-center justify-center rounded-2xl shadow-2xl shadow-primary/30 animate-pulse-slow">
-            <span class="material-symbols-outlined text-on-primary text-6xl">commute</span>
+            <span class="material-symbols-rounded text-on-primary text-6xl">commute</span>
           </div>
           <h1 class="text-5xl font-extrabold tracking-tighter text-primary font-headline animate-fade-in-up">
             CommuteNG
@@ -28,15 +28,14 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { authService } from '../services/authService';
+import { api } from '../lib/api';
 
 interface StartupProfile {
   displayName?: string;
-  mobileNumber?: string;
   nin?: string;
   isVerified?: boolean;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 const MIN_SPLASH_DURATION_MS = 900;
 
 const router = useRouter();
@@ -59,7 +58,6 @@ async function waitForMinimumSplash(startedAt: number): Promise<void> {
 function resolveDestination(profile: StartupProfile): string {
   const hasIdentity = Boolean(
     profile.displayName?.trim() &&
-      profile.mobileNumber?.trim() &&
       profile.nin?.trim()
   );
 
@@ -71,30 +69,7 @@ function resolveDestination(profile: StartupProfile): string {
 }
 
 async function loadCurrentUserProfile(): Promise<StartupProfile> {
-  const token = authService.getAccessToken();
-
-  if (!token) {
-    throw new Error('No active session');
-  }
-
-  const response = await fetch(`${API_BASE_URL}/api/users/me`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/json'
-    }
-  });
-
-  if (response.status === 401) {
-    await authService.signOut();
-    throw new Error('Session expired');
-  }
-
-  if (!response.ok) {
-    const payload = await response.json().catch(() => null);
-    throw new Error(payload?.error || 'Unable to load your profile');
-  }
-
-  return response.json() as Promise<StartupProfile>;
+  return api.getMyProfile() as Promise<StartupProfile>;
 }
 
 async function bootstrap(): Promise<void> {

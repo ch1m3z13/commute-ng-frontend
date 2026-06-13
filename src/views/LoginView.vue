@@ -31,7 +31,7 @@
           </div>
 
           <!-- Error -->
-          <div v-if="errorMessage" role="alert" class="bg-red-50 border border-red-200 text-red-700 text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2">
+          <div v-if="errorMessage" id="login-error" role="alert" class="bg-red-50 border border-red-200 text-red-700 text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2">
             <span class="material-symbols-rounded text-sm" style="font-size:18px;">error</span>
             {{ errorMessage }}
           </div>
@@ -39,7 +39,7 @@
           <!-- Form -->
           <form @submit.prevent="isSignUp ? handleSignUp() : handleSignIn()" class="space-y-5">
             <div v-if="isSignUp" class="space-y-1.5">
-              <label for="displayName" class="field-label">Full Name</label>
+              <label for="displayName" class="field-label">Full Name <span aria-hidden="true">*</span></label>
               <input
                 id="displayName"
                 v-model="form.displayName"
@@ -47,13 +47,14 @@
                 placeholder="e.g. Chinedu Okafor"
                 type="text"
                 required
+                aria-required="true"
                 minlength="2"
                 autocomplete="name"
               />
             </div>
 
             <div class="space-y-1.5">
-              <label for="email" class="field-label">Email Address</label>
+              <label for="email" class="field-label">Email Address <span aria-hidden="true">*</span></label>
               <input
                 id="email"
                 v-model="form.email"
@@ -61,12 +62,15 @@
                 placeholder="you@company.com"
                 type="email"
                 required
+                aria-required="true"
+                :aria-describedby="errorMessage ? 'login-error' : undefined"
+                :aria-invalid="errorMessage ? 'true' : undefined"
                 autocomplete="email"
               />
             </div>
 
             <div class="space-y-1.5">
-              <label for="password" class="field-label">Password</label>
+              <label for="password" class="field-label">Password <span aria-hidden="true">*</span></label>
               <input
                 id="password"
                 v-model="form.password"
@@ -74,8 +78,9 @@
                 placeholder="Min 8 characters"
                 type="password"
                 required
+                aria-required="true"
                 minlength="8"
-                autocomplete="current-password"
+                :autocomplete="isSignUp ? 'new-password' : 'current-password'"
               />
             </div>
 
@@ -166,7 +171,7 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { authService } from '../services/authService';
-import { ApiClientError } from '../lib/api';
+import { api, ApiClientError } from '../lib/api';
 
 const router = useRouter();
 const loading = ref(false);
@@ -189,7 +194,23 @@ const handleSignIn = async () => {
     if (recoveryUrl) {
       sessionStorage.removeItem('sessionRecoveryUrl');
       router.replace(recoveryUrl);
-    } else {
+      return;
+    }
+
+    try {
+      const profile = await api.getMyProfile() as unknown as Record<string, unknown>;
+      const hasIdentity = Boolean(
+        profile.displayName && String(profile.displayName).trim() &&
+        profile.nin && String(profile.nin).trim()
+      );
+      if (!hasIdentity) {
+        router.replace('/setup-identity');
+      } else if (!profile.isVerified) {
+        router.replace('/verification');
+      } else {
+        router.replace('/home');
+      }
+    } catch {
       router.replace('/setup-identity');
     }
   } catch (err: unknown) {
@@ -218,8 +239,8 @@ const handleSignUp = async () => {
     sessionStorage.removeItem('sessionRecoveryUrl');
     router.replace('/setup-identity');
   } catch (err: unknown) {
-    if (err instanceof ApiClientError) {
-      if (err.statusCode === 422) {
+          if (err instanceof ApiClientError) {
+      if (err.statusCode === 409) {
         errorMessage.value = 'This email is already registered.';
       } else if (err.statusCode >= 500) {
         errorMessage.value = 'Service is temporarily unavailable. Please try again later.';
@@ -318,7 +339,9 @@ ion-content {
 }
 
 .btn-primary:disabled {
-  opacity: 0.5;
+  background: var(--neutral-200);
+  color: var(--neutral-500);
+  box-shadow: none;
   cursor: not-allowed;
   pointer-events: none;
 }

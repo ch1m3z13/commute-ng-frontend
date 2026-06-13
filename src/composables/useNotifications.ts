@@ -1,9 +1,9 @@
 import { ref, onUnmounted } from 'vue';
 import { api, ApiClientError } from '../lib/api';
 import type { Notification } from '../types/api';
+import { authService } from '../services/authService';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
-const { authService } = await import('../services/authService');
 
 export function useNotifications() {
   const notifications = ref<Notification[]>([]);

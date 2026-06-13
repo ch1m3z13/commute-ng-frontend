@@ -46,7 +46,7 @@
           <form @submit.prevent="handleStep1Next" class="space-y-6">
             <!-- Full Name -->
             <div class="field">
-              <label for="fullName" class="field-label">Legal Full Name</label>
+              <label for="fullName" class="field-label">Legal Full Name <span aria-hidden="true">*</span></label>
               <input
                 id="fullName"
                 v-model="form.fullName"
@@ -54,6 +54,7 @@
                 placeholder="e.g. Chinedu Okafor"
                 type="text"
                 required
+                aria-required="true"
                 minlength="2"
                 autocomplete="name"
               />
@@ -82,12 +83,20 @@
                 pattern="[0-9]*"
                 autocomplete="off"
                 required
+                aria-required="true"
+                aria-describedby="nin-counter nin-helper"
+                :aria-invalid="form.nin.length > 0 && form.nin.length !== 11 ? 'true' : undefined"
                 @input="formatNin"
               />
-              <p class="field-helper mt-2">
-                <span class="material-symbols-rounded" style="font-size:13px;">lock</span>
-                Encrypted &amp; processed via NIMC
-              </p>
+              <div class="flex items-center justify-between mt-2">
+                <p id="nin-helper" class="field-helper">
+                  <span class="material-symbols-rounded" style="font-size:13px;">lock</span>
+                  Encrypted &amp; processed via NIMC
+                </p>
+                <span id="nin-counter" class="text-label" :style="{ color: form.nin.length === 11 ? 'var(--green-600)' : 'var(--neutral-500)' }">
+                  {{ form.nin.length }} / 11
+                </span>
+              </div>
             </div>
 
             <button type="submit" :disabled="loading.step1" class="btn-primary w-full" style="height:56px;">
@@ -98,53 +107,39 @@
           </form>
         </div>
 
-        <!-- ═══ STEP 2: Phone + OTP ═══ -->
+        <!-- ═══ STEP 2: Email OTP ═══ -->
         <div v-else-if="currentStep === 2" class="animate-fade-in">
           <div class="mb-8">
             <h2 class="text-2xl font-headline font-extrabold text-neutral-900 tracking-tight leading-tight mb-3">
-              Confirm your phone number
+              Verify your email address
             </h2>
             <p class="text-neutral-600 text-sm leading-relaxed">
-              We'll send a 6-digit code to your number. This verifies you own the line.
+              We'll send a 6-digit code to your registered email. This confirms you own the account.
             </p>
           </div>
 
-          <!-- Phone input phase -->
+          <!-- Email display + send OTP -->
           <div v-if="!otpSent">
-            <form @submit.prevent="handleSendOtp" class="space-y-5">
-              <div class="field">
-                <label for="mobile" class="field-label">Mobile Number</label>
-                <div class="input-phone-wrap">
-                  <span class="input-phone-prefix">+234</span>
-                  <input
-                    id="mobile"
-                    v-model="form.mobile"
-                    class="input"
-                    style="border-radius: 0 var(--radius-sm) var(--radius-sm) 0;"
-                    placeholder="803 000 0000"
-                    type="tel"
-                    inputmode="tel"
-                    required
-                    autocomplete="tel"
-                  />
+            <div class="card p-5 mb-5" style="background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: var(--radius-md);">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-rounded text-primary" style="font-size:20px;">mail</span>
+                <div>
+                  <p class="text-sm text-neutral-500">Sending code to</p>
+                  <p class="text-sm font-semibold text-neutral-900">{{ userEmail }}</p>
                 </div>
               </div>
-              <button type="submit" :disabled="loading.sendOtp" class="btn-primary w-full" style="height:56px;">
-                <span v-if="loading.sendOtp" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
-                <span>{{ loading.sendOtp ? 'Sending...' : 'Send Code' }}</span>
-              </button>
-            </form>
+            </div>
+            <button type="button" :disabled="loading.sendOtp" @click="handleSendOtp" class="btn-primary w-full" style="height:56px;">
+              <span v-if="loading.sendOtp" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+              <span>{{ loading.sendOtp ? 'Sending...' : 'Send Code' }}</span>
+            </button>
           </div>
 
           <!-- OTP verification phase -->
           <div v-else>
             <div class="card p-5 mb-5" style="background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: var(--radius-md);">
               <p class="text-sm text-neutral-600">
-                Code sent to <span class="font-semibold text-neutral-900">+234 {{ form.mobile }}</span>
-                &nbsp;
-                <button type="button" class="text-primary text-sm font-semibold underline" @click="otpSent = false">
-                  Change
-                </button>
+                Code sent to <span class="font-semibold text-neutral-900">{{ userEmail }}</span>
               </p>
             </div>
 
@@ -173,7 +168,7 @@
 
               <button type="submit" :disabled="loading.verifyOtp" class="btn-primary w-full" style="height:56px;">
                 <span v-if="loading.verifyOtp" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
-                <span>{{ loading.verifyOtp ? 'Verifying...' : 'Verify Phone' }}</span>
+                <span>{{ loading.verifyOtp ? 'Verifying...' : 'Verify Email' }}</span>
               </button>
 
               <div class="text-center">
@@ -241,7 +236,7 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { ref, reactive, onUnmounted } from 'vue';
+import { ref, reactive, onMounted, onUnmounted } from 'vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import { api, ApiClientError } from '../lib/api';
 
@@ -254,7 +249,6 @@ const currentStep = ref(1);
 const form = reactive({
   fullName: '',
   nin: '',
-  mobile: '',
   otpCode: '',
   idCardUrl: '',
 });
@@ -272,6 +266,7 @@ const otpSent = ref(false);
 const debugOtp = ref('');
 let countdownTimer: ReturnType<typeof setInterval> | null = null;
 const resendCountdown = ref(0);
+const userEmail = ref('');
 
 // ── Error ─────────────────────────────────────────────────────────────────────
 const errorMessage = ref('');
@@ -319,6 +314,17 @@ onUnmounted(() => {
   if (countdownTimer) clearInterval(countdownTimer);
 });
 
+onMounted(async () => {
+  try {
+    const profile = await api.getMyProfile() as unknown as Record<string, unknown>;
+    if (profile.email) {
+      userEmail.value = String(profile.email);
+    }
+  } catch {
+    // Email will be empty; user can still proceed
+  }
+});
+
 // ── Step 1: Validate NIN ───────────────────────────────────────────────────────
 async function handleStep1Next(): Promise<void> {
   if (!form.fullName.trim()) {
@@ -334,6 +340,9 @@ async function handleStep1Next(): Promise<void> {
   loading.step1 = true;
   try {
     await api.validateNin(form.nin);
+    if (form.fullName.trim()) {
+      await api.updateMyProfile({ displayName: form.fullName.trim() });
+    }
     currentStep.value = 2;
   } catch (err: unknown) {
     setError(err);
@@ -344,16 +353,10 @@ async function handleStep1Next(): Promise<void> {
 
 // ── Step 2a: Send OTP ─────────────────────────────────────────────────────────
 async function handleSendOtp(): Promise<void> {
-  const digits = form.mobile.replace(/\D/g, '');
-  if (digits.length < 7 || digits.length > 15) {
-    errorMessage.value = 'Please enter a valid Nigerian mobile number.';
-    return;
-  }
-
   clearError();
   loading.sendOtp = true;
   try {
-    const result = await api.sendOtp(digits);
+    const result = await api.sendOtp();
     otpSent.value = true;
     if (result._debug_otp) debugOtp.value = result._debug_otp;
     startCountdown(120);
@@ -374,8 +377,7 @@ async function handleVerifyOtp(): Promise<void> {
   clearError();
   loading.verifyOtp = true;
   try {
-    const digits = form.mobile.replace(/\D/g, '');
-    await api.verifyOtp(digits, form.otpCode);
+    await api.verifyOtp(form.otpCode);
     currentStep.value = 3;
   } catch (err: unknown) {
     setError(err);
@@ -580,7 +582,9 @@ ion-content { --background: transparent; }
 }
 .btn-primary:active { transform: scale(0.97); }
 .btn-primary:disabled {
-  opacity: 0.5;
+  background: var(--neutral-200);
+  color: var(--neutral-500);
+  box-shadow: none;
   cursor: not-allowed;
   pointer-events: none;
 }

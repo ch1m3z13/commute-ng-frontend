@@ -127,20 +127,20 @@
                 <label class="field-label">Seats Available</label>
                 <div class="flex items-center justify-between h-[52px] px-3 bg-neutral-100 rounded-xl border border-neutral-200">
                   <button
-                    @click="commute.seatsAvailable > 1 && commute.seatsAvailable--"
+                    @click="commute.seatsAvailable && commute.seatsAvailable > 1 && commute.seatsAvailable--"
                     type="button"
                     class="w-8 h-8 rounded-lg bg-white border border-neutral-200 flex items-center justify-center hover:bg-neutral-50 active:scale-90 transition-all"
-                    :disabled="commute.seatsAvailable <= 1"
+                    :disabled="(commute.seatsAvailable ?? 3) <= 1"
                     aria-label="Decrease seats"
                   >
                     <span class="material-symbols-rounded text-sm text-neutral-700">remove</span>
                   </button>
                   <span class="text-2xl font-headline font-bold text-primary">{{ commute.seatsAvailable }}</span>
                   <button
-                    @click="commute.seatsAvailable < 6 && commute.seatsAvailable++"
+                    @click="commute.seatsAvailable && commute.seatsAvailable < 6 && commute.seatsAvailable++"
                     type="button"
                     class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center hover:bg-green-200 active:scale-90 transition-all"
-                    :disabled="commute.seatsAvailable >= 6"
+                    :disabled="(commute.seatsAvailable ?? 3) >= 6"
                     aria-label="Increase seats"
                   >
                     <span class="material-symbols-rounded text-sm text-primary">add</span>
@@ -208,7 +208,7 @@
                   :key="day.value"
                   type="button"
                   @click="toggleDay(day.value)"
-                  :class="commute.daysOfWeek.includes(day.value) ? 'bg-primary text-white border-primary' : 'bg-neutral-100 text-neutral-600 border-neutral-200 hover:bg-neutral-50'"
+                  :class="(commute.daysOfWeek ?? []).includes(day.value) ? 'bg-primary text-white border-primary' : 'bg-neutral-100 text-neutral-600 border-neutral-200 hover:bg-neutral-50'"
                   class="px-3 py-2 rounded-full text-xs font-semibold border transition-all active:scale-95"
                 >
                   {{ day.label }}
@@ -336,23 +336,6 @@
           </div>
         </form>
 
-        <!-- Recent Routine -->
-        <section class="mt-12">
-          <p class="eyebrow text-neutral-500 mb-4">Recent Routine</p>
-          <div class="grid grid-cols-2 gap-4">
-            <button type="button" class="card p-5 text-left hover:shadow-md transition-shadow" @click="router.push('/offer-ride')">
-              <span class="material-symbols-rounded text-primary mb-3 block" style="font-size:24px;">history</span>
-              <p class="text-sm font-semibold text-neutral-900">Home ↔ Office</p>
-              <p class="text-xs text-neutral-500 mt-1">Last published: Mon</p>
-            </button>
-            <button type="button" class="card p-5 text-left hover:shadow-md transition-shadow" @click="router.push('/offer-ride')">
-              <span class="material-symbols-rounded text-amber-500 mb-3 block" style="font-size:24px;">auto_awesome</span>
-              <p class="text-sm font-semibold text-neutral-900">Auto-Recurring</p>
-              <p class="text-xs text-neutral-500 mt-1">Set daily schedule</p>
-            </button>
-          </div>
-        </section>
-
       </main>
 
       <AppBottomNav />
@@ -387,12 +370,23 @@ const weekDays = [
   { label: 'Sun', value: 'sunday' },
 ];
 
-const commute = ref({
-  startPoint: '', startLat: null as number | null, startLng: null as number | null,
-  destination: '', destLat: null as number | null, destLng: null as number | null,
-  departureTime: '', seatsAvailable: 3,
+import type { Commute } from '../types/api';
+
+const commute = ref<Partial<Omit<Commute, 'carYear'> & { carYear: string }> & {
+  startPoint: string;
+  startLat: number | null;
+  startLng: number | null;
+  destination: string;
+  destLat: number | null;
+  destLng: number | null;
+  pickupRadiusMeters: number;
+  timeFlexibilityMinutes: number;
+}>({
+  startPoint: '', startLat: null, startLng: null,
+  destination: '', destLat: null, destLng: null,
+  departureTime: '08:00', seatsAvailable: 3,
   carMake: '', carModel: '', carYear: '', plateNumber: '',
-  shift: 'morning', recurring: false, daysOfWeek: [] as string[],
+  shift: 'morning', recurring: false, daysOfWeek: [],
   pickupRadiusMeters: 2000, timeFlexibilityMinutes: 30,
 });
 
@@ -446,42 +440,63 @@ function hideDestSuggestions() { setTimeout(() => { showDestSuggestions.value = 
 function formatRadius(meters: number): string { return meters >= 1000 ? `${(meters / 1000).toFixed(1)}km` : `${meters}m`; }
 
 function toggleDay(day: string) {
+  if (!commute.value.daysOfWeek) commute.value.daysOfWeek = [];
   const idx = commute.value.daysOfWeek.indexOf(day);
   if (idx === -1) commute.value.daysOfWeek.push(day);
   else commute.value.daysOfWeek.splice(idx, 1);
 }
 
 onMounted(async () => {
-  const commuteId = route.params.commuteId as string;
-  if (commuteId) {
-    if (commuteId.length > 64 || /[^a-zA-Z0-9_-]/.test(commuteId)) {
-      errorMessage.value = 'Invalid commute ID in URL.'; return;
+  try {
+    // 1. Check if user has a vehicle configured (Requirement for offering rides)
+    const profile = await api.getMyProfile();
+    const vehicle = profile.user?.vehicle;
+    if (!vehicle?.make || !vehicle?.plateNumber) {
+      errorMessage.value = 'Please configure your vehicle details before offering a ride.';
+      setTimeout(() => router.push('/account/manage-vehicle'), 3000);
+      return;
     }
-    try {
-      const data = await api.getCommuteById(commuteId);
-      commute.value = {
-        startPoint: data.startPoint || '',
-        startLat: data.startPointLat ?? null,
-        startLng: data.startPointLng ?? null,
-        destination: data.destination || '',
-        destLat: data.destinationLat ?? null,
-        destLng: data.destinationLng ?? null,
-        departureTime: data.departureTime || '',
-        seatsAvailable: Number(data.seatsAvailable) || 3,
-        carMake: data.carMake || '',
-        carModel: data.carModel || '',
-        carYear: String(data.carYear ?? ''),
-        plateNumber: data.plateNumber || '',
-        shift: data.shift || 'morning',
-        recurring: Boolean(data.recurring),
-        daysOfWeek: Array.isArray(data.daysOfWeek) ? data.daysOfWeek : (data.daysOfWeek ? String(data.daysOfWeek).split(',') : []),
-        pickupRadiusMeters: 2000,
-        timeFlexibilityMinutes: 30,
-      };
-      if (!commute.value.departureTime) commute.value.departureTime = '08:00';
-    } catch (err: unknown) {
-      errorMessage.value = err instanceof Error ? err.message : 'Failed to load commute details.';
+    
+    // Pre-fill vehicle details from profile to save user time
+    commute.value.carMake = vehicle.make || '';
+    commute.value.carModel = vehicle.model || '';
+    commute.value.carYear = String(vehicle.year ?? '');
+    commute.value.plateNumber = vehicle.plateNumber || '';
+
+    const commuteId = route.params.commuteId as string;
+    if (commuteId) {
+      if (commuteId.length > 64 || /[^a-zA-Z0-9_-]/.test(commuteId)) {
+        errorMessage.value = 'Invalid commute ID in URL.'; return;
+      }
+      try {
+        const data = await api.getCommuteById(commuteId);
+        commute.value = {
+          ...commute.value,
+          startPoint: data.startPoint || '',
+          startLat: data.startPointLat ?? null,
+          startLng: data.startPointLng ?? null,
+          destination: data.destination || '',
+          destLat: data.destinationLat ?? null,
+          destLng: data.destinationLng ?? null,
+          departureTime: data.departureTime || '',
+          seatsAvailable: Number(data.seatsAvailable) || 3,
+          carMake: data.carMake || '',
+          carModel: data.carModel || '',
+          carYear: String(data.carYear ?? ''),
+          plateNumber: data.plateNumber || '',
+          shift: data.shift || 'morning',
+          recurring: Boolean(data.recurring),
+          daysOfWeek: Array.isArray(data.daysOfWeek) ? data.daysOfWeek : (data.daysOfWeek ? String(data.daysOfWeek).split(',') : []),
+          pickupRadiusMeters: 2000,
+          timeFlexibilityMinutes: 30,
+        };
+        if (!commute.value.departureTime) commute.value.departureTime = '08:00';
+      } catch (err: unknown) {
+        errorMessage.value = err instanceof Error ? err.message : 'Failed to load commute details.';
+      }
     }
+  } catch (err: unknown) {
+    errorMessage.value = 'Failed to initialize offer page. Please log in again.';
   }
 });
 

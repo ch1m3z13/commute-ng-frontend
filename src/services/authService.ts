@@ -1,3 +1,6 @@
+import { ApiClientError } from '../lib/api';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 const TOKEN_KEY = 'commute_ng_token';
 
 interface TokenPayload {
@@ -17,32 +20,27 @@ function decodeToken(token: string): TokenPayload | null {
   }
 }
 
+async function postAuth<T>(endpoint: string, body: Record<string, unknown>): Promise<T> {
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: 'Request failed' }));
+    throw new ApiClientError(res.status, err.error || 'Request failed');
+  }
+  return res.json() as Promise<T>;
+}
+
 export const authService = {
   async signUp(email: string, password: string, displayName: string): Promise<void> {
-    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/users/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, displayName }),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: 'Registration failed' }));
-      throw new Error(err.error || 'Registration failed');
-    }
-    const data = await res.json();
+    const data = await postAuth<{ token: string }>('/api/users/register', { email, password, displayName });
     localStorage.setItem(TOKEN_KEY, data.token);
   },
 
   async signIn(email: string, password: string): Promise<void> {
-    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/users/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: 'Login failed' }));
-      throw new Error(err.error || 'Login failed');
-    }
-    const data = await res.json();
+    const data = await postAuth<{ token: string }>('/api/users/login', { email, password });
     localStorage.setItem(TOKEN_KEY, data.token);
   },
 
@@ -60,6 +58,7 @@ export const authService = {
 
   async signOut(): Promise<void> {
     localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem('commute_ng_vstatus');
   },
 
   setAccessToken(token: string): void {

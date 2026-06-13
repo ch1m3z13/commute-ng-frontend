@@ -1,12 +1,12 @@
+/* ── Google Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
 @import "tailwindcss";
 
 /* ══════════════════════════════════════════════════════════════════════
    CommuteNG Design System v1.0
    Premium mobile-first carpool platform for Abuja professionals
    ══════════════════════════════════════════════════════════════════════ */
-
-/* ── Google Fonts ── */
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
 
 /* ── Design Tokens ── */
 @theme {
@@ -63,7 +63,39 @@
   --shadow-md:   0 4px 6px rgba(28,25,23,0.05), 0 2px 4px rgba(28,25,23,0.04);
   --shadow-lg:   0 10px 15px rgba(28,25,23,0.07), 0 4px 6px rgba(28,25,23,0.04);
   --shadow-xl:   0 20px 25px rgba(28,25,23,0.08), 0 8px 10px rgba(28,25,23,0.04);
-  --shadow-glow: 0 0 0 3px rgba(22,163,74,0.18);
+  --shadow-glow: 0 0 0 3px rgba(22,163,74,0.15);
+
+  /* Surface system */
+  --surface-base:    #FAFAF9;
+  --surface-card:    #FFFFFF;
+  --surface-overlay: #FFFFFFE6;
+  --surface-raised:  #FFFFFF;
+  --surface-sunken:  #F5F5F4;
+
+  /* Spacing scale (4px base) */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Motion — duration */
+  --duration-instant: 0ms;
+  --duration-fast:    100ms;
+  --duration-normal:  200ms;
+  --duration-slow:    300ms;
+  --duration-slower:  400ms;
+
+  /* Motion — easing */
+  --ease-out:    cubic-bezier(0.0, 0.0, 0.2, 1);
+  --ease-in:     cubic-bezier(0.4, 0.0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0.0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Mapped to existing utility tokens for backward compatibility */
   --primary:         22 163 74;   /* green-600 */
@@ -99,6 +131,76 @@
   --surface-dim:     161 167 160;
 }
 
+/* ── Typography Scale ── */
+.text-display {
+  font-family: var(--font-headline);
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.text-h1 {
+  font-family: var(--font-headline);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.text-h2 {
+  font-family: var(--font-headline);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.text-h3 {
+  font-family: var(--font-headline);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.text-h4 {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.text-body-lg {
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.text-body {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.text-body-sm {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.text-label {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+}
+.text-label-upper {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* ── Base Reset & Typography ── */
 @layer base {
   html {
@@ -107,8 +209,8 @@
   }
 
   body {
-    background-color: rgb(var(--background));
-    color: rgb(var(--on-surface));
+    background-color: var(--surface-base);
+    color: var(--neutral-900);
     font-family: var(--font-body);
     font-size: 15px;
     line-height: 1.6;
@@ -118,7 +220,7 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-headline);
-    color: rgb(var(--on-surface));
+    color: var(--neutral-900);
     letter-spacing: -0.015em;
   }
 
@@ -238,6 +340,8 @@ ion-content {
 .font-mono     { font-family: var(--font-mono); }
 
 /* ── Surface Utilities ── */
-.bg-surface-base    { background-color: rgb(var(--background)); }
-.bg-surface-card   { background-color: rgb(var(--surface-container-lowest)); }
-.bg-surface-sunken { background-color: rgb(var(--surface-container-low)); }
+.bg-surface-base    { background-color: var(--surface-base); }
+.bg-surface-card    { background-color: var(--surface-card); }
+.bg-surface-overlay { background-color: var(--surface-overlay); }
+.bg-surface-raised  { background-color: var(--surface-raised); }
+.bg-surface-sunken  { background-color: var(--surface-sunken); }

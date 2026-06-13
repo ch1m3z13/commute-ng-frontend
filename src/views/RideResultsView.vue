@@ -30,7 +30,7 @@
 
         <div v-else-if="error" class="text-center py-16">
           <div class="w-20 h-20 bg-error-container rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-outlined text-4xl text-on-error-container">error</span>
+            <span class="material-symbols-rounded text-4xl text-on-error-container">error</span>
           </div>
           <h3 class="text-xl font-headline font-bold text-on-surface mb-2">Something went wrong</h3>
           <p class="text-on-surface-variant text-sm max-w-xs mx-auto mb-6">{{ error }}</p>
@@ -41,7 +41,7 @@
 
         <div v-else-if="matches.length === 0" class="text-center py-16">
           <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-outlined text-4xl text-outline" style="font-variation-settings: 'wght' 200;">search_off</span>
+            <span class="material-symbols-rounded text-4xl text-outline" style="font-variation-settings: 'wght' 200;">search_off</span>
           </div>
           <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No matches found</h3>
           <p class="text-on-surface-variant text-sm max-w-xs mx-auto">
@@ -74,7 +74,7 @@
                 </span>
               </div>
               <div class="text-[10px] text-on-surface-variant flex items-center gap-1">
-                <span class="material-symbols-outlined text-sm">route</span>
+                <span class="material-symbols-rounded text-sm">route</span>
                 +{{ formatDistance(match.totalDetourMeters) }} detour
               </div>
             </div>
@@ -88,10 +88,10 @@
                   <router-link :to="{ name: 'DriverProfile', params: { uid: match.commute.authorUid } }" class="font-bold text-on-surface truncate cursor-pointer hover:underline">
                     {{ match.commute.authorName || 'Verified Driver' }}
                   </router-link>
-                  <span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+                  <span class="material-symbols-rounded text-primary text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <span class="text-primary font-bold text-sm">4.9 ★</span>
+                  <span class="text-primary font-bold text-sm">{{ match.commute.authorRating ?? 'N/A' }} {{ match.commute.authorRating ? '★' : '' }}</span>
                   <span class="text-on-surface-variant text-xs">· Executive Verified</span>
                 </div>
               </div>
@@ -99,9 +99,9 @@
 
             <div class="bg-surface-container-lowest rounded-lg p-3 mb-4 flex items-center gap-3">
               <div class="flex flex-col items-center gap-1">
-                <span class="material-symbols-outlined text-primary text-lg">directions_car</span>
+                <span class="material-symbols-rounded text-primary text-lg">directions_car</span>
                 <div class="w-[2px] h-4 bg-outline-variant/30"></div>
-                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                <span class="material-symbols-rounded text-primary text-lg" style="font-variation-settings: 'FILL' 1;">location_on</span>
               </div>
               <div class="flex-1 text-sm space-y-1">
                 <div class="flex justify-between">
@@ -112,7 +112,7 @@
                 <div class="flex justify-between">
                   <span class="text-on-surface font-medium">{{ match.commute.destination }}</span>
                   <span class="text-primary font-bold text-xs flex items-center gap-1">
-                    <span class="material-symbols-outlined text-sm">airline_seat_recline_normal</span>
+                    <span class="material-symbols-rounded text-sm">airline_seat_recline_normal</span>
                     {{ match.seatsRemaining }} seat{{ match.seatsRemaining !== 1 ? 's' : '' }} left
                   </span>
                 </div>
@@ -121,15 +121,15 @@
 
             <div class="flex items-center gap-4 mb-4 text-[11px] text-on-surface-variant">
               <div class="flex items-center gap-1">
-                <span class="material-symbols-outlined text-sm text-green-600">my_location</span>
+                <span class="material-symbols-rounded text-sm text-green-600">my_location</span>
                 Pickup: +{{ formatDistance(match.pickupDetourMeters) }}
               </div>
               <div class="flex items-center gap-1">
-                <span class="material-symbols-outlined text-sm text-red-500">location_on</span>
+                <span class="material-symbols-rounded text-sm text-red-500">location_on</span>
                 Dropoff: +{{ formatDistance(match.dropoffDetourMeters) }}
               </div>
               <div class="flex items-center gap-1">
-                <span class="material-symbols-outlined text-sm">schedule</span>
+                <span class="material-symbols-rounded text-sm">schedule</span>
                 {{ match.timeDeltaMinutes === 0 ? 'On time' : `±${match.timeDeltaMinutes} min` }}
               </div>
             </div>
@@ -144,7 +144,7 @@
                 @click="requestRide(match)"
                 class="px-5 py-2.5 bg-gradient-to-br from-primary to-primary-container text-white rounded-lg font-bold text-sm shadow-md shadow-primary/20 active:scale-95 transition-all flex items-center gap-2"
               >
-                <span class="material-symbols-outlined text-sm">send</span>
+                <span class="material-symbols-rounded text-sm">send</span>
                 Request Ride
               </button>
             </div>
@@ -215,10 +215,10 @@ function getMatchQualityLabel(score: number): string {
 
 function getMatchQualityClass(score: number): string {
   const pct = matchScoreToPercent(score);
-  if (pct >= 90) return 'bg-green-100 text-green-700';
-  if (pct >= 70) return 'bg-blue-100 text-blue-700';
-  if (pct >= 50) return 'bg-yellow-100 text-yellow-700';
-  return 'bg-gray-100 text-gray-700';
+  if (pct >= 90) return 'badge-excellent';
+  if (pct >= 70) return 'badge-great';
+  if (pct >= 50) return 'badge-good';
+  return 'badge-fair';
 }
 
 onMounted(async () => {
@@ -285,4 +285,9 @@ const requestRide = async (match: CommuteMatch) => {
 ion-content {
   --background: transparent;
 }
+
+.badge-excellent { background: var(--green-100);  color: var(--green-700);   padding: 2px 10px; border-radius: 9999px; }
+.badge-great     { background: var(--green-50);   color: var(--green-600);   padding: 2px 10px; border-radius: 9999px; }
+.badge-good      { background: var(--gold-100);   color: var(--gold-600);    padding: 2px 10px; border-radius: 9999px; }
+.badge-fair      { background: var(--neutral-200); color: var(--neutral-700); padding: 2px 10px; border-radius: 9999px; }
 </style>

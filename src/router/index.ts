@@ -16,6 +16,10 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/AuthCallbackView.vue')
   },
   {
+    path: '/notifications',
+    component: () => import('../views/NotificationsView.vue')
+  },
+  {
     path: '/login',
     component: () => import('../views/LoginView.vue')
   },
@@ -45,6 +49,10 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/offer-ride',
+    component: () => import('../views/OfferRideView.vue')
+  },
+  {
+    path: '/offer-ride/:commuteId',
     component: () => import('../views/OfferRideView.vue')
   },
   {

@@ -8,14 +8,14 @@
           <template v-if="driver">
             <div class="space-y-6">
               <div class="flex items-center gap-4 p-4 bg-surface-container-low rounded-xl shadow-sm">
-                <div class="w-20 h-20 rounded-full bg-primary flex items-center justify-center text-white font-bold text-3xl">
+                <div class="w-20 h-20 rounded-full flex items-center justify-center font-bold text-3xl" style="background: var(--green-100); color: var(--green-700);">
                   {{ initials }}
                 </div>
                 <div class="flex-1">
                   <p class="font-bold text-on-surface text-2xl">{{ driver.displayName }}</p>
                   <p class="text-on-surface-variant text-base">{{ driver.email }}</p>
                   <span v-if="driver.isVerified" class="text-primary text-xs font-bold flex items-center gap-1 mt-1">
-                    <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+                    <span class="material-symbols-rounded text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
                     Verified Executive
                   </span>
                 </div>
@@ -31,7 +31,7 @@
                   <div class="flex justify-between text-on-surface-variant">
                     <span class="font-medium">Rating</span>
                     <div class="flex items-center gap-1">
-                      <span class="material-symbols-outlined text-yellow-500 text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+                      <span class="material-symbols-rounded text-sm" style="color: var(--gold-400); font-variation-settings: 'FILL' 1;">star</span>
                       <span class="font-bold text-on-surface">{{ driver.rating || 'N/A' }}</span>
                     </div>
                   </div>

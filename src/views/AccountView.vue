@@ -15,7 +15,7 @@
 
         <div class="space-y-4 mb-8">
           <div class="flex items-center gap-4 p-4 bg-surface-container-low rounded-xl">
-            <div class="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white text-2xl font-bold">
+            <div class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold" style="background: var(--green-100); color: var(--green-700);">
               {{ initials }}
             </div>
             <div class="flex-1">
@@ -31,7 +31,7 @@
               </div>
               <p class="text-on-surface-variant text-sm">{{ user?.email || 'Loading...' }}</p>
               <span v-if="user?.isVerified" class="text-primary text-xs font-bold flex items-center gap-1 mt-1">
-                <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+                <span class="material-symbols-rounded text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
                 Verified Executive
               </span>
             </div>
@@ -42,7 +42,7 @@
           {{ formError }}
         </div>
         <div v-if="formSuccess" class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg mb-6 flex items-center gap-2">
-          <span class="material-symbols-outlined text-base">check_circle</span>
+          <span class="material-symbols-rounded text-base">check_circle</span>
           {{ formSuccess }}
         </div>
 
@@ -52,10 +52,10 @@
             class="w-full flex items-center justify-between p-4 bg-surface-container-low hover:bg-surface-container-high transition-colors rounded-xl"
           >
             <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-primary">phone</span>
+              <span class="material-symbols-rounded text-primary">phone</span>
               <span class="text-on-surface font-medium">Edit Phone Number</span>
             </div>
-            <span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+            <span class="material-symbols-rounded text-on-surface-variant">chevron_right</span>
           </button>
 
           <button
@@ -63,10 +63,10 @@
             class="w-full flex items-center justify-between p-4 bg-surface-container-low hover:bg-surface-container-high transition-colors rounded-xl"
           >
             <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-primary">directions_car</span>
+              <span class="material-symbols-rounded text-primary">directions_car</span>
               <span class="text-on-surface font-medium">Manage Vehicle</span>
             </div>
-            <span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+            <span class="material-symbols-rounded text-on-surface-variant">chevron_right</span>
           </button>
 
           <button
@@ -74,10 +74,10 @@
             class="w-full flex items-center justify-between p-4 bg-surface-container-low hover:bg-surface-container-high transition-colors rounded-xl"
           >
             <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-primary">history</span>
+              <span class="material-symbols-rounded text-primary">history</span>
               <span class="text-on-surface font-medium">Activity History</span>
             </div>
-            <span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+            <span class="material-symbols-rounded text-on-surface-variant">chevron_right</span>
           </button>
 
           <button
@@ -85,10 +85,10 @@
             class="w-full flex items-center justify-between p-4 bg-surface-container-low hover:bg-surface-container-high transition-colors rounded-xl"
           >
             <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-primary">help</span>
+              <span class="material-symbols-rounded text-primary">help</span>
               <span class="text-on-surface font-medium">Support & Guidelines</span>
             </div>
-            <span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+            <span class="material-symbols-rounded text-on-surface-variant">chevron_right</span>
           </button>
         </div>
 
@@ -105,7 +105,7 @@
           <div v-if="isEditing" class="flex justify-center gap-4 mb-4">
             <button @click="cancelEdit" :disabled="saving" class="py-3 px-6 bg-surface-container-low text-on-surface-variant font-bold rounded-xl hover:bg-surface-container-high transition-colors disabled:opacity-50">Cancel</button>
             <button @click="updateUserProfile" :disabled="saving" class="py-3 px-6 bg-primary text-on-primary font-bold rounded-xl hover:bg-primary/80 transition-colors disabled:opacity-50 flex items-center gap-2">
-              <span v-if="saving" class="material-symbols-outlined text-sm animate-spin">progress_activity</span>
+              <span v-if="saving" class="material-symbols-rounded text-sm animate-spin">progress_activity</span>
               {{ saving ? 'Saving...' : 'Save' }}
             </button>
           </div>

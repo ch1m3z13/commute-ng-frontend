@@ -58,22 +58,22 @@
             <div class="card p-5">
               <h3 class="text-sm font-semibold text-neutral-700 mb-4 uppercase tracking-wide">Steps</h3>
 
-              <!-- Phone step -->
-              <div class="step-item" :class="{ 'step-item--done': status.phoneVerified }">
+              <!-- Email step -->
+              <div class="step-item" :class="{ 'step-item--done': status.emailVerified }">
                 <div class="step-icon">
-                  <span v-if="status.phoneVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
-                  <span v-else-if="status.phoneVerified === false && pendingStep === 'phone'" class="material-symbols-rounded text-amber-500 animate-pulse" style="font-size:18px;">radio_button_checked</span>
-                  <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">smartphone</span>
+                  <span v-if="status.emailVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
+                  <span v-else-if="status.emailVerified === false && pendingStep === 'email'" class="material-symbols-rounded text-amber-500 animate-pulse" style="font-size:18px;">radio_button_checked</span>
+                  <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">mail</span>
                 </div>
                 <div class="step-body">
-                  <p class="font-semibold text-sm" :class="status.phoneVerified ? 'text-neutral-900' : 'text-neutral-700'">Phone Verification</p>
+                  <p class="font-semibold text-sm" :class="status.emailVerified ? 'text-neutral-900' : 'text-neutral-700'">Email Verification</p>
                   <p class="text-xs text-neutral-500 mt-0.5">
-                    <span v-if="status.phoneVerified">Confirmed — your line is verified</span>
-                    <span v-else>Confirm your mobile number via OTP</span>
+                    <span v-if="status.emailVerified">Confirmed — your email is verified</span>
+                    <span v-else>Confirm your email address via OTP</span>
                   </p>
                 </div>
                 <span
-                  v-if="status.phoneVerified"
+                  v-if="status.emailVerified"
                   class="badge-status badge-done"
                 >Done</span>
                 <span v-else class="badge-status badge-todo">To do</span>
@@ -197,15 +197,15 @@ const tierReached = (tier: Tier): boolean => {
 };
 
 const pendingStep = computed<string>(() => {
-  if (!status.value) return 'phone';
-  if (!status.value.phoneVerified) return 'phone';
+  if (!status.value) return 'email';
+  if (!status.value.emailVerified) return 'email';
   if (!status.value.ninVerified) return 'nin';
   return 'idCard';
 });
 
 const nextActionLabel = computed<string>(() => {
   if (!status.value) return 'Start Verification';
-  if (!status.value.phoneVerified) return 'Verify Phone';
+  if (!status.value.emailVerified) return 'Verify Email';
   if (!status.value.ninVerified) return 'Validate NIN';
   if (!status.value.idCardVerified) return 'Upload ID Card';
   return 'View Progress';
@@ -258,7 +258,7 @@ ion-content { --background: transparent; }
   letter-spacing: 0.02em;
 }
 .tier-basic { background: var(--neutral-200); color: var(--neutral-700); }
-.tier-standard { background: var(--blue-100); color: var(--blue-700); }
+.tier-standard { background: var(--green-50); color: var(--green-600); }
 .tier-full { background: var(--gold-100); color: var(--gold-600); }
 
 /* Tier pips */
@@ -297,7 +297,7 @@ ion-content { --background: transparent; }
   flex-shrink: 0;
 }
 .badge-done { background: var(--green-100); color: var(--green-700); }
-.badge-pending { background: var(--amber-100); color: var(--amber-600); }
+.badge-pending { background: var(--gold-100); color: var(--gold-600); }
 .badge-rejected { background: #FEE2E2; color: var(--color-error); }
 .badge-todo { background: var(--neutral-200); color: var(--neutral-700); }
 
