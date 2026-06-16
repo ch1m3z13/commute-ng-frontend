@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CommuteNG QA Test Runner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .header-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-box .label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .controls {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .controls button, .controls select {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        select {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .view-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .test-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .test-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 5px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .test-card.pass {
+            border-left-color: #48bb78;
+            background: #f0fdf4;
+        }
+
+        .test-card.fail {
+            border-left-color: #f56565;
+            background: #fef2f2;
+        }
+
+        .test-card.pending {
+            border-left-color: #ed8936;
+            background: #fffaf0;
+        }
+
+        .test-card.blocked {
+            border-left-color: #a0aec0;
+            background: #f7fafc;
+        }
+
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .test-id {
+            font-size: 12px;
+            font-weight: 600;
+            color: #667eea;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .test-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-top: 5px;
+        }
+
+        .test-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #666;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            gap: 5px;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: #999;
+        }
+
+        .test-section {
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .section-content {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .steps-list {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+
+        .steps-list li {
+            counter-increment: step-counter;
+            margin-bottom: 10px;
+            padding-left: 28px;
+            position: relative;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .steps-list li:before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 24px;
+            height: 24px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .expected-results {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+            margin-top: 10px;
+        }
+
+        .result-input {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .result-input textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .status-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .status-btn.pass-btn {
+            border-color: #48bb78;
+            color: #48bb78;
+        }
+
+        .status-btn.pass-btn.selected {
+            background: #48bb78;
+            color: white;
+        }
+
+        .status-btn.fail-btn {
+            border-color: #f56565;
+            color: #f56565;
+        }
+
+        .status-btn.fail-btn.selected {
+            background: #f56565;
+            color: white;
+        }
+
+        .status-btn.blocked-btn {
+            border-color: #a0aec0;
+            color: #a0aec0;
+        }
+
+        .status-btn.blocked-btn.selected {
+            background: #a0aec0;
+            color: white;
+        }
+
+        .status-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .single-view {
+            display: none;
+        }
+
+        .single-view.active {
+            display: block;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover {
+            background: #5568d3;
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .test-counter {
+            color: #999;
+            font-size: 14px;
+            margin: 0 15px;
+        }
+
+        .category-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .category-badge {
+            padding: 4px 12px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-badge:hover {
+            background: #e0e0e0;
+        }
+
+        .category-badge.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .summary-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .summary-modal.active {
+            display: flex;
+        }
+
+        .summary-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .summary-content h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 16px;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-item .label {
+            color: #666;
+        }
+
+        .summary-item .value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .export-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .view-toggle {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .test-card {
+                padding: 15px;
+            }
+
+            .status-buttons {
+                flex-direction: column;
+            }
+
+            .status-btn {
+                min-width: unset;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🧪 CommuteNG QA Test Runner</h1>
+            <p><strong>Test Environment:</strong> http://52.213.93.48/login</p>
+            
+            <div class="header-stats">
+                <div class="stat-box">
+                    <div class="number" id="totalTests">0</div>
+                    <div class="label">Total Tests</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="passCount" style="color: #48bb78;">0</div>
+                    <div class="label">Passed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="failCount" style="color: #f56565;">0</div>
+                    <div class="label">Failed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="blockedCount" style="color: #a0aec0;">0</div>
+                    <div class="label">Blocked</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="pendingCount" style="color: #ed8936;">0</div>
+                    <div class="label">Pending</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Controls -->
+        <div class="controls">
+            <select id="categoryFilter">
+                <option value="">All Categories</option>
+            </select>
+
+            <select id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="pass">Passed</option>
+                <option value="fail">Failed</option>
+                <option value="blocked">Blocked</option>
+                <option value="pending">Pending</option>
+            </select>
+
+            <button class="btn-secondary" onclick="resetAllResults()">Reset All</button>
+            <button class="btn-success" onclick="openSummary()">📊 View Summary</button>
+
+            <div class="view-toggle" style="margin-left: auto;">
+                <button class="view-btn active" onclick="switchView('grid')">Grid View</button>
+                <button class="view-btn" onclick="switchView('single')">Single View</button>
+            </div>
+        </div>
+
+        <!-- Grid View -->
+        <div id="gridView" class="test-container"></div>
+
+        <!-- Single View -->
+        <div id="singleView" class="single-view">
+            <div id="singleTestCard"></div>
+            <div class="navigation-buttons">
+                <button class="nav-btn" onclick="previousTest()" id="prevBtn">← Previous</button>
+                <span class="test-counter"><span id="currentTest">0</span> / <span id="totalTestsNav">0</span></span>
+                <button class="nav-btn" onclick="nextTest()" id="nextBtn">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Modal -->
+    <div id="summaryModal" class="summary-modal">
+        <div class="summary-content">
+            <h2>Test Run Summary</h2>
+            <div class="summary-item">
+                <span class="label">Total Tests:</span>
+                <span class="value" id="summaryTotal">0</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">✅ Passed:</span>
+                <span class="value" style="color: #48bb78;" id="summaryPass">0</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">❌ Failed:</span>
+                <span class="value" style="color: #f56565;" id="summaryFail">0</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">🚫 Blocked:</span>
+                <span class="value" style="color: #a0aec0;" id="summaryBlocked">0</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">⏳ Pending:</span>
+                <span class="value" style="color: #ed8936;" id="summaryPending">0</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Pass Rate:</span>
+                <span class="value" id="summaryPassRate">0%</span>
+            </div>
+            <button class="export-btn" onclick="exportResults()">📥 Export Results (JSON)</button>
+            <button class="export-btn" style="background: #666; margin-top: 10px;" onclick="closeSummary()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Test Data
+        const testData = [
+            {
+                id: "A1",
+                category: "Authentication",
+                title: "Login with Verified Passenger Account",
+                account: "Aminu Bello (aminu@company.com / Password1!)",
+                steps: [
+                    "Open http://52.213.93.48/login",
+                    "Fill in Email: aminu@company.com",
+                    "Fill in Password: Password1!",
+                    "Tap 'Sign In' button"
+                ],
+                expected: "Login is successful. User is redirected to /home. JWT token is stored in localStorage. No error message appears.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "A2",
+                category: "Authentication",
+                title: "Login with Verified Driver Account",
+                account: "Chinedu Okafor (chinedu@company.com / Password1!)",
+                steps: [
+                    "Open http://52.213.93.48/login",
+                    "Fill in Email: chinedu@company.com",
+                    "Fill in Password: Password1!",
+                    "Tap 'Sign In'"
+                ],
+                expected: "Login is successful. User is redirected to /home. Driver dashboard is displayed with 'My Commutes' or 'Offer Rides' button visible.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "A3",
+                category: "Authentication",
+                title: "Login with Invalid Email",
+                account: "N/A",
+                steps: [
+                    "Open http://52.213.93.48/login",
+                    "Fill in Email: nonexistent@example.com",
+                    "Fill in Password: SomePass123!",
+                    "Tap 'Sign In'"
+                ],
+                expected: "Error message appears: 'Email or password is incorrect'. User remains on login screen. No JWT is stored.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "A4",
+                category: "Authentication",
+                title: "Login with Incorrect Password",
+                account: "Aminu Bello",
+                steps: [
+                    "Open http://52.213.93.48/login",
+                    "Fill in Email: aminu@company.com",
+                    "Fill in Password: WrongPassword123!",
+                    "Tap 'Sign In'"
+                ],
+                expected: "Error message appears: 'Email or password is incorrect'. User remains on login screen. No JWT is stored.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "A5",
+                category: "Authentication",
+                title: "Session Persistence After Page Refresh",
+                account: "Aminu Bello (logged in)",
+                steps: [
+                    "Log in successfully",
+                    "Verify you are on /home",
+                    "Refresh page (F5 or Cmd+R)",
+                    "Wait for page to reload"
+                ],
+                expected: "User remains logged in after refresh. User is still on /home. No redirect to /login. JWT token is still present in localStorage.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "A6",
+                category: "Authentication",
+                title: "Manual Logout",
+                account: "Aminu Bello (logged in)",
+                steps: [
+                    "Navigate to Account page (bottom nav)",
+                    "Tap 'Sign Out' or 'Logout' button",
+                    "Confirm logout in confirmation dialog"
+                ],
+                expected: "User is redirected to /login. JWT token is removed from localStorage. Login form is displayed and ready for new login.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "A7",
+                category: "Authentication",
+                title: "Protected Route Access Without Token",
+                account: "N/A",
+                steps: [
+                    "Open browser console",
+                    "Clear localStorage: localStorage.clear()",
+                    "Manually navigate to http://52.213.93.48/home"
+                ],
+                expected: "User is redirected to /login. Login form is displayed.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "D1",
+                category: "Passenger Flows",
+                title: "Access Find Ride Screen",
+                account: "Aminu Bello (verified passenger, logged in)",
+                steps: [
+                    "Verify you are on /home",
+                    "Tap 'Find a Ride' button or navigate to ride search",
+                    "Verify navigation to /find-ride"
+                ],
+                expected: "Find Ride screen is displayed. Two input fields visible: 'Pickup Location' and 'Destination'. Time picker available. 'Search' button present.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "D2",
+                category: "Passenger Flows",
+                title: "Search for Available Commutes",
+                account: "Aminu Bello (on /find-ride)",
+                steps: [
+                    "Enter Pickup: Wuse (matches Chinedu's commute)",
+                    "Enter Destination: Gwarinpa",
+                    "Select time: 07:30 AM",
+                    "Tap 'Search'"
+                ],
+                expected: "Page redirects to /ride-results. Chinedu Okafor's commute is displayed with rating 4.8⭐, pickup time 7:30 AM, available seats, and price per seat. Match quality shown as 'Perfect' or 'Excellent'.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "D3",
+                category: "Passenger Flows",
+                title: "Search with No Matching Results",
+                account: "Aminu Bello (on /find-ride)",
+                steps: [
+                    "Enter Pickup: Unlikely Location X",
+                    "Enter Destination: Unlikely Location Y",
+                    "Select time: 11:30 PM",
+                    "Tap 'Search'"
+                ],
+                expected: "Page redirects to /ride-results. Empty state message: 'No rides found for your route'. Suggestion button visible. No error message.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "D4",
+                category: "Passenger Flows",
+                title: "Request a Ride (Book a Commute)",
+                account: "Aminu Bello (on /ride-results with available commute)",
+                steps: [
+                    "View Chinedu Okafor's commute in results",
+                    "Tap 'Request Ride' button",
+                    "Review booking summary",
+                    "Tap 'Confirm Request' or 'Book Now'"
+                ],
+                expected: "Booking request is submitted. User is redirected to /my-bookings. New booking appears with status 'Pending' or 'Requested'. Success message shown.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "D5",
+                category: "Passenger Flows",
+                title: "View My Bookings (Passenger)",
+                account: "Aminu Bello (after booking a ride)",
+                steps: [
+                    "Navigate to 'My Bookings' via bottom navigation",
+                    "View list of bookings"
+                ],
+                expected: "All bookings are displayed. Each shows driver name, rating, route, scheduled time, and status badge. Bookings ordered newest first.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "D6",
+                category: "Passenger Flows",
+                title: "Cancel a Booking",
+                account: "Aminu Bello (with pending booking)",
+                steps: [
+                    "Navigate to 'My Bookings'",
+                    "Tap on pending booking",
+                    "Tap 'Cancel Booking' button",
+                    "Confirm cancellation"
+                ],
+                expected: "Booking status changes to 'Cancelled'. Confirmation message shown. Booking moved to history or marked cancelled. Driver is notified.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "D7",
+                category: "Passenger Flows",
+                title: "View Driver Profile from Search Results",
+                account: "Aminu Bello (on /ride-results)",
+                steps: [
+                    "On ride results, tap driver name or profile picture (Chinedu Okafor)",
+                    "Navigate to driver profile page"
+                ],
+                expected: "Driver profile displayed showing name, photo, rating 4.8⭐ (12 reviews), vehicle details, verification badge. 'Back' button returns to results.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "E1",
+                category: "Driver Flows",
+                title: "View Driver Dashboard",
+                account: "Chinedu Okafor (verified driver, logged in)",
+                steps: [
+                    "Log in as Chinedu Okafor (chinedu@company.com / Password1!)",
+                    "Verify navigation to /home",
+                    "Look for driver-specific sections"
+                ],
+                expected: "Driver dashboard shows 'My Commutes' section with published commute (Wuse → Gwarinpa), 'Ride Requests' section, 'Offer a Ride' button, and driver metrics.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "E2",
+                category: "Driver Flows",
+                title: "View Published Commute Details",
+                account: "Chinedu Okafor (on /home or commutes list)",
+                steps: [
+                    "Locate published commute: 'Wuse → Gwarinpa, 7:30 AM'",
+                    "Tap on commute to view details"
+                ],
+                expected: "Commute details displayed: route, time (7:30 AM), recurrence (Weekdays), available seats, price per seat, vehicle details. Edit and Delete buttons available.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "E3",
+                category: "Driver Flows",
+                title: "Edit Published Commute",
+                account: "Chinedu Okafor (viewing commute details)",
+                steps: [
+                    "Tap 'Edit' button on commute",
+                    "Change price from ₦500 to ₦550",
+                    "Tap 'Update' or 'Save'"
+                ],
+                expected: "Commute is updated on backend. Confirmation message shown. Updated price reflected in details. Updated price visible to passengers searching.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "E4",
+                category: "Driver Flows",
+                title: "View Ride Requests (Driver)",
+                account: "Chinedu Okafor (with incoming booking request)",
+                steps: [
+                    "Navigate to 'My Requests' or 'Ride Requests'",
+                    "View pending requests"
+                ],
+                expected: "Pending booking request displayed showing passenger name (Aminu Bello), rating, route confirmation, time, and status 'Pending'. Action buttons: Accept, Reject, Message.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "E5",
+                category: "Driver Flows",
+                title: "Accept a Ride Request (Driver)",
+                account: "Chinedu Okafor (with pending request from Aminu)",
+                steps: [
+                    "Tap 'Accept' on the pending request",
+                    "Confirm acceptance"
+                ],
+                expected: "Request status changes to 'Accepted' or 'Confirmed'. Booking appears in driver's active rides. Passenger is notified. Booking status updates on passenger's side to 'Confirmed'.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "E6",
+                category: "Driver Flows",
+                title: "Mark Ride as Complete (Driver)",
+                account: "Chinedu Okafor (with accepted booking)",
+                steps: [
+                    "Navigate to active booking",
+                    "Tap 'Complete Ride' or 'Ride Finished'",
+                    "Confirm completion"
+                ],
+                expected: "Booking status changes to 'Completed'. Passenger is notified. Both can now rate each other. Booking is archived to history.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "F1",
+                category: "Chat & Notifications",
+                title: "Initiate Chat (Passenger to Driver)",
+                account: "Aminu Bello (with confirmed booking)",
+                steps: [
+                    "Navigate to booking details",
+                    "Tap 'Chat' or 'Message Driver'"
+                ],
+                expected: "Chat interface is displayed. Previous messages shown (if any). Message input field visible. Send button present.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "F2",
+                category: "Chat & Notifications",
+                title: "Send Chat Message",
+                account: "Aminu Bello (in chat screen)",
+                steps: [
+                    "Type message: 'Hi Chinedu, I'll be ready at 7:15 AM'",
+                    "Tap 'Send'",
+                    "Wait for message to appear in chat list"
+                ],
+                expected: "Message appears in chat immediately. Message marked as 'Sent'. Message persisted on backend. Timestamp shown. Chinedu can see message when he opens chat.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "F3",
+                category: "Chat & Notifications",
+                title: "Receive Notification (Driver Accepts Request)",
+                account: "Aminu Bello (with pending booking) + Chinedu (in separate session)",
+                steps: [
+                    "Keep passenger's app in foreground",
+                    "In separate session, log in as Chinedu",
+                    "Chinedu accepts the request",
+                    "Return to passenger session and observe"
+                ],
+                expected: "In-app notification appears: 'Chinedu accepted your request!'. Booking status updates to 'Confirmed'. Optional sound/vibration alert plays.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "F4",
+                category: "Chat & Notifications",
+                title: "View Notifications Panel",
+                account: "Aminu Bello (with notifications received)",
+                steps: [
+                    "Tap notification bell icon in header",
+                    "View notifications panel or page"
+                ],
+                expected: "List of notifications displayed. Each shows type icon, title, message, timestamp, and read/unread indicator. Ordered newest first.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "G1",
+                category: "Account Management",
+                title: "View User Profile",
+                account: "Aminu Bello (logged in)",
+                steps: [
+                    "Navigate to Account page (bottom nav)",
+                    "View profile section"
+                ],
+                expected: "Profile screen displays: display name (Aminu Bello), email (aminu@company.com), phone (+2348045678901), verification status badge 'Verified', member since date. Edit buttons visible.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "G2",
+                category: "Account Management",
+                title: "View Driver Profile (Chinedu)",
+                account: "Chinedu Okafor (driver, logged in)",
+                steps: [
+                    "Navigate to Account page",
+                    "View driver profile section"
+                ],
+                expected: "Driver profile shows: name (Chinedu Okafor), email, phone, rating (4.8⭐, 12 reviews), vehicle (Toyota Camry, Silver), verification status, total rides completed.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "G3",
+                category: "Account Management",
+                title: "Edit Profile Display Name",
+                account: "Aminu Bello (on Account page)",
+                steps: [
+                    "Tap 'Edit Profile' or pencil icon",
+                    "Change name to 'Aminu Bello Updated'",
+                    "Save changes"
+                ],
+                expected: "Display name is updated. Confirmation message appears. Updated name reflected immediately. Change persists across sessions.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "G4",
+                category: "Account Management",
+                title: "Update Phone Number",
+                account: "Grace Ogundimu (on Account settings)",
+                steps: [
+                    "Navigate to 'Edit Phone' or phone field",
+                    "Change phone to +2348987654321",
+                    "Save"
+                ],
+                expected: "Phone is validated. Update submitted to backend. Confirmation message appears. Phone number updates in profile.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "G5",
+                category: "Account Management",
+                title: "Logout from Account Page",
+                account: "Aminu Bello (logged in)",
+                steps: [
+                    "Navigate to Account page",
+                    "Scroll to bottom",
+                    "Tap 'Sign Out' or 'Logout' button",
+                    "Confirm logout"
+                ],
+                expected: "User is logged out. Redirected to /login. JWT token cleared from localStorage. Login form ready for new login.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "H1",
+                category: "Error Handling",
+                title: "Network Disconnection During Search",
+                account: "Aminu Bello (on /find-ride)",
+                steps: [
+                    "Fill in search details",
+                    "Disconnect network (toggle airplane mode)",
+                    "Tap 'Search'"
+                ],
+                expected: "Error message: 'No internet connection. Please check your connection and try again.' User remains on /find-ride. Retry option available.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "H2",
+                category: "Error Handling",
+                title: "API Server Error (500) Handling",
+                account: "Any user performing API call",
+                steps: [
+                    "Perform action that calls API (e.g., search)",
+                    "Backend returns 500 Internal Server Error"
+                ],
+                expected: "Error message: 'Server error. Please try again later.' User not stuck on loading screen. Retry option available. No technical error details exposed.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "H3",
+                category: "Error Handling",
+                title: "Duplicate Form Submission Prevention",
+                account: "Aminu Bello (on booking confirmation screen)",
+                steps: [
+                    "Rapidly click 'Confirm Request' button twice"
+                ],
+                expected: "Only one request submitted. Submit button disabled after first click. Loading indicator prevents second submission. Single confirmation received.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "H4",
+                category: "Error Handling",
+                title: "Empty State - No Bookings",
+                account: "Grace Ogundimu (fresh passenger with no bookings)",
+                steps: [
+                    "Log in as Grace",
+                    "Navigate to 'My Bookings'"
+                ],
+                expected: "Empty state message: 'You haven't booked any rides yet'. Call-to-action: 'Find a Ride' button. Optional illustration/icon. Not just blank screen.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "I1",
+                category: "Performance & Mobile",
+                title: "Initial Page Load Time",
+                account: "N/A",
+                steps: [
+                    "Fresh browser session",
+                    "Navigate to http://52.213.93.48/login",
+                    "Measure time until visible content appears"
+                ],
+                expected: "First content paint within 2-3 seconds. Page interactive within 3-4 seconds. No spinner after 2 seconds.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "I2",
+                category: "Performance & Mobile",
+                title: "Mobile Keyboard Handling",
+                account: "Aminu Bello (on login page, mobile device)",
+                steps: [
+                    "Open login page on mobile",
+                    "Tap email input",
+                    "Mobile keyboard opens",
+                    "Verify form adjusts"
+                ],
+                expected: "Input field remains visible above keyboard. Form scrolls up if needed. User can see what they're typing. No content hidden behind keyboard.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "I3",
+                category: "Performance & Mobile",
+                title: "Touch Target Size",
+                account: "Any user (on mobile device)",
+                steps: [
+                    "Measure button sizes in DevTools",
+                    "Attempt to tap small elements"
+                ],
+                expected: "All interactive elements at least 44×44 px. Proper spacing between buttons. No accidental taps on nearby elements.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "I4",
+                category: "Performance & Mobile",
+                title: "Responsive Design - Landscape",
+                account: "Aminu Bello (logged in, on mobile)",
+                steps: [
+                    "Open app in portrait",
+                    "Rotate to landscape",
+                    "Verify layout"
+                ],
+                expected: "Layout reflows to use width efficiently. No content cut off. Navigation accessible. Form fields usable.",
+                status: "pending",
+                actualResult: ""
+            },
+            {
+                id: "I5",
+                category: "Performance & Mobile",
+                title: "Responsive Design - Tablet",
+                account: "Aminu Bello (on tablet emulator, 768px width)",
+                steps: [
+                    "Open app on tablet (portrait and landscape)",
+                    "Verify layout"
+                ],
+                expected: "Layout optimized for tablet width. Not stretched or unusably large. Multi-column layout if appropriate. Navigation accessible.",
+                status: "pending",
+                actualResult: ""
+            }
+        ];
+
+        // Initialize app
+        let currentView = 'grid';
+        let currentTestIndex = 0;
+        let filteredTests = [...testData];
+
+        function initializeApp() {
+            updateStats();
+            renderGridView();
+            populateCategoryFilter();
+            document.getElementById('totalTestsNav').textContent = testData.length;
+        }
+
+        function populateCategoryFilter() {
+            const categories = [...new Set(testData.map(t => t.category))];
+            const select = document.getElementById('categoryFilter');
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                select.appendChild(option);
+            });
+        }
+
+        function renderGridView() {
+            const container = document.getElementById('gridView');
+            container.innerHTML = '';
+
+            filteredTests.forEach((test, index) => {
+                container.appendChild(createTestCard(test, index));
+            });
+        }
+
+        function createTestCard(test, index) {
+            const card = document.createElement('div');
+            card.className = `test-card ${test.status}`;
+            card.innerHTML = `
+                <div class="test-header">
+                    <div>
+                        <div class="test-id">${test.id}</div>
+                        <div class="test-title">${test.title}</div>
+                    </div>
+                </div>
+
+                <div class="test-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Category:</span>
+                        <span>${test.category}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Account:</span>
+                        <span>${test.account}</span>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <div class="section-title">Steps</div>
+                    <ol class="steps-list">
+                        ${test.steps.map(step => `<li>${step}</li>`).join('')}
+                    </ol>
+                </div>
+
+                <div class="test-section">
+                    <div class="section-title">Expected Result</div>
+                    <div class="expected-results">${test.expected}</div>
+                </div>
+
+                <div class="result-input">
+                    <div class="section-title">Actual Result</div>
+                    <textarea id="result-${index}" placeholder="Enter what actually happened...">${test.actualResult}</textarea>
+                </div>
+
+                <div class="status-buttons">
+                    <button class="status-btn pass-btn ${test.status === 'pass' ? 'selected' : ''}" 
+                            onclick="setStatus(${index}, 'pass', true)">✓ Pass</button>
+                    <button class="status-btn fail-btn ${test.status === 'fail' ? 'selected' : ''}" 
+                            onclick="setStatus(${index}, 'fail', true)">✗ Fail</button>
+                    <button class="status-btn blocked-btn ${test.status === 'blocked' ? 'selected' : ''}" 
+                            onclick="setStatus(${index}, 'blocked', true)">⊘ Blocked</button>
+                </div>
+            `;
+            return card;
+        }
+
+        function setStatus(index, status, isGridView = false) {
+            const actualResult = document.getElementById(`result-${index}`).value;
+            testData[index].status = status;
+            testData[index].actualResult = actualResult;
+
+            if (isGridView) {
+                renderGridView();
+            } else {
+                renderSingleView();
+            }
+            updateStats();
+        }
+
+        function updateStats() {
+            const total = testData.length;
+            const pass = testData.filter(t => t.status === 'pass').length;
+            const fail = testData.filter(t => t.status === 'fail').length;
+            const blocked = testData.filter(t => t.status === 'blocked').length;
+            const pending = testData.filter(t => t.status === 'pending').length;
+
+            document.getElementById('totalTests').textContent = total;
+            document.getElementById('passCount').textContent = pass;
+            document.getElementById('failCount').textContent = fail;
+            document.getElementById('blockedCount').textContent = blocked;
+            document.getElementById('pendingCount').textContent = pending;
+        }
+
+        function switchView(view) {
+            currentView = view;
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('gridView').style.display = view === 'grid' ? 'grid' : 'none';
+            document.getElementById('singleView').classList.toggle('active', view === 'single');
+
+            if (view === 'single') {
+                renderSingleView();
+            }
+        }
+
+        function renderSingleView() {
+            applyFilters();
+            currentTestIndex = Math.min(currentTestIndex, filteredTests.length - 1);
+            
+            if (filteredTests.length === 0) {
+                document.getElementById('singleTestCard').innerHTML = '<p style="text-align: center; padding: 40px; color: #999;">No tests match the selected filters.</p>';
+                document.getElementById('prevBtn').disabled = true;
+                document.getElementById('nextBtn').disabled = true;
+                return;
+            }
+
+            const test = filteredTests[currentTestIndex];
+            const originalIndex = testData.indexOf(test);
+
+            document.getElementById('singleTestCard').innerHTML = createTestCard(test, originalIndex).innerHTML;
+            document.getElementById('currentTest').textContent = currentTestIndex + 1;
+            document.getElementById('totalTestsNav').textContent = filteredTests.length;
+
+            document.getElementById('prevBtn').disabled = currentTestIndex === 0;
+            document.getElementById('nextBtn').disabled = currentTestIndex === filteredTests.length - 1;
+        }
+
+        function nextTest() {
+            if (currentTestIndex < filteredTests.length - 1) {
+                currentTestIndex++;
+                renderSingleView();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function previousTest() {
+            if (currentTestIndex > 0) {
+                currentTestIndex--;
+                renderSingleView();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function applyFilters() {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            filteredTests = testData.filter(test => {
+                const matchCategory = !categoryFilter || test.category === categoryFilter;
+                const matchStatus = !statusFilter || test.status === statusFilter;
+                return matchCategory && matchStatus;
+            });
+        }
+
+        document.getElementById('categoryFilter').addEventListener('change', () => {
+            applyFilters();
+            currentTestIndex = 0;
+            if (currentView === 'grid') {
+                renderGridView();
+            } else {
+                renderSingleView();
+            }
+        });
+
+        document.getElementById('statusFilter').addEventListener('change', () => {
+            applyFilters();
+            currentTestIndex = 0;
+            if (currentView === 'grid') {
+                renderGridView();
+            } else {
+                renderSingleView();
+            }
+        });
+
+        function openSummary() {
+            const total = testData.length;
+            const pass = testData.filter(t => t.status === 'pass').length;
+            const fail = testData.filter(t => t.status === 'fail').length;
+            const blocked = testData.filter(t => t.status === 'blocked').length;
+            const pending = testData.filter(t => t.status === 'pending').length;
+            const passRate = total > 0 ? Math.round((pass / (total - pending)) * 100) : 0;
+
+            document.getElementById('summaryTotal').textContent = total;
+            document.getElementById('summaryPass').textContent = pass;
+            document.getElementById('summaryFail').textContent = fail;
+            document.getElementById('summaryBlocked').textContent = blocked;
+            document.getElementById('summaryPending').textContent = pending;
+            document.getElementById('summaryPassRate').textContent = isNaN(passRate) ? 'N/A' : passRate + '%';
+
+            document.getElementById('summaryModal').classList.add('active');
+        }
+
+        function closeSummary() {
+            document.getElementById('summaryModal').classList.remove('active');
+        }
+
+        function exportResults() {
+            const results = {
+                exportDate: new Date().toISOString(),
+                testEnvironment: 'http://52.213.93.48/login',
+                summary: {
+                    total: testData.length,
+                    passed: testData.filter(t => t.status === 'pass').length,
+                    failed: testData.filter(t => t.status === 'fail').length,
+                    blocked: testData.filter(t => t.status === 'blocked').length,
+                    pending: testData.filter(t => t.status === 'pending').length
+                },
+                tests: testData
+            };
+
+            const dataStr = JSON.stringify(results, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `commuteng-qa-results-${new Date().getTime()}.json`;
+            link.click();
+        }
+
+        function resetAllResults() {
+            if (confirm('Are you sure you want to reset all test results?')) {
+                testData.forEach(test => {
+                    test.status = 'pending';
+                    test.actualResult = '';
+                });
+                updateStats();
+                renderGridView();
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>
