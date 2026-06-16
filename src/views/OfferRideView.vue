@@ -370,18 +370,33 @@ const weekDays = [
   { label: 'Sun', value: 'sunday' },
 ];
 
-import type { Commute } from '../types/api';
-
-const commute = ref<Partial<Omit<Commute, 'carYear'> & { carYear: string }> & {
+interface CommuteForm {
+  id?: string;
+  authorUid?: string;
+  authorName?: string;
+  authorPhoto?: string | null;
   startPoint: string;
   startLat: number | null;
   startLng: number | null;
   destination: string;
   destLat: number | null;
   destLng: number | null;
+  departureTime: string;
+  seatsAvailable: number;
+  carMake: string;
+  carModel: string;
+  carYear: string;
+  plateNumber: string;
+  shift: 'morning' | 'evening';
+  recurring: boolean;
+  daysOfWeek: string[];
   pickupRadiusMeters: number;
   timeFlexibilityMinutes: number;
-}>({
+  status?: string;
+  type?: string;
+}
+
+const commute = ref<CommuteForm>({
   startPoint: '', startLat: null, startLng: null,
   destination: '', destLat: null, destLng: null,
   departureTime: '08:00', seatsAvailable: 3,
@@ -450,18 +465,18 @@ onMounted(async () => {
   try {
     // 1. Check if user has a vehicle configured (Requirement for offering rides)
     const profile = await api.getMyProfile();
-    const vehicle = profile.user?.vehicle;
-    if (!vehicle?.make || !vehicle?.plateNumber) {
+    const user = profile.user;
+    if (!user?.carMake || !user?.plateNumber) {
       errorMessage.value = 'Please configure your vehicle details before offering a ride.';
       setTimeout(() => router.push('/account/manage-vehicle'), 3000);
       return;
     }
     
     // Pre-fill vehicle details from profile to save user time
-    commute.value.carMake = vehicle.make || '';
-    commute.value.carModel = vehicle.model || '';
-    commute.value.carYear = String(vehicle.year ?? '');
-    commute.value.plateNumber = vehicle.plateNumber || '';
+    commute.value.carMake = user.carMake || '';
+    commute.value.carModel = user.carModel || '';
+    commute.value.carYear = String(user.carYear ?? '');
+    commute.value.plateNumber = user.plateNumber || '';
 
     const commuteId = route.params.commuteId as string;
     if (commuteId) {
@@ -473,11 +488,11 @@ onMounted(async () => {
         commute.value = {
           ...commute.value,
           startPoint: data.startPoint || '',
-          startLat: data.startPointLat ?? null,
-          startLng: data.startPointLng ?? null,
+          startLat: data.startLat ?? null,
+          startLng: data.startLng ?? null,
           destination: data.destination || '',
-          destLat: data.destinationLat ?? null,
-          destLng: data.destinationLng ?? null,
+          destLat: data.destLat ?? null,
+          destLng: data.destLng ?? null,
           departureTime: data.departureTime || '',
           seatsAvailable: Number(data.seatsAvailable) || 3,
           carMake: data.carMake || '',

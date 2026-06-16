@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 import { authService } from '../services/authService';
+import { api } from '../lib/api';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -22,6 +23,10 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/login',
     component: () => import('../views/LoginView.vue')
+  },
+  {
+    path: '/reset-password',
+    component: () => import('../views/ResetPasswordView.vue')
   },
   {
     path: '/setup-identity',
@@ -91,7 +96,28 @@ const routes: Array<RouteRecordRaw> = [
     path: '/driver-profile/:uid',
     name: 'DriverProfile',
     component: () => import('../views/DriverProfileView.vue')
-  }
+  },
+  // Admin routes
+  {
+    path: '/admin',
+    component: () => import('../views/admin/AdminDashboardView.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true },
+  },
+  {
+    path: '/admin/users',
+    component: () => import('../views/admin/AdminUsersView.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true },
+  },
+  {
+    path: '/admin/verifications',
+    component: () => import('../views/admin/AdminVerificationsView.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true },
+  },
+  {
+    path: '/admin/rides',
+    component: () => import('../views/admin/AdminRidesView.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true },
+  },
 ];
 
 const router = createRouter({
@@ -99,7 +125,7 @@ const router = createRouter({
   routes
 });
 
-const publicRoutes = ['/splash', '/login', '/auth/callback'];
+const publicRoutes = ['/splash', '/login', '/auth/callback', '/reset-password'];
 
 // Routes that require minimum verification tier
 // 'standard' = phone + NIN done → can offer rides
@@ -143,6 +169,20 @@ router.beforeEach(async (to, _from, next) => {
   if (!isAuthenticated) {
     next('/login');
     return;
+  }
+
+  // Admin route guard
+  if (to.meta.requiresAdmin) {
+    try {
+      const profile = await api.getMyProfile();
+      if (profile.user.role !== 'admin') {
+        next('/home');
+        return;
+      }
+    } catch {
+      next('/login');
+      return;
+    }
   }
 
   // Tier gate check

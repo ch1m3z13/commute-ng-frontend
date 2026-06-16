@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useNotifications } from '../../../composables/useNotifications';
 import { api } from '../../../lib/api';
 

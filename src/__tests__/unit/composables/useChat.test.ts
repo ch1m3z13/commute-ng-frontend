@@ -22,13 +22,13 @@ describe('useChat', () => {
 
   it('fetches messages and updates ref', async () => {
     (api.getChatMessages as any).mockResolvedValueOnce({
-      messages: [{ id: '1', text: 'hello', senderUid: 'user1', senderName: 'Test', createdAt: new Date().toISOString() }],
+      messages: [{ id: '1', body: 'hello', senderUid: 'user1', senderName: 'Test', createdAt: new Date().toISOString() }],
     });
 
     const { messages, fetchMessages } = useChat();
     await fetchMessages('ride-1');
     expect(messages.value).toHaveLength(1);
-    expect(messages.value[0].text).toBe('hello');
+    expect(messages.value[0].body).toBe('hello');
   });
 
   it('sends message successfully', async () => {

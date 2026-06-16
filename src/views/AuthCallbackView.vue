@@ -34,14 +34,20 @@ const router = useRouter();
 
 onMounted(async () => {
   const hash = window.location.hash;
-  const token = hash.startsWith('#token=') ? decodeURIComponent(hash.slice('#token='.length)) : null;
+  const params = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
+  const token = params.get('token');
+  const refreshToken = params.get('refreshToken');
 
   if (token) {
     authService.setAccessToken(token);
+    if (refreshToken) {
+      authService.setRefreshToken(refreshToken);
+    }
     window.history.replaceState({}, '', window.location.pathname + window.location.search);
 
     try {
-      const profile = await api.getMyProfile() as unknown as Record<string, unknown>;
+      const profileResponse = await api.getMyProfile();
+      const profile = profileResponse.user;
       const hasIdentity = Boolean(
         profile.displayName && String(profile.displayName).trim() &&
         profile.nin && String(profile.nin).trim()

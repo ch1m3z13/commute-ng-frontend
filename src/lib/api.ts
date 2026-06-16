@@ -17,6 +17,7 @@ import type {
   UnreadCountResponse,
   ChatMessagesResponse,
   SendMessageResponse,
+  ConversationsResponse,
   VerificationStatus,
   SubmitVerificationResponse,
   MatchingPreferences,
@@ -28,6 +29,16 @@ import type {
   VerifyOtpResponse,
   ResendOtpResponse,
   SubmitIdCardResponse,
+  RateRideResponse,
+  RideRatingResponse,
+  UserRatingsResponse,
+  PasswordResetRequestResponse,
+  PasswordResetResponse,
+  AdminStats,
+  AdminUsersResponse,
+  AdminPendingVerificationsResponse,
+  AdminCommutesResponse,
+  AdminRidesResponse,
 } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
@@ -62,7 +73,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
 
 export const api = {
   async request<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
-    const token = authService.getAccessToken();
+    let token = authService.getAccessToken();
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
@@ -82,7 +93,15 @@ export const api = {
       config.body = JSON.stringify(options.body);
     }
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+    let response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+
+    if (response.status === 401 && !endpoint.includes('/api/users/login') && !endpoint.includes('/api/users/register') && !endpoint.includes('/api/refresh')) {
+      const newToken = await authService.refreshAccessToken();
+      if (newToken) {
+        headers['Authorization'] = `Bearer ${newToken}`;
+        response = await fetch(`${API_BASE_URL}${endpoint}`, { ...config, headers });
+      }
+    }
 
     if (response.status === 401) {
       sessionManager.handleExpiry(endpoint);
@@ -230,12 +249,30 @@ export const api = {
 
   // --- Chat endpoints ---
 
+  getConversations(): Promise<ConversationsResponse> {
+    return this.get<ConversationsResponse>('/api/chat');
+  },
+
   getChatMessages(rideId: string): Promise<ChatMessagesResponse> {
     return this.get<ChatMessagesResponse>(`/api/chat/${rideId}`);
   },
 
   sendChatMessage(rideId: string, message: string): Promise<SendMessageResponse> {
-    return this.post<SendMessageResponse>(`/api/chat/${rideId}`, { message });
+    return this.post<SendMessageResponse>(`/api/chat/${rideId}`, { text: message });
+  },
+
+  // --- Ride Ratings ---
+
+  rateRide(rideId: string, rating: number, comment?: string): Promise<RateRideResponse> {
+    return this.post<RateRideResponse>(`/api/rides/${rideId}/rate`, { rating, comment });
+  },
+
+  getRideRating(rideId: string): Promise<RideRatingResponse> {
+    return this.get<RideRatingResponse>(`/api/rides/${rideId}/rating`);
+  },
+
+  getUserRatings(uid: string): Promise<UserRatingsResponse> {
+    return this.get<UserRatingsResponse>(`/api/users/${uid}/ratings`);
   },
 
   // --- Verification endpoints ---
@@ -277,9 +314,67 @@ export const api = {
     return this.get<GeocodeResponse>(`/api/commutes/geocode?q=${encodeURIComponent(query)}`);
   },
 
+  // --- Password Reset ---
+
+  requestPasswordReset(email: string): Promise<PasswordResetRequestResponse> {
+    return this.post<PasswordResetRequestResponse>('/api/password/forgot-password', { email });
+  },
+
+  resetPassword(token: string, uid: string, newPassword: string): Promise<PasswordResetResponse> {
+    return this.post<PasswordResetResponse>('/api/password/reset-password', { token, uid, newPassword });
+  },
+
   // --- Admin ---
 
   adminUpdateVerification(uid: string, status: 'pending' | 'verified' | 'rejected', rejectionReason?: string): Promise<unknown> {
     return this.patch<unknown>(`/api/verification/admin/${uid}`, { status, rejectionReason });
+  },
+
+  // Admin Dashboard
+  getAdminStats(): Promise<AdminStats> {
+    return this.get<AdminStats>('/api/admin/stats');
+  },
+
+  getAdminUsers(params?: { page?: number; limit?: number; search?: string }): Promise<AdminUsersResponse> {
+    const qs = new URLSearchParams();
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.limit) qs.set('limit', String(params.limit));
+    if (params?.search) qs.set('search', params.search);
+    const query = qs.toString();
+    return this.get<AdminUsersResponse>(`/api/admin/users${query ? '?' + query : ''}`);
+  },
+
+  getAdminUser(uid: string): Promise<GetProfileResponse> {
+    return this.get<GetProfileResponse>(`/api/admin/users/${uid}`);
+  },
+
+  adminUpdateUserRole(uid: string, role: 'executive' | 'admin'): Promise<UpdateProfileResponse> {
+    return this.patch<UpdateProfileResponse>(`/api/admin/users/${uid}/role`, { role });
+  },
+
+  getAdminPendingVerifications(): Promise<AdminPendingVerificationsResponse> {
+    return this.get<AdminPendingVerificationsResponse>('/api/admin/verifications/pending');
+  },
+
+  getAdminCommutes(params?: { page?: number; limit?: number; status?: string }): Promise<AdminCommutesResponse> {
+    const qs = new URLSearchParams();
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.limit) qs.set('limit', String(params.limit));
+    if (params?.status) qs.set('status', params.status);
+    const query = qs.toString();
+    return this.get<AdminCommutesResponse>(`/api/admin/commutes${query ? '?' + query : ''}`);
+  },
+
+  getAdminRides(params?: { page?: number; limit?: number; status?: string }): Promise<AdminRidesResponse> {
+    const qs = new URLSearchParams();
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.limit) qs.set('limit', String(params.limit));
+    if (params?.status) qs.set('status', params.status);
+    const query = qs.toString();
+    return this.get<AdminRidesResponse>(`/api/admin/rides${query ? '?' + query : ''}`);
+  },
+
+  adminDeactivateUser(uid: string): Promise<{ user: UserProfile; message: string }> {
+    return this.patch<{ user: UserProfile; message: string }>(`/api/admin/users/${uid}/deactivate`);
   },
 };

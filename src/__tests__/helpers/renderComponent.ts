@@ -1,8 +1,8 @@
-import { mount, type MountOptions } from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import { IonicVue } from '@ionic/vue';
 
-export function renderComponent(component: unknown, options: MountOptions = {}) {
+export function renderComponent(component: unknown, options: Record<string, any> = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [

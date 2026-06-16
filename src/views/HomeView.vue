@@ -314,7 +314,7 @@ onMounted(async () => {
   ]);
 
   if (userResult.status === 'fulfilled') {
-    user.value = userResult.value?.user ?? userResult.value as unknown as UserProfile;
+    user.value = userResult.value?.user ?? null;
   } else {
     error.value = userResult.reason?.message || 'Failed to load profile';
   }

@@ -84,6 +84,12 @@
               />
             </div>
 
+            <div v-if="!isSignUp" class="text-right">
+              <router-link to="/reset-password" class="text-primary text-xs font-semibold hover:underline">
+                Forgot password?
+              </router-link>
+            </div>
+
             <button
               type="submit"
               :disabled="loading"
@@ -172,7 +178,8 @@ const handleSignIn = async () => {
     }
 
     try {
-      const profile = await api.getMyProfile() as unknown as Record<string, unknown>;
+      const profileResponse = await api.getMyProfile();
+      const profile = profileResponse.user;
       const hasIdentity = Boolean(
         profile.displayName && String(profile.displayName).trim() &&
         profile.nin && String(profile.nin).trim()
@@ -228,7 +235,7 @@ const handleSignUp = async () => {
   }
 };
 
-const handleSocialSignIn = (provider: 'google') => {
+const handleSocialSignIn = (_provider: 'google') => {
   errorMessage.value = '';
   authService.signInWithGoogle();
 };
