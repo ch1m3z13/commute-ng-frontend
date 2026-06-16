@@ -55,7 +55,6 @@ export async function autocompleteAddress(
 }
 
 export async function geocodeAddress(
-export async function geocodeAddress(
   query: string,
   options?: GeocodeOptions,
 ): Promise<GeocodeResult[]> {
