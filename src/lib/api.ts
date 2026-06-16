@@ -167,7 +167,14 @@ export const api = {
 
   getTopRatedDrivers(): Promise<User[]> {
     return this.get<User[]>('/api/users/drivers/top-rated');
+  },  getTopRatedDrivers(): Promise<User[]> {
+    return this.get<User[]>('/api/users/drivers/top-rated');
   },
+
+  autocomplete(query: string): Promise<{ results: any[] }> {
+    return this.get<{ results: any[] }>(`/api/commutes/autocomplete?q=${encodeURIComponent(query)}`);
+  },
+
 
   // --- Commute endpoints ---
 

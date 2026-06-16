@@ -27,6 +27,34 @@ export interface GeocodeOptions {
  * Region-aware: pass a `city` option to bias results towards a specific city,
  * or rely on the default city from location config.
  */
+/**
+ * Get location autocomplete suggestions.
+ * Returns an array of suggestions for the query.
+ * Throws GeocodingError for network/server failures.
+ */
+export async function autocompleteAddress(
+  query: string,
+): Promise<GeocodeResult[]> {
+  if (query.length < 3) return [];
+
+  try {
+    const data = await api.autocomplete(query);
+    return data?.results ?? [];
+  } catch (err) {
+    if (err instanceof ApiClientError) {
+      if (err.statusCode >= 500) {
+        throw new GeocodingError('Autocomplete service is unavailable.', 'server');
+      }
+      throw new GeocodingError('Autocomplete request failed.', 'unknown');
+    }
+    if (err instanceof TypeError && err.message === 'Failed to fetch') {
+      throw new GeocodingError('No internet connection.', 'network');
+    }
+    throw new GeocodingError('Autocomplete failed. Please try again.', 'unknown');
+  }
+}
+
+export async function geocodeAddress(
 export async function geocodeAddress(
   query: string,
   options?: GeocodeOptions,

@@ -159,7 +159,7 @@
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref } from 'vue';
-import { geocodeAddress, GeocodingError } from '../lib/geocoding';
+import { geocodeAddress, autocompleteAddress, GeocodingError } from '../lib/geocoding';
 import type { GeocodeResult } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
@@ -194,7 +194,7 @@ async function onPickupInput() {
   if (pickupDebounce) clearTimeout(pickupDebounce);
   pickupDebounce = setTimeout(async () => {
     try {
-      pickupSuggestions.value = await geocodeAddress(search.value.pickup);
+      pickupSuggestions.value = await autocompleteAddress(search.value.pickup);
       showPickupSuggestions.value = pickupSuggestions.value.length > 0;
     } catch (err) {
       pickupSuggestions.value = [];
@@ -212,7 +212,7 @@ async function onDestinationInput() {
   if (destDebounce) clearTimeout(destDebounce);
   destDebounce = setTimeout(async () => {
     try {
-      destSuggestions.value = await geocodeAddress(search.value.destination);
+      destSuggestions.value = await autocompleteAddress(search.value.destination);
       showDestSuggestions.value = destSuggestions.value.length > 0;
     } catch (err) {
       destSuggestions.value = [];

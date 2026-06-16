@@ -348,7 +348,7 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 import { api, ApiClientError } from '../lib/api';
-import { geocodeAddress, GeocodingError } from '../lib/geocoding';
+import { geocodeAddress, autocompleteAddress, GeocodingError } from '../lib/geocoding';
 import type { GeocodeResult } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
@@ -417,7 +417,7 @@ function onStartInput() {
   if (startDebounce) clearTimeout(startDebounce);
   startDebounce = setTimeout(async () => {
     try {
-      startSuggestions.value = await geocodeAddress(commute.value.startPoint);
+      startSuggestions.value = await autocompleteAddress(commute.value.startPoint);
       showStartSuggestions.value = startSuggestions.value.length > 0;
     } catch {
       startSuggestions.value = []; showStartSuggestions.value = false;
@@ -430,7 +430,7 @@ function onDestInput() {
   if (destDebounce) clearTimeout(destDebounce);
   destDebounce = setTimeout(async () => {
     try {
-      destSuggestions.value = await geocodeAddress(commute.value.destination);
+      destSuggestions.value = await autocompleteAddress(commute.value.destination);
       showDestSuggestions.value = destSuggestions.value.length > 0;
     } catch {
       destSuggestions.value = []; showDestSuggestions.value = false;
