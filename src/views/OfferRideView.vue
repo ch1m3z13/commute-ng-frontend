@@ -47,11 +47,22 @@
                       @focus="showStartSuggestions = true"
                       @blur="hideStartSuggestions"
                       class="input-with-icon"
-                      placeholder="e.g. 12 Aso Drive, Maitama"
+                      style="padding-right: 40px;"
+                      placeholder="e.g. Bwari, Kubwa, Lugbe"
                       type="text"
                       autocomplete="off"
                       required
                     />
+                    <button
+                      type="button"
+                      @click="detectStartLocation"
+                      :disabled="geoLoading"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full hover:bg-neutral-100 transition-colors disabled:opacity-50"
+                      title="Use my current location"
+                    >
+                      <span v-if="geoLoading" class="material-symbols-rounded text-primary text-lg animate-spin">progress_activity</span>
+                      <span v-else class="material-symbols-rounded text-primary text-lg">my_location</span>
+                    </button>
                     <div
                       v-if="showStartSuggestions && startSuggestions.length > 0"
                       class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-lg border border-neutral-200 max-h-48 overflow-y-auto"
@@ -82,7 +93,7 @@
                       @focus="showDestSuggestions = true"
                       @blur="hideDestSuggestions"
                       class="input-with-icon"
-                      placeholder="e.g. NAFDAC Headquarters, Wuse"
+                      placeholder="e.g. Federal Secretariat, NAFDAC HQ"
                       type="text"
                       autocomplete="off"
                       required
@@ -321,6 +332,11 @@
               {{ errorMessage }}
             </div>
 
+            <div v-if="geoError" class="bg-red-50 text-red-700 text-sm font-medium px-4 py-3 rounded-lg mb-4 flex items-center gap-2">
+              <span class="material-symbols-rounded text-base">info</span>
+              {{ geoError }}
+            </div>
+
             <button
               type="submit"
               :disabled="submitting"
@@ -349,6 +365,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 import { api, ApiClientError } from '../lib/api';
 import { geocodeAddress, autocompleteAddress, GeocodingError } from '../lib/geocoding';
+import { useGeolocation } from '../composables/useGeolocation';
 import type { GeocodeResult } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
@@ -357,6 +374,8 @@ const router = useRouter();
 const route = useRoute();
 const submitting = ref(false);
 const errorMessage = ref('');
+
+const { loading: geoLoading, error: geoError, locate, reverseGeocode } = useGeolocation();
 
 const isEditing = computed(() => !!route.params.commuteId);
 
@@ -453,6 +472,16 @@ function selectDest(s: GeocodeResult) {
 function hideStartSuggestions() { setTimeout(() => { showStartSuggestions.value = false; }, 200); }
 function hideDestSuggestions() { setTimeout(() => { showDestSuggestions.value = false; }, 200); }
 function formatRadius(meters: number): string { return meters >= 1000 ? `${(meters / 1000).toFixed(1)}km` : `${meters}m`; }
+
+async function detectStartLocation() {
+  const pos = await locate();
+  if (pos) {
+    commute.value.startLat = pos.lat;
+    commute.value.startLng = pos.lng;
+    const addr = await reverseGeocode(pos.lat, pos.lng);
+    if (addr) commute.value.startPoint = addr;
+  }
+}
 
 function toggleDay(day: string) {
   if (!commute.value.daysOfWeek) commute.value.daysOfWeek = [];

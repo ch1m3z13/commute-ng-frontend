@@ -48,6 +48,17 @@
 
         <div class="space-y-3" v-if="!isEditing">
           <button
+            @click="router.push('/account/addresses')"
+            class="w-full flex items-center justify-between p-4 bg-surface-container-low hover:bg-surface-container-high transition-colors rounded-xl"
+          >
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-rounded text-primary">location_on</span>
+              <span class="text-on-surface font-medium">Home & Office Addresses</span>
+            </div>
+            <span class="material-symbols-rounded text-on-surface-variant">chevron_right</span>
+          </button>
+
+          <button
             @click="router.push('/account/edit-phone')"
             class="w-full flex items-center justify-between p-4 bg-surface-container-low hover:bg-surface-container-high transition-colors rounded-xl"
           >

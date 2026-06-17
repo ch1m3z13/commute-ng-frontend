@@ -89,6 +89,10 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/ActivityHistoryView.vue')
   },
   {
+    path: '/account/addresses',
+    component: () => import('../views/AddressesView.vue')
+  },
+  {
     path: '/account/support',
     component: () => import('../views/SupportView.vue')
   },

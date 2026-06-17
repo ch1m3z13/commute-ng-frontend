@@ -30,8 +30,8 @@ export const locationConfig: LocationConfig = {
       state: 'Federal Capital Territory',
       country: 'Nigeria',
       default: true,
-      samplePickup: 'e.g. 12 Aso Drive, Maitama',
-      sampleDestination: 'e.g. NAFDAC Headquarters, Wuse',
+      samplePickup: 'e.g. Bwari, Kubwa, Lugbe',
+      sampleDestination: 'e.g. Federal Secretariat, NAFDAC HQ',
       bbox: [8.4, 6.8, 9.1, 7.6], // rough FCT bbox
     },
     {

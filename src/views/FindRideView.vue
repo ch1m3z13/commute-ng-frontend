@@ -31,12 +31,22 @@
                       @input="onPickupInput"
                       @focus="showPickupSuggestions = true"
                       @blur="hidePickupSuggestions"
-                      class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 text-on-surface font-medium placeholder:text-outline/50 placeholder:font-normal"
-                      placeholder="e.g. 12 Aso Drive, Maitama"
+                      class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 pr-10 text-on-surface font-medium placeholder:text-outline/50 placeholder:font-normal"
+                      placeholder="e.g. Bwari, Kubwa, Lugbe"
                       type="text"
                       autocomplete="off"
                       required
                     />
+                    <button
+                      type="button"
+                      @click="detectPickupLocation"
+                      :disabled="geoLoading"
+                      class="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 rounded-full hover:bg-surface-container-low transition-colors disabled:opacity-50"
+                      title="Use my current location"
+                    >
+                      <span v-if="geoLoading" class="material-symbols-rounded text-primary text-lg animate-spin">progress_activity</span>
+                      <span v-else class="material-symbols-rounded text-primary text-lg">my_location</span>
+                    </button>
                     <div v-if="showPickupSuggestions && pickupSuggestions.length > 0" class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto">
                       <button
                         v-for="(s, i) in pickupSuggestions"
@@ -65,7 +75,7 @@
                       @focus="showDestSuggestions = true"
                       @blur="hideDestSuggestions"
                       class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 text-on-surface font-medium placeholder:text-outline/50 placeholder:font-normal"
-                      placeholder="e.g. NAFDAC Headquarters, Wuse"
+                      placeholder="e.g. Federal Secretariat, NAFDAC HQ"
                       type="text"
                       autocomplete="off"
                       required
@@ -132,6 +142,11 @@
               {{ searchError }}
             </div>
 
+            <div v-if="geoError" class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg flex items-center gap-2">
+              <span class="material-symbols-rounded text-base">info</span>
+              {{ geoError }}
+            </div>
+
             <div class="pt-6">
               <button
                 type="submit"
@@ -160,6 +175,7 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref } from 'vue';
 import { geocodeAddress, autocompleteAddress, GeocodingError } from '../lib/geocoding';
+import { useGeolocation } from '../composables/useGeolocation';
 import type { GeocodeResult } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
@@ -176,6 +192,8 @@ const search = ref({
   shift: 'morning',
   time: '08:00 AM'
 });
+
+const { loading: geoLoading, error: geoError, locate, reverseGeocode } = useGeolocation();
 
 const geocoding = ref(false);
 const searchError = ref('');
@@ -246,6 +264,16 @@ function hidePickupSuggestions() {
 
 function hideDestSuggestions() {
   setTimeout(() => { showDestSuggestions.value = false; }, 200);
+}
+
+async function detectPickupLocation() {
+  const pos = await locate();
+  if (pos) {
+    search.value.pickupLat = pos.lat;
+    search.value.pickupLng = pos.lng;
+    const addr = await reverseGeocode(pos.lat, pos.lng);
+    if (addr) search.value.pickup = addr;
+  }
 }
 
 async function handleSearch() {

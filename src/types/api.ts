@@ -27,6 +27,12 @@ export interface UserProfile extends User {
   mobileNumber?: string;
   company?: string;
   nin?: string;
+  homeAddress?: string;
+  homeLat?: number;
+  homeLng?: number;
+  officeAddress?: string;
+  officeLat?: number;
+  officeLng?: number;
   /** Region metadata for multi-city support */
   homeCityId?: string;
   homeState?: string;
