@@ -73,7 +73,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
 
 export const api = {
   async request<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
-    let token = authService.getAccessToken();
+    const token = authService.getAccessToken();
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',

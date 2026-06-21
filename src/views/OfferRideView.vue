@@ -7,13 +7,14 @@
 
     <ion-content class="ion-padding">
       <main class="pt-20 px-6 max-w-2xl mx-auto pb-32">
-
         <!-- Page heading -->
         <section class="mb-8">
-          <p class="eyebrow text-primary mb-2">Commute</p>
+          <p class="eyebrow text-primary mb-2">
+            Commute
+          </p>
           <h2 class="text-3xl font-headline font-extrabold text-neutral-900 tracking-tight leading-tight">
             <span v-if="isEditing">Edit Your Journey</span>
-            <span v-else>Share your journey,<br/><span class="text-primary">elevate the experience.</span></span>
+            <span v-else>Share your journey,<br><span class="text-primary">elevate the experience.</span></span>
           </h2>
           <p class="mt-3 text-neutral-600 text-sm max-w-xs leading-relaxed">
             <span v-if="isEditing">Update the details of your offered commute.</span>
@@ -22,36 +23,43 @@
         </section>
 
         <!-- Form card -->
-        <form @submit.prevent="handlePublish" class="space-y-8">
-
+        <form
+          class="space-y-8"
+          @submit.prevent="handlePublish"
+        >
           <!-- Route section -->
           <div class="card p-6">
-            <p class="eyebrow text-neutral-500 mb-4">Route</p>
+            <p class="eyebrow text-neutral-500 mb-4">
+              Route
+            </p>
 
             <!-- Route visualization: start → destination -->
             <div class="relative pl-8 mb-6">
-              <div class="absolute left-3 top-3 bottom-8 w-0.5 border-l-2 border-dashed border-neutral-300"></div>
-              <div class="absolute left-[9px] top-2 w-2 h-2 rounded-full bg-primary"></div>
-              <div class="absolute left-[9px] bottom-8 w-2 h-2 rounded-full bg-neutral-300"></div>
+              <div class="absolute left-3 top-3 bottom-8 w-0.5 border-l-2 border-dashed border-neutral-300" />
+              <div class="absolute left-[9px] top-2 w-2 h-2 rounded-full bg-primary" />
+              <div class="absolute left-[9px] bottom-8 w-2 h-2 rounded-full bg-neutral-300" />
 
               <div class="space-y-5">
                 <!-- Start point -->
                 <div class="field">
-                  <label for="startPoint" class="field-label">Start Point</label>
+                  <label
+                    for="startPoint"
+                    class="field-label"
+                  >Start Point</label>
                   <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-rounded text-primary text-sm pointer-events-none">trip_origin</span>
                     <input
                       id="startPoint"
                       v-model="commute.startPoint"
-                      @input="onStartInput"
-                      @focus="showStartSuggestions = true"
-                      @blur="hideStartSuggestions"
                       class="input-with-icon"
                       style="padding-right: 40px;"
                       placeholder="e.g. Bwari, Kubwa, Lugbe"
                       type="text"
                       autocomplete="off"
                       required
+                      @input="onStartInput"
+                      @focus="showStartSuggestions = true"
+                      @blur="hideStartSuggestions"
                     />
                     <button
                       type="button"
@@ -70,9 +78,9 @@
                       <button
                         v-for="(s, i) in startSuggestions"
                         :key="i"
-                        @mousedown.prevent="selectStart(s)"
                         type="button"
                         class="w-full text-left px-4 py-3 hover:bg-neutral-50 transition-colors text-sm text-neutral-900 border-b border-neutral-100 last:border-0 flex items-center gap-2"
+                        @mousedown.prevent="selectStart(s)"
                       >
                         <span class="material-symbols-rounded text-primary text-sm">location_on</span>
                         {{ s.displayName }}
@@ -83,21 +91,24 @@
 
                 <!-- Destination -->
                 <div class="field">
-                  <label for="destination" class="field-label">Final Destination</label>
+                  <label
+                    for="destination"
+                    class="field-label"
+                  >Final Destination</label>
                   <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-rounded text-neutral-400 text-sm pointer-events-none">place</span>
                     <input
                       id="destination"
                       v-model="commute.destination"
-                      @input="onDestInput"
-                      @focus="showDestSuggestions = true"
-                      @blur="hideDestSuggestions"
                       class="input-with-icon"
                       placeholder="e.g. Federal Secretariat, NAFDAC HQ"
                       type="text"
                       autocomplete="off"
                       required
-                    />
+                      @input="onDestInput"
+                      @focus="showDestSuggestions = true"
+                      @blur="hideDestSuggestions"
+                    >
                     <div
                       v-if="showDestSuggestions && destSuggestions.length > 0"
                       class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-lg border border-neutral-200 max-h-48 overflow-y-auto"
@@ -105,9 +116,9 @@
                       <button
                         v-for="(s, i) in destSuggestions"
                         :key="i"
-                        @mousedown.prevent="selectDest(s)"
                         type="button"
                         class="w-full text-left px-4 py-3 hover:bg-neutral-50 transition-colors text-sm text-neutral-900 border-b border-neutral-100 last:border-0 flex items-center gap-2"
+                        @mousedown.prevent="selectDest(s)"
                       >
                         <span class="material-symbols-rounded text-neutral-400 text-sm">location_on</span>
                         {{ s.displayName }}
@@ -121,7 +132,10 @@
             <!-- Time + Seats row -->
             <div class="grid grid-cols-2 gap-6">
               <div class="field">
-                <label for="departureTime" class="field-label">Departure Time</label>
+                <label
+                  for="departureTime"
+                  class="field-label"
+                >Departure Time</label>
                 <div class="relative">
                   <input
                     id="departureTime"
@@ -129,7 +143,7 @@
                     class="input pr-10"
                     type="time"
                     required
-                  />
+                  >
                   <span class="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-rounded text-neutral-400 text-sm pointer-events-none">schedule</span>
                 </div>
               </div>
@@ -138,21 +152,21 @@
                 <label class="field-label">Seats Available</label>
                 <div class="flex items-center justify-between h-[52px] px-3 bg-neutral-100 rounded-xl border border-neutral-200">
                   <button
-                    @click="commute.seatsAvailable && commute.seatsAvailable > 1 && commute.seatsAvailable--"
                     type="button"
                     class="w-8 h-8 rounded-lg bg-white border border-neutral-200 flex items-center justify-center hover:bg-neutral-50 active:scale-90 transition-all"
                     :disabled="(commute.seatsAvailable ?? 3) <= 1"
                     aria-label="Decrease seats"
+                    @click="commute.seatsAvailable && commute.seatsAvailable > 1 && commute.seatsAvailable--"
                   >
                     <span class="material-symbols-rounded text-sm text-neutral-700">remove</span>
                   </button>
                   <span class="text-2xl font-headline font-bold text-primary">{{ commute.seatsAvailable }}</span>
                   <button
-                    @click="commute.seatsAvailable && commute.seatsAvailable < 6 && commute.seatsAvailable++"
                     type="button"
                     class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center hover:bg-green-200 active:scale-90 transition-all"
                     :disabled="(commute.seatsAvailable ?? 3) >= 6"
                     aria-label="Increase seats"
+                    @click="commute.seatsAvailable && commute.seatsAvailable < 6 && commute.seatsAvailable++"
                   >
                     <span class="material-symbols-rounded text-sm text-primary">add</span>
                   </button>
@@ -163,7 +177,9 @@
 
           <!-- Schedule section -->
           <div class="card p-6">
-            <p class="eyebrow text-neutral-500 mb-4">Schedule</p>
+            <p class="eyebrow text-neutral-500 mb-4">
+              Schedule
+            </p>
             <div class="grid grid-cols-2 gap-6">
               <!-- Shift -->
               <div class="field">
@@ -171,17 +187,17 @@
                 <div class="flex bg-neutral-100 p-1 rounded-xl">
                   <button
                     type="button"
-                    @click="commute.shift = 'morning'"
                     :class="commute.shift === 'morning' ? 'bg-white shadow-sm text-primary font-semibold' : 'text-neutral-500'"
                     class="flex-1 py-2.5 text-sm rounded-lg transition-all"
+                    @click="commute.shift = 'morning'"
                   >
                     Morning
                   </button>
                   <button
                     type="button"
-                    @click="commute.shift = 'evening'"
                     :class="commute.shift === 'evening' ? 'bg-white shadow-sm text-primary font-semibold' : 'text-neutral-500'"
                     class="flex-1 py-2.5 text-sm rounded-lg transition-all"
+                    @click="commute.shift = 'evening'"
                   >
                     Evening
                   </button>
@@ -194,11 +210,11 @@
                 <div class="flex items-center gap-3 h-[52px]">
                   <button
                     type="button"
-                    @click="commute.recurring = !commute.recurring"
                     :class="commute.recurring ? 'bg-primary' : 'bg-neutral-300'"
                     class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:shadow-glow"
                     :aria-checked="commute.recurring"
                     role="switch"
+                    @click="commute.recurring = !commute.recurring"
                   >
                     <span
                       :class="commute.recurring ? 'translate-x-5' : 'translate-x-1'"
@@ -211,16 +227,19 @@
             </div>
 
             <!-- Days of week (collapsible) -->
-            <div v-if="commute.recurring" class="mt-5 animate-fade-in">
+            <div
+              v-if="commute.recurring"
+              class="mt-5 animate-fade-in"
+            >
               <label class="field-label mb-3">Days of Week</label>
               <div class="flex gap-2 flex-wrap">
                 <button
                   v-for="day in weekDays"
                   :key="day.value"
                   type="button"
-                  @click="toggleDay(day.value)"
                   :class="(commute.daysOfWeek ?? []).includes(day.value) ? 'bg-primary text-white border-primary' : 'bg-neutral-100 text-neutral-600 border-neutral-200 hover:bg-neutral-50'"
                   class="px-3 py-2 rounded-full text-xs font-semibold border transition-all active:scale-95"
+                  @click="toggleDay(day.value)"
                 >
                   {{ day.label }}
                 </button>
@@ -230,22 +249,27 @@
 
           <!-- Preferences section -->
           <div class="card p-6">
-            <p class="eyebrow text-neutral-500 mb-4">Matching Preferences</p>
+            <p class="eyebrow text-neutral-500 mb-4">
+              Matching Preferences
+            </p>
             <div class="space-y-6">
               <div>
                 <div class="flex items-center justify-between mb-3">
-                  <label for="pickupRadius" class="field-label">Pickup Radius</label>
+                  <label
+                    for="pickupRadius"
+                    class="field-label"
+                  >Pickup Radius</label>
                   <span class="text-sm font-bold text-primary">{{ formatRadius(commute.pickupRadiusMeters) }}</span>
                 </div>
                 <input
                   id="pickupRadius"
-                  type="range"
                   v-model.number="commute.pickupRadiusMeters"
+                  type="range"
                   min="500"
                   max="5000"
                   step="250"
                   class="range-slider"
-                />
+                >
                 <div class="flex justify-between text-xs text-neutral-400 mt-1">
                   <span>500m (strict)</span>
                   <span>5km (flexible)</span>
@@ -254,18 +278,21 @@
 
               <div>
                 <div class="flex items-center justify-between mb-3">
-                  <label for="timeFlex" class="field-label">Time Flexibility</label>
+                  <label
+                    for="timeFlex"
+                    class="field-label"
+                  >Time Flexibility</label>
                   <span class="text-sm font-bold text-primary">±{{ commute.timeFlexibilityMinutes }} min</span>
                 </div>
                 <input
                   id="timeFlex"
-                  type="range"
                   v-model.number="commute.timeFlexibilityMinutes"
+                  type="range"
                   min="5"
                   max="120"
                   step="5"
                   class="range-slider"
-                />
+                >
                 <div class="flex justify-between text-xs text-neutral-400 mt-1">
                   <span>±5 min</span>
                   <span>±2 hours</span>
@@ -276,10 +303,15 @@
 
           <!-- Vehicle section -->
           <div class="card p-6">
-            <p class="eyebrow text-neutral-500 mb-4">Vehicle Details</p>
+            <p class="eyebrow text-neutral-500 mb-4">
+              Vehicle Details
+            </p>
             <div class="grid grid-cols-2 gap-4">
               <div class="field">
-                <label for="carMake" class="field-label">Make</label>
+                <label
+                  for="carMake"
+                  class="field-label"
+                >Make</label>
                 <input
                   id="carMake"
                   v-model="commute.carMake"
@@ -287,10 +319,13 @@
                   placeholder="Toyota"
                   type="text"
                   required
-                />
+                >
               </div>
               <div class="field">
-                <label for="carModel" class="field-label">Model</label>
+                <label
+                  for="carModel"
+                  class="field-label"
+                >Model</label>
                 <input
                   id="carModel"
                   v-model="commute.carModel"
@@ -298,10 +333,13 @@
                   placeholder="Camry"
                   type="text"
                   required
-                />
+                >
               </div>
               <div class="field">
-                <label for="carYear" class="field-label">Year</label>
+                <label
+                  for="carYear"
+                  class="field-label"
+                >Year</label>
                 <input
                   id="carYear"
                   v-model="commute.carYear"
@@ -309,10 +347,13 @@
                   placeholder="2022"
                   type="text"
                   required
-                />
+                >
               </div>
               <div class="field">
-                <label for="plateNumber" class="field-label">Plate Number</label>
+                <label
+                  for="plateNumber"
+                  class="field-label"
+                >Plate Number</label>
                 <input
                   id="plateNumber"
                   v-model="commute.plateNumber"
@@ -320,15 +361,22 @@
                   placeholder="ABC 123 XY"
                   type="text"
                   required
-                />
+                >
               </div>
             </div>
           </div>
 
           <!-- Error + Submit -->
           <div>
-            <div v-if="errorMessage" role="alert" class="error-banner mb-4">
-              <span class="material-symbols-rounded" style="font-size:18px; flex-shrink:0;">error</span>
+            <div
+              v-if="errorMessage"
+              role="alert"
+              class="error-banner mb-4"
+            >
+              <span
+                class="material-symbols-rounded"
+                style="font-size:18px; flex-shrink:0;"
+              >error</span>
               {{ errorMessage }}
             </div>
 
@@ -343,15 +391,21 @@
               class="btn-primary w-full"
               style="height:56px; font-size:1rem;"
             >
-              <span v-if="submitting" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+              <span
+                v-if="submitting"
+                class="material-symbols-rounded animate-spin-slow"
+                style="font-size:20px;"
+              >progress_activity</span>
               <template v-else>
-                <span class="material-symbols-rounded" style="font-size:20px;">send</span>
+                <span
+                  class="material-symbols-rounded"
+                  style="font-size:20px;"
+                >send</span>
                 {{ isEditing ? 'Update Commute' : 'Publish Commute' }}
               </template>
             </button>
           </div>
         </form>
-
       </main>
 
       <AppBottomNav />

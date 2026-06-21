@@ -13,28 +13,40 @@
           </p>
         </div>
 
-        <form @submit.prevent="handleSave" class="space-y-5">
+        <form
+          class="space-y-5"
+          @submit.prevent="handleSave"
+        >
           <div class="space-y-2">
-            <label class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block" for="phone">Phone Number</label>
+            <label
+              class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block"
+              for="phone"
+            >Phone Number</label>
             <div class="flex">
               <span class="inline-flex items-center px-4 border-b-2 border-surface-dim text-on-surface font-medium">+234</span>
               <input
+                id="phone"
                 v-model="phone"
                 :disabled="saving"
                 class="flex-1 bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-4 px-4 text-lg font-body disabled:opacity-50"
-                id="phone"
                 placeholder="803 000 0000"
                 type="tel"
                 required
-              />
+              >
             </div>
           </div>
 
-          <div v-if="error" class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg">
+          <div
+            v-if="error"
+            class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg"
+          >
             {{ error }}
           </div>
 
-          <div v-if="success" class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg flex items-center gap-2">
+          <div
+            v-if="success"
+            class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg flex items-center gap-2"
+          >
             <span class="material-symbols-rounded text-base">check_circle</span>
             Phone number updated.
           </div>
@@ -44,7 +56,10 @@
             :disabled="saving"
             class="w-full py-4 primary-gradient text-white font-headline font-bold rounded-xl hover:opacity-90 transition-all duration-300 active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
           >
-            <span v-if="saving" class="material-symbols-rounded animate-spin">progress_activity</span>
+            <span
+              v-if="saving"
+              class="material-symbols-rounded animate-spin"
+            >progress_activity</span>
             {{ saving ? 'Saving...' : 'Save Changes' }}
           </button>
         </form>

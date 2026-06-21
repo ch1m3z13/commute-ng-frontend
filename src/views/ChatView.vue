@@ -1,31 +1,59 @@
 <template>
   <ion-page>
-    <AppPageHeader title="Chat" :showBack="true" />
+    <AppPageHeader
+      title="Chat"
+      :show-back="true"
+    />
 
     <ion-content class="ion-padding">
-      <main class="pt-20 px-4 max-w-2xl mx-auto pb-32 flex flex-col" style="min-height: calc(100vh - 80px);">
-
+      <main
+        class="pt-20 px-4 max-w-2xl mx-auto pb-32 flex flex-col"
+        style="min-height: calc(100vh - 80px);"
+      >
         <!-- Error -->
-        <div v-if="error" class="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center gap-2">
-          <span class="material-symbols-rounded" style="font-size:16px;">error</span>
+        <div
+          v-if="error"
+          class="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center gap-2"
+        >
+          <span
+            class="material-symbols-rounded"
+            style="font-size:16px;"
+          >error</span>
           {{ error }}
         </div>
 
         <!-- Messages area -->
-        <div ref="messagesContainer" class="flex-1 space-y-3 overflow-y-auto mb-4" style="max-height: calc(100vh - 220px);">
+        <div
+          ref="messagesContainer"
+          class="flex-1 space-y-3 overflow-y-auto mb-4"
+          style="max-height: calc(100vh - 220px);"
+        >
           <!-- Loading -->
-          <div v-if="isLoading && messages.length === 0" class="flex flex-col items-center py-12">
+          <div
+            v-if="isLoading && messages.length === 0"
+            class="flex flex-col items-center py-12"
+          >
             <div class="relative w-12 h-12">
-              <div class="absolute inset-0 rounded-full border-4 border-neutral-200"></div>
-              <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin-slow"></div>
+              <div class="absolute inset-0 rounded-full border-4 border-neutral-200" />
+              <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin-slow" />
             </div>
-            <p class="text-neutral-500 text-sm mt-4">Loading messages...</p>
+            <p class="text-neutral-500 text-sm mt-4">
+              Loading messages...
+            </p>
           </div>
 
           <!-- Empty state -->
-          <div v-else-if="messages.length === 0" class="flex flex-col items-center py-12">
-            <span class="material-symbols-rounded text-neutral-300" style="font-size:48px;">chat</span>
-            <p class="text-neutral-500 text-sm mt-4">No messages yet. Start the conversation below.</p>
+          <div
+            v-else-if="messages.length === 0"
+            class="flex flex-col items-center py-12"
+          >
+            <span
+              class="material-symbols-rounded text-neutral-300"
+              style="font-size:48px;"
+            >chat</span>
+            <p class="text-neutral-500 text-sm mt-4">
+              No messages yet. Start the conversation below.
+            </p>
           </div>
 
           <!-- Message list -->
@@ -40,11 +68,20 @@
                 class="max-w-[80%] rounded-2xl px-4 py-3"
                 :class="isOwnMessage(msg) ? 'bg-primary text-white rounded-br-md' : 'bg-neutral-100 text-neutral-900 rounded-bl-md'"
               >
-                <p v-if="!isOwnMessage(msg)" class="text-xs font-semibold mb-1" :class="isOwnMessage(msg) ? 'text-green-100' : 'text-primary'">
+                <p
+                  v-if="!isOwnMessage(msg)"
+                  class="text-xs font-semibold mb-1"
+                  :class="isOwnMessage(msg) ? 'text-green-100' : 'text-primary'"
+                >
                   {{ msg.senderName }}
                 </p>
-                <p class="text-sm leading-relaxed">{{ msg.body }}</p>
-                <p class="text-[10px] mt-1" :class="isOwnMessage(msg) ? 'text-green-100' : 'text-neutral-400'">
+                <p class="text-sm leading-relaxed">
+                  {{ msg.body }}
+                </p>
+                <p
+                  class="text-[10px] mt-1"
+                  :class="isOwnMessage(msg) ? 'text-green-100' : 'text-neutral-400'"
+                >
                   {{ formatTime(msg.createdAt) }}
                 </p>
               </div>
@@ -54,7 +91,10 @@
 
         <!-- Input area -->
         <div class="sticky bottom-0 bg-white border-t border-neutral-200 px-4 py-3 -mx-4">
-          <form @submit.prevent="handleSend" class="flex items-center gap-3">
+          <form
+            class="flex items-center gap-3"
+            @submit.prevent="handleSend"
+          >
             <input
               v-model="newMessage"
               type="text"
@@ -62,19 +102,24 @@
               class="flex-1 bg-neutral-100 border border-neutral-200 rounded-full px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
               :disabled="sending"
               autocomplete="off"
-            />
+            >
             <button
               type="submit"
               :disabled="!newMessage.trim() || sending"
               class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white shrink-0 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-all"
               aria-label="Send message"
             >
-              <span v-if="sending" class="material-symbols-rounded text-sm animate-spin-slow">progress_activity</span>
-              <span v-else class="material-symbols-rounded">send</span>
+              <span
+                v-if="sending"
+                class="material-symbols-rounded text-sm animate-spin-slow"
+              >progress_activity</span>
+              <span
+                v-else
+                class="material-symbols-rounded"
+              >send</span>
             </button>
           </form>
         </div>
-
       </main>
     </ion-content>
   </ion-page>

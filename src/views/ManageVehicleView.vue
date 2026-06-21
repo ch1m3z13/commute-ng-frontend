@@ -13,32 +13,87 @@
           </p>
         </div>
 
-        <form @submit.prevent="handleSave" class="space-y-5">
+        <form
+          class="space-y-5"
+          @submit.prevent="handleSave"
+        >
           <div class="space-y-2">
-            <label class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block" for="make">Car Make</label>
-            <input v-model="form.carMake" :disabled="saving" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50" id="make" placeholder="e.g. Toyota" type="text" required />
+            <label
+              class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block"
+              for="make"
+            >Car Make</label>
+            <input
+              id="make"
+              v-model="form.carMake"
+              :disabled="saving"
+              class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50"
+              placeholder="e.g. Toyota"
+              type="text"
+              required
+            >
           </div>
 
           <div class="space-y-2">
-            <label class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block" for="model">Car Model</label>
-            <input v-model="form.carModel" :disabled="saving" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50" id="model" placeholder="e.g. Camry" type="text" required />
+            <label
+              class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block"
+              for="model"
+            >Car Model</label>
+            <input
+              id="model"
+              v-model="form.carModel"
+              :disabled="saving"
+              class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50"
+              placeholder="e.g. Camry"
+              type="text"
+              required
+            >
           </div>
 
           <div class="space-y-2">
-            <label class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block" for="year">Year</label>
-            <input v-model="form.carYear" :disabled="saving" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50" id="year" placeholder="e.g. 2022" type="text" pattern="[0-9]{4}" inputmode="numeric" required />
+            <label
+              class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block"
+              for="year"
+            >Year</label>
+            <input
+              id="year"
+              v-model="form.carYear"
+              :disabled="saving"
+              class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50"
+              placeholder="e.g. 2022"
+              type="text"
+              pattern="[0-9]{4}"
+              inputmode="numeric"
+              required
+            >
           </div>
 
           <div class="space-y-2">
-            <label class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block" for="plate">Plate Number</label>
-            <input v-model="form.plateNumber" :disabled="saving" class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50" id="plate" placeholder="e.g. ABC-123-CD" type="text" required />
+            <label
+              class="text-xs font-semibold tracking-wider text-on-surface-variant uppercase block"
+              for="plate"
+            >Plate Number</label>
+            <input
+              id="plate"
+              v-model="form.plateNumber"
+              :disabled="saving"
+              class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 text-lg font-body transition-all disabled:opacity-50"
+              placeholder="e.g. ABC-123-CD"
+              type="text"
+              required
+            >
           </div>
 
-          <div v-if="error" class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg">
+          <div
+            v-if="error"
+            class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg"
+          >
             {{ error }}
           </div>
 
-          <div v-if="success" class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg flex items-center gap-2">
+          <div
+            v-if="success"
+            class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg flex items-center gap-2"
+          >
             <span class="material-symbols-rounded text-base">check_circle</span>
             Vehicle saved.
           </div>
@@ -48,8 +103,14 @@
             :disabled="saving"
             class="w-full py-4 primary-gradient text-white font-headline font-bold rounded-xl hover:opacity-90 transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
           >
-            <span v-if="saving" class="material-symbols-rounded animate-spin">progress_activity</span>
-            <span v-else class="material-symbols-rounded">save</span>
+            <span
+              v-if="saving"
+              class="material-symbols-rounded animate-spin"
+            >progress_activity</span>
+            <span
+              v-else
+              class="material-symbols-rounded"
+            >save</span>
             {{ saving ? 'Saving...' : 'Save Vehicle' }}
           </button>
         </form>

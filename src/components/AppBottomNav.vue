@@ -7,11 +7,11 @@
     <button
       v-for="item in items"
       :key="item.path"
-      @click="goTo(item.path)"
       class="nav-btn"
       :class="isActive(item.path) ? 'nav-btn-active' : 'nav-btn-inactive'"
       type="button"
       :aria-current="isActive(item.path) ? 'page' : undefined"
+      @click="goTo(item.path)"
     >
       <span
         class="material-symbols-rounded nav-icon"

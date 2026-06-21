@@ -3,12 +3,11 @@
     <AppPageHeader
       title="CommuteNG"
       eyebrow="Verification"
-      :showBack="true"
+      :show-back="true"
     />
 
     <ion-content class="ion-padding">
       <main class="pt-20 pb-12 px-6 max-w-md mx-auto">
-
         <!-- Page heading -->
         <div class="mb-8 text-center">
           <h1 class="text-2xl font-headline font-extrabold text-neutral-900 tracking-tight mb-2">
@@ -25,13 +24,20 @@
           error-title="Could not fetch status"
           @retry="fetchVerificationStatus"
         >
-          <div v-if="status" class="space-y-5">
-
+          <div
+            v-if="status"
+            class="space-y-5"
+          >
             <!-- Tier status card -->
             <div class="card p-5">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="font-headline font-bold text-neutral-900 text-base">Verification Level</h3>
-                <span class="tier-badge" :class="`tier-${status.tier}`">{{ tierLabel(status.tier) }}</span>
+                <h3 class="font-headline font-bold text-neutral-900 text-base">
+                  Verification Level
+                </h3>
+                <span
+                  class="tier-badge"
+                  :class="`tier-${status.tier}`"
+                >{{ tierLabel(status.tier) }}</span>
               </div>
 
               <!-- Tier description -->
@@ -49,24 +55,46 @@
                     'tier-pip--reached': tierReached(t as Tier),
                     'tier-pip--current': t === status.tier,
                   }"
-                ></span>
+                />
                 <span class="text-xs text-neutral-500 ml-1">{{ tierProgressLabel(status.tier) }}</span>
               </div>
             </div>
 
             <!-- Steps card -->
             <div class="card p-5">
-              <h3 class="text-sm font-semibold text-neutral-700 mb-4 uppercase tracking-wide">Steps</h3>
+              <h3 class="text-sm font-semibold text-neutral-700 mb-4 uppercase tracking-wide">
+                Steps
+              </h3>
 
               <!-- Email step -->
-              <div class="step-item" :class="{ 'step-item--done': status.emailVerified }">
+              <div
+                class="step-item"
+                :class="{ 'step-item--done': status.emailVerified }"
+              >
                 <div class="step-icon">
-                  <span v-if="status.emailVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
-                  <span v-else-if="status.emailVerified === false && pendingStep === 'email'" class="material-symbols-rounded text-amber-500 animate-pulse" style="font-size:18px;">radio_button_checked</span>
-                  <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">mail</span>
+                  <span
+                    v-if="status.emailVerified"
+                    class="material-symbols-rounded text-primary"
+                    style="font-size:18px;"
+                  >check_circle</span>
+                  <span
+                    v-else-if="status.emailVerified === false && pendingStep === 'email'"
+                    class="material-symbols-rounded text-amber-500 animate-pulse"
+                    style="font-size:18px;"
+                  >radio_button_checked</span>
+                  <span
+                    v-else
+                    class="material-symbols-rounded text-neutral-400"
+                    style="font-size:18px;"
+                  >mail</span>
                 </div>
                 <div class="step-body">
-                  <p class="font-semibold text-sm" :class="status.emailVerified ? 'text-neutral-900' : 'text-neutral-700'">Email Verification</p>
+                  <p
+                    class="font-semibold text-sm"
+                    :class="status.emailVerified ? 'text-neutral-900' : 'text-neutral-700'"
+                  >
+                    Email Verification
+                  </p>
                   <p class="text-xs text-neutral-500 mt-0.5">
                     <span v-if="status.emailVerified">Confirmed — your email is verified</span>
                     <span v-else>Confirm your email address via OTP</span>
@@ -76,36 +104,85 @@
                   v-if="status.emailVerified"
                   class="badge-status badge-done"
                 >Done</span>
-                <span v-else class="badge-status badge-todo">To do</span>
+                <span
+                  v-else
+                  class="badge-status badge-todo"
+                >To do</span>
               </div>
 
               <!-- NIN step -->
-              <div class="step-item" :class="{ 'step-item--done': status.ninVerified }">
+              <div
+                class="step-item"
+                :class="{ 'step-item--done': status.ninVerified }"
+              >
                 <div class="step-icon">
-                  <span v-if="status.ninVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
-                  <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">fingerprint</span>
+                  <span
+                    v-if="status.ninVerified"
+                    class="material-symbols-rounded text-primary"
+                    style="font-size:18px;"
+                  >check_circle</span>
+                  <span
+                    v-else
+                    class="material-symbols-rounded text-neutral-400"
+                    style="font-size:18px;"
+                  >fingerprint</span>
                 </div>
                 <div class="step-body">
-                  <p class="font-semibold text-sm" :class="status.ninVerified ? 'text-neutral-900' : 'text-neutral-700'">NIN Validation</p>
+                  <p
+                    class="font-semibold text-sm"
+                    :class="status.ninVerified ? 'text-neutral-900' : 'text-neutral-700'"
+                  >
+                    NIN Validation
+                  </p>
                   <p class="text-xs text-neutral-500 mt-0.5">
                     <span v-if="status.ninVerified">Validated — 11-digit NIN confirmed</span>
                     <span v-else>Submit your National Identity Number</span>
                   </p>
                 </div>
-                <span v-if="status.ninVerified" class="badge-status badge-done">Done</span>
-                <span v-else class="badge-status badge-todo">To do</span>
+                <span
+                  v-if="status.ninVerified"
+                  class="badge-status badge-done"
+                >Done</span>
+                <span
+                  v-else
+                  class="badge-status badge-todo"
+                >To do</span>
               </div>
 
               <!-- ID Card step -->
-              <div class="step-item" :class="{ 'step-item--done': status.idCardVerified }">
+              <div
+                class="step-item"
+                :class="{ 'step-item--done': status.idCardVerified }"
+              >
                 <div class="step-icon">
-                  <span v-if="status.idCardVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
-                  <span v-else-if="status.idCardStatus === 'pending_review'" class="material-symbols-rounded text-amber-500" style="font-size:18px;">hourglass_top</span>
-                  <span v-else-if="status.idCardStatus === 'rejected'" class="material-symbols-rounded text-red-500" style="font-size:18px;">cancel</span>
-                  <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">badge</span>
+                  <span
+                    v-if="status.idCardVerified"
+                    class="material-symbols-rounded text-primary"
+                    style="font-size:18px;"
+                  >check_circle</span>
+                  <span
+                    v-else-if="status.idCardStatus === 'pending_review'"
+                    class="material-symbols-rounded text-amber-500"
+                    style="font-size:18px;"
+                  >hourglass_top</span>
+                  <span
+                    v-else-if="status.idCardStatus === 'rejected'"
+                    class="material-symbols-rounded text-red-500"
+                    style="font-size:18px;"
+                  >cancel</span>
+                  <span
+                    v-else
+                    class="material-symbols-rounded text-neutral-400"
+                    style="font-size:18px;"
+                  >badge</span>
                 </div>
                 <div class="step-body">
-                  <p class="font-semibold text-sm" :class="status.idCardVerified ? 'text-neutral-900' : 'text-neutral-700'">Government ID Review</p>
+                  <p
+                    class="font-semibold text-sm"
+                    :class="status.idCardVerified ? 'text-neutral-900' : 'text-neutral-700'"
+                  >
+                    Government ID Review
+                  </p>
                   <p class="text-xs text-neutral-500 mt-0.5">
                     <span v-if="status.idCardVerified">Approved — full verification complete</span>
                     <span v-else-if="status.idCardStatus === 'pending_review'">Under review — usually &lt; 24 hrs</span>
@@ -113,39 +190,71 @@
                     <span v-else>Upload your ID for admin review</span>
                   </p>
                 </div>
-                <span v-if="status.idCardVerified" class="badge-status badge-done">Done</span>
-                <span v-else-if="status.idCardStatus === 'pending_review'" class="badge-status badge-pending">Pending</span>
-                <span v-else-if="status.idCardStatus === 'rejected'" class="badge-status badge-rejected">Rejected</span>
-                <span v-else class="badge-status badge-todo">To do</span>
+                <span
+                  v-if="status.idCardVerified"
+                  class="badge-status badge-done"
+                >Done</span>
+                <span
+                  v-else-if="status.idCardStatus === 'pending_review'"
+                  class="badge-status badge-pending"
+                >Pending</span>
+                <span
+                  v-else-if="status.idCardStatus === 'rejected'"
+                  class="badge-status badge-rejected"
+                >Rejected</span>
+                <span
+                  v-else
+                  class="badge-status badge-todo"
+                >To do</span>
               </div>
             </div>
 
             <!-- Action card -->
-            <div v-if="status.idCardStatus !== 'pending_review' && !status.idCardVerified" class="card p-5">
-              <h3 class="font-headline font-bold text-neutral-900 text-base mb-2">Continue Verification</h3>
+            <div
+              v-if="status.idCardStatus !== 'pending_review' && !status.idCardVerified"
+              class="card p-5"
+            >
+              <h3 class="font-headline font-bold text-neutral-900 text-base mb-2">
+                Continue Verification
+              </h3>
               <p class="text-sm text-neutral-600 leading-relaxed mb-4">
                 Complete the remaining steps to unlock all platform features.
               </p>
-              <button @click="router.push('/setup-identity')" class="btn-primary w-full" style="height:48px;">
+              <button
+                class="btn-primary w-full"
+                style="height:48px;"
+                @click="router.push('/setup-identity')"
+              >
                 {{ nextActionLabel }}
-                <span class="material-symbols-rounded" style="font-size:18px;">arrow_forward</span>
+                <span
+                  class="material-symbols-rounded"
+                  style="font-size:18px;"
+                >arrow_forward</span>
               </button>
             </div>
 
             <!-- Rejected card -->
-            <div v-if="status.idCardStatus === 'rejected'" class="rejection-card">
+            <div
+              v-if="status.idCardStatus === 'rejected'"
+              class="rejection-card"
+            >
               <div class="flex items-start gap-3">
-                <span class="material-symbols-rounded text-red-500 shrink-0" style="font-size:20px;">info</span>
+                <span
+                  class="material-symbols-rounded text-red-500 shrink-0"
+                  style="font-size:20px;"
+                >info</span>
                 <div>
-                  <p class="font-semibold text-sm text-red-700 mb-1">Verification Rejected</p>
-                  <p class="text-xs text-red-600">{{ status.rejectionReason || 'Your ID could not be verified. Please upload a clearer image.' }}</p>
+                  <p class="font-semibold text-sm text-red-700 mb-1">
+                    Verification Rejected
+                  </p>
+                  <p class="text-xs text-red-600">
+                    {{ status.rejectionReason || 'Your ID could not be verified. Please upload a clearer image.' }}
+                  </p>
                 </div>
               </div>
             </div>
-
           </div>
         </LoadingState>
-
       </main>
 
       <AppBottomNav />

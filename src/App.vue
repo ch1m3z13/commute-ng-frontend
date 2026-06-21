@@ -1,6 +1,9 @@
 <template>
   <ion-app>
-    <a href="#main-content" class="skip-link">Skip to content</a>
+    <a
+      href="#main-content"
+      class="skip-link"
+    >Skip to content</a>
     <ion-router-outlet />
     <SessionExpiredModal />
   </ion-app>

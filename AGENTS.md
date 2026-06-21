@@ -13,7 +13,7 @@ Vue 3 / Ionic 8 mobile app for CommuteNG.
 - **Development:** `npm run dev` (port 3000)
 - **Build:** `npm run build` (runs `vue-tsc --noEmit && vite build`)
 - **Build without type-check:** `npm run build:skip` (used in Docker)
-- **Linting:** `npm run lint` (⚠️ Broken; missing `eslint.config.js`)
+- **Linting:** `npm run lint` (ESLint 9 flat config)
 
 ## Architecture
 - `src/views/` — 19 Ionic pages. Every view **must** wrap content in `<ion-page>` + `<ion-content>`.
@@ -35,6 +35,5 @@ Create `.env` from `.env.example`. Required:
 - `VITE_API_BASE_URL=http://localhost:3001` (must match backend port)
 
 ## Common Pitfalls
-- **ESLint:** Do not fix linting until Flat Config migration is done.
 - **Docker build:** Dockerfile runs `build:skip` (no `vue-tsc`). Type errors won't catch in Docker.
 - **Type sync:** API types in `src/types/api.ts` must match backend response shapes exactly.

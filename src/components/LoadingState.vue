@@ -1,32 +1,55 @@
 <template>
   <template v-if="loading">
     <slot name="loading">
-      <div class="flex flex-col items-center py-16" role="status" aria-live="polite">
+      <div
+        class="flex flex-col items-center py-16"
+        role="status"
+        aria-live="polite"
+      >
         <div class="relative w-16 h-16">
-          <div class="absolute inset-0 rounded-full border-4 border-neutral-200"></div>
-          <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin-slow"></div>
+          <div class="absolute inset-0 rounded-full border-4 border-neutral-200" />
+          <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin-slow" />
         </div>
-        <p v-if="loadingText" class="text-neutral-600 text-sm mt-5">{{ loadingText }}</p>
+        <p
+          v-if="loadingText"
+          class="text-neutral-600 text-sm mt-5"
+        >
+          {{ loadingText }}
+        </p>
         <span class="sr-only">Loading...</span>
       </div>
     </slot>
   </template>
 
   <template v-else-if="error">
-    <slot name="error" :error="error" :retry="retry">
+    <slot
+      name="error"
+      :error="error"
+      :retry="retry"
+    >
       <div class="flex flex-col items-center py-16">
         <div class="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
-          <span class="material-symbols-rounded text-red-500" style="font-size:40px;">error</span>
+          <span
+            class="material-symbols-rounded text-red-500"
+            style="font-size:40px;"
+          >error</span>
         </div>
-        <h3 class="text-xl font-headline font-bold text-neutral-900 mb-2">{{ errorTitle }}</h3>
-        <p class="text-neutral-600 text-sm max-w-xs mx-auto mb-6">{{ error }}</p>
+        <h3 class="text-xl font-headline font-bold text-neutral-900 mb-2">
+          {{ errorTitle }}
+        </h3>
+        <p class="text-neutral-600 text-sm max-w-xs mx-auto mb-6">
+          {{ error }}
+        </p>
         <button
           v-if="showRetry"
           type="button"
-          @click="retry"
           class="btn-primary"
+          @click="retry"
         >
-          <span class="material-symbols-rounded" style="font-size:18px;">refresh</span>
+          <span
+            class="material-symbols-rounded"
+            style="font-size:18px;"
+          >refresh</span>
           Retry
         </button>
       </div>

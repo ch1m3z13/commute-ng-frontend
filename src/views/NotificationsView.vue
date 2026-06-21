@@ -1,16 +1,21 @@
 <template>
   <ion-page>
-    <AppPageHeader title="Notifications" :showBack="true" />
+    <AppPageHeader
+      title="Notifications"
+      :show-back="true"
+    />
 
     <ion-content class="ion-padding">
       <main class="pt-20 pb-32 px-6 max-w-md mx-auto">
-
         <!-- Mark all read -->
-        <div v-if="notifications.length > 0 && unreadCount > 0" class="flex justify-end mb-4">
+        <div
+          v-if="notifications.length > 0 && unreadCount > 0"
+          class="flex justify-end mb-4"
+        >
           <button
             type="button"
-            @click="markAllAsRead"
             class="text-sm font-semibold text-primary hover:underline"
+            @click="markAllAsRead"
           >
             Mark all as read
           </button>
@@ -24,53 +29,78 @@
           @retry="fetchAllNotifications"
         >
           <!-- Notification list -->
-          <div v-if="notifications.length > 0" class="space-y-2">
+          <div
+            v-if="notifications.length > 0"
+            class="space-y-2"
+          >
             <div
               v-for="notif in notifications"
               :key="notif.id"
               class="notif-card"
               :class="{ 'notif-card--unread': !notif.read }"
-              @click="handleNotifClick(notif)"
               role="button"
               tabindex="0"
+              @click="handleNotifClick(notif)"
               @keydown.enter="handleNotifClick(notif)"
             >
               <div class="flex items-start gap-3">
                 <div class="notif-icon-wrap">
-                  <span class="material-symbols-rounded" style="font-size:20px;">
+                  <span
+                    class="material-symbols-rounded"
+                    style="font-size:20px;"
+                  >
                     {{ notifIcon(notif.type) }}
                   </span>
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2 mb-0.5">
-                    <p class="font-semibold text-sm text-neutral-900 truncate">{{ notif.title }}</p>
-                    <span v-if="!notif.read" class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+                    <p class="font-semibold text-sm text-neutral-900 truncate">
+                      {{ notif.title }}
+                    </p>
+                    <span
+                      v-if="!notif.read"
+                      class="w-2 h-2 rounded-full bg-primary shrink-0"
+                    />
                   </div>
-                  <p class="text-xs text-neutral-600 leading-relaxed">{{ notif.body }}</p>
-                  <p class="text-xs text-neutral-400 mt-1">{{ formatTime(notif.createdAt) }}</p>
+                  <p class="text-xs text-neutral-600 leading-relaxed">
+                    {{ notif.body }}
+                  </p>
+                  <p class="text-xs text-neutral-400 mt-1">
+                    {{ formatTime(notif.createdAt) }}
+                  </p>
                 </div>
                 <button
                   type="button"
-                  @click.stop="deleteNotification(notif.id)"
                   class="shrink-0 p-1 rounded-lg hover:bg-neutral-100 text-neutral-400 hover:text-red-500 transition-colors"
                   aria-label="Delete notification"
+                  @click.stop="deleteNotification(notif.id)"
                 >
-                  <span class="material-symbols-rounded" style="font-size:16px;">close</span>
+                  <span
+                    class="material-symbols-rounded"
+                    style="font-size:16px;"
+                  >close</span>
                 </button>
               </div>
             </div>
           </div>
 
           <!-- Empty state -->
-          <div v-else class="empty-state-card">
-            <span class="material-symbols-rounded text-neutral-300" style="font-size:48px;">notifications_off</span>
-            <p class="font-headline font-bold text-neutral-700 text-base mt-4">No notifications yet</p>
+          <div
+            v-else
+            class="empty-state-card"
+          >
+            <span
+              class="material-symbols-rounded text-neutral-300"
+              style="font-size:48px;"
+            >notifications_off</span>
+            <p class="font-headline font-bold text-neutral-700 text-base mt-4">
+              No notifications yet
+            </p>
             <p class="text-neutral-500 text-sm mt-1 max-w-[240px] leading-relaxed">
               You'll see ride requests, updates, and messages here.
             </p>
           </div>
         </LoadingState>
-
       </main>
 
       <AppBottomNav />

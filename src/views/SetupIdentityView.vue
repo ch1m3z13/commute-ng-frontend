@@ -3,15 +3,18 @@
     <AppPageHeader
       title="CommuteNG"
       :eyebrow="`Step ${currentStep} of 3`"
-      :showBack="true"
+      :show-back="true"
     />
 
     <ion-content class="ion-padding">
       <main class="pt-20 pb-12 px-6 max-w-md mx-auto">
-
         <!-- Step indicator -->
         <div class="step-track mb-10">
-          <div v-for="n in 3" :key="n" class="step-dot-group">
+          <div
+            v-for="n in 3"
+            :key="n"
+            class="step-dot-group"
+          >
             <div
               class="step-dot"
               :class="{
@@ -19,21 +22,39 @@
                 'step-dot--active': n === currentStep,
               }"
             >
-              <span v-if="n < currentStep" class="material-symbols-rounded" style="font-size:12px; font-variation-settings:'opsz'12,'wght'700,'FILL'1">check</span>
+              <span
+                v-if="n < currentStep"
+                class="material-symbols-rounded"
+                style="font-size:12px; font-variation-settings:'opsz'12,'wght'700,'FILL'1"
+              >check</span>
               <span v-else>{{ n }}</span>
             </div>
-            <div v-if="n < 3" class="step-line" :class="{ 'step-line--done': n < currentStep }"></div>
+            <div
+              v-if="n < 3"
+              class="step-line"
+              :class="{ 'step-line--done': n < currentStep }"
+            />
           </div>
         </div>
 
         <!-- Error -->
-        <div v-if="errorMessage" role="alert" class="error-banner mb-6">
-          <span class="material-symbols-rounded" style="font-size:18px; flex-shrink:0;">error</span>
+        <div
+          v-if="errorMessage"
+          role="alert"
+          class="error-banner mb-6"
+        >
+          <span
+            class="material-symbols-rounded"
+            style="font-size:18px; flex-shrink:0;"
+          >error</span>
           {{ errorMessage }}
         </div>
 
         <!-- ═══ STEP 1: NIN + Name ═══ -->
-        <div v-if="currentStep === 1" class="animate-fade-in">
+        <div
+          v-if="currentStep === 1"
+          class="animate-fade-in"
+        >
           <div class="mb-8">
             <h2 class="text-2xl font-headline font-extrabold text-neutral-900 tracking-tight leading-tight mb-3">
               Verify your National Identity Number
@@ -43,10 +64,16 @@
             </p>
           </div>
 
-          <form @submit.prevent="handleStep1Next" class="space-y-6">
+          <form
+            class="space-y-6"
+            @submit.prevent="handleStep1Next"
+          >
             <!-- Full Name -->
             <div class="field">
-              <label for="fullName" class="field-label">Legal Full Name <span aria-hidden="true">*</span></label>
+              <label
+                for="fullName"
+                class="field-label"
+              >Legal Full Name <span aria-hidden="true">*</span></label>
               <input
                 id="fullName"
                 v-model="form.fullName"
@@ -57,18 +84,29 @@
                 aria-required="true"
                 minlength="2"
                 autocomplete="name"
-              />
+              >
             </div>
 
             <!-- NIN Card -->
-            <div class="card" style="padding: 20px;">
+            <div
+              class="card"
+              style="padding: 20px;"
+            >
               <div class="flex items-start gap-3 mb-4">
                 <div class="bg-green-50 p-2 rounded-lg shrink-0">
-                  <span class="material-symbols-rounded text-primary" style="font-size:18px;">fingerprint</span>
+                  <span
+                    class="material-symbols-rounded text-primary"
+                    style="font-size:18px;"
+                  >fingerprint</span>
                 </div>
                 <div>
-                  <label for="nin" class="field-label mb-0.5 block">National Identity Number (NIN)</label>
-                  <p class="text-xs text-neutral-500">11-digit number on your NIN slip</p>
+                  <label
+                    for="nin"
+                    class="field-label mb-0.5 block"
+                  >National Identity Number (NIN)</label>
+                  <p class="text-xs text-neutral-500">
+                    11-digit number on your NIN slip
+                  </p>
                 </div>
               </div>
               <input
@@ -87,28 +125,54 @@
                 aria-describedby="nin-counter nin-helper"
                 :aria-invalid="form.nin.length > 0 && form.nin.length !== 11 ? 'true' : undefined"
                 @input="formatNin"
-              />
+              >
               <div class="flex items-center justify-between mt-2">
-                <p id="nin-helper" class="field-helper">
-                  <span class="material-symbols-rounded" style="font-size:13px;">lock</span>
+                <p
+                  id="nin-helper"
+                  class="field-helper"
+                >
+                  <span
+                    class="material-symbols-rounded"
+                    style="font-size:13px;"
+                  >lock</span>
                   Encrypted &amp; processed via NIMC
                 </p>
-                <span id="nin-counter" class="text-label" :style="{ color: form.nin.length === 11 ? 'var(--green-600)' : 'var(--neutral-500)' }">
+                <span
+                  id="nin-counter"
+                  class="text-label"
+                  :style="{ color: form.nin.length === 11 ? 'var(--green-600)' : 'var(--neutral-500)' }"
+                >
                   {{ form.nin.length }} / 11
                 </span>
               </div>
             </div>
 
-            <button type="submit" :disabled="loading.step1" class="btn-primary w-full" style="height:56px;">
-              <span v-if="loading.step1" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+            <button
+              type="submit"
+              :disabled="loading.step1"
+              class="btn-primary w-full"
+              style="height:56px;"
+            >
+              <span
+                v-if="loading.step1"
+                class="material-symbols-rounded animate-spin-slow"
+                style="font-size:20px;"
+              >progress_activity</span>
               <span>{{ loading.step1 ? 'Validating...' : 'Continue' }}</span>
-              <span v-if="!loading.step1" class="material-symbols-rounded" style="font-size:20px;">arrow_forward</span>
+              <span
+                v-if="!loading.step1"
+                class="material-symbols-rounded"
+                style="font-size:20px;"
+              >arrow_forward</span>
             </button>
           </form>
         </div>
 
         <!-- ═══ STEP 2: Email OTP ═══ -->
-        <div v-else-if="currentStep === 2" class="animate-fade-in">
+        <div
+          v-else-if="currentStep === 2"
+          class="animate-fade-in"
+        >
           <div class="mb-8">
             <h2 class="text-2xl font-headline font-extrabold text-neutral-900 tracking-tight leading-tight mb-3">
               Verify your email address
@@ -120,32 +184,61 @@
 
           <!-- Email display + send OTP -->
           <div v-if="!otpSent">
-            <div class="card p-5 mb-5" style="background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: var(--radius-md);">
+            <div
+              class="card p-5 mb-5"
+              style="background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: var(--radius-md);"
+            >
               <div class="flex items-center gap-3">
-                <span class="material-symbols-rounded text-primary" style="font-size:20px;">mail</span>
+                <span
+                  class="material-symbols-rounded text-primary"
+                  style="font-size:20px;"
+                >mail</span>
                 <div>
-                  <p class="text-sm text-neutral-500">Sending code to</p>
-                  <p class="text-sm font-semibold text-neutral-900">{{ userEmail }}</p>
+                  <p class="text-sm text-neutral-500">
+                    Sending code to
+                  </p>
+                  <p class="text-sm font-semibold text-neutral-900">
+                    {{ userEmail }}
+                  </p>
                 </div>
               </div>
             </div>
-            <button type="button" :disabled="loading.sendOtp" @click="handleSendOtp" class="btn-primary w-full" style="height:56px;">
-              <span v-if="loading.sendOtp" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+            <button
+              type="button"
+              :disabled="loading.sendOtp"
+              class="btn-primary w-full"
+              style="height:56px;"
+              @click="handleSendOtp"
+            >
+              <span
+                v-if="loading.sendOtp"
+                class="material-symbols-rounded animate-spin-slow"
+                style="font-size:20px;"
+              >progress_activity</span>
               <span>{{ loading.sendOtp ? 'Sending...' : 'Send Code' }}</span>
             </button>
           </div>
 
           <!-- OTP verification phase -->
           <div v-else>
-            <div class="card p-5 mb-5" style="background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: var(--radius-md);">
+            <div
+              class="card p-5 mb-5"
+              style="background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: var(--radius-md);"
+            >
               <p class="text-sm text-neutral-600">
                 Code sent to <span class="font-semibold text-neutral-900">{{ userEmail }}</span>
               </p>
             </div>
 
-            <form @submit.prevent="handleVerifyOtp" class="space-y-5">
+            <form
+              class="space-y-5"
+              @submit.prevent="handleVerifyOtp"
+            >
               <div class="field">
-                <label for="otpCode" class="field-label">6-digit Code</label>
+                <label
+                  for="otpCode"
+                  class="field-label"
+                >6-digit Code</label>
                 <input
                   id="otpCode"
                   v-model="form.otpCode"
@@ -158,21 +251,35 @@
                   pattern="[0-9]*"
                   autocomplete="off"
                   required
-                />
+                >
               </div>
 
               <!-- Dev-mode OTP reveal -->
-              <div v-if="debugOtp" class="text-center text-xs text-neutral-400 font-mono">
+              <div
+                v-if="debugOtp"
+                class="text-center text-xs text-neutral-400 font-mono"
+              >
                 Dev OTP: {{ debugOtp }}
               </div>
 
-              <button type="submit" :disabled="loading.verifyOtp" class="btn-primary w-full" style="height:56px;">
-                <span v-if="loading.verifyOtp" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+              <button
+                type="submit"
+                :disabled="loading.verifyOtp"
+                class="btn-primary w-full"
+                style="height:56px;"
+              >
+                <span
+                  v-if="loading.verifyOtp"
+                  class="material-symbols-rounded animate-spin-slow"
+                  style="font-size:20px;"
+                >progress_activity</span>
                 <span>{{ loading.verifyOtp ? 'Verifying...' : 'Verify Email' }}</span>
               </button>
 
               <div class="text-center">
-                <p class="text-xs text-neutral-400 mb-1">Didn't receive it?</p>
+                <p class="text-xs text-neutral-400 mb-1">
+                  Didn't receive it?
+                </p>
                 <button
                   type="button"
                   :disabled="resendCountdown > 0"
@@ -187,7 +294,10 @@
         </div>
 
         <!-- ═══ STEP 3: ID Card ═══ -->
-        <div v-else-if="currentStep === 3" class="animate-fade-in">
+        <div
+          v-else-if="currentStep === 3"
+          class="animate-fade-in"
+        >
           <div class="mb-8">
             <h2 class="text-2xl font-headline font-extrabold text-neutral-900 tracking-tight leading-tight mb-3">
               Upload your government ID
@@ -197,9 +307,15 @@
             </p>
           </div>
 
-          <form @submit.prevent="handleStep3Submit" class="space-y-5">
+          <form
+            class="space-y-5"
+            @submit.prevent="handleStep3Submit"
+          >
             <div class="field">
-              <label for="idCardUrl" class="field-label">ID Card Image URL</label>
+              <label
+                for="idCardUrl"
+                class="field-label"
+              >ID Card Image URL</label>
               <input
                 id="idCardUrl"
                 v-model="form.idCardUrl"
@@ -207,27 +323,51 @@
                 placeholder="https://"
                 type="url"
                 required
-              />
-              <p class="field-helper">Upload your ID image to a cloud service and paste the public URL here.</p>
+              >
+              <p class="field-helper">
+                Upload your ID image to a cloud service and paste the public URL here.
+              </p>
             </div>
 
-            <div v-if="form.idCardUrl" class="card" style="padding: 16px; background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: var(--radius-md);">
+            <div
+              v-if="form.idCardUrl"
+              class="card"
+              style="padding: 16px; background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: var(--radius-md);"
+            >
               <div class="flex items-center gap-3">
-                <span class="material-symbols-rounded text-neutral-500" style="font-size:24px;">image</span>
+                <span
+                  class="material-symbols-rounded text-neutral-500"
+                  style="font-size:24px;"
+                >image</span>
                 <div>
-                  <p class="text-sm font-medium text-neutral-700 truncate" style="max-width: 240px;">{{ shortenUrl(form.idCardUrl) }}</p>
-                  <p class="text-xs text-neutral-400">Ready for submission</p>
+                  <p
+                    class="text-sm font-medium text-neutral-700 truncate"
+                    style="max-width: 240px;"
+                  >
+                    {{ shortenUrl(form.idCardUrl) }}
+                  </p>
+                  <p class="text-xs text-neutral-400">
+                    Ready for submission
+                  </p>
                 </div>
               </div>
             </div>
 
-            <button type="submit" :disabled="loading.submitIdCard" class="btn-primary w-full" style="height:56px;">
-              <span v-if="loading.submitIdCard" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+            <button
+              type="submit"
+              :disabled="loading.submitIdCard"
+              class="btn-primary w-full"
+              style="height:56px;"
+            >
+              <span
+                v-if="loading.submitIdCard"
+                class="material-symbols-rounded animate-spin-slow"
+                style="font-size:20px;"
+              >progress_activity</span>
               <span>{{ loading.submitIdCard ? 'Submitting...' : 'Submit for Review' }}</span>
             </button>
           </form>
         </div>
-
       </main>
     </ion-content>
   </ion-page>

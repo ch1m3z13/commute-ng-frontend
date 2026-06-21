@@ -19,7 +19,9 @@
               <div class="bg-primary/10 p-2 rounded-lg">
                 <span class="material-symbols-rounded text-primary">verified_user</span>
               </div>
-              <h2 class="text-xl font-headline font-bold text-on-surface">Trust & Safety</h2>
+              <h2 class="text-xl font-headline font-bold text-on-surface">
+                Trust & Safety
+              </h2>
             </div>
             <ul class="space-y-3 text-on-surface-variant font-body text-sm">
               <li class="flex items-start gap-3">
@@ -46,7 +48,9 @@
               <div class="bg-primary/10 p-2 rounded-lg">
                 <span class="material-symbols-rounded text-primary">schedule</span>
               </div>
-              <h2 class="text-xl font-headline font-bold text-on-surface">Ride Etiquette</h2>
+              <h2 class="text-xl font-headline font-bold text-on-surface">
+                Ride Etiquette
+              </h2>
             </div>
             <ul class="space-y-3 text-on-surface-variant font-body text-sm">
               <li class="flex items-start gap-3">
@@ -73,7 +77,9 @@
               <div class="bg-primary/10 p-2 rounded-lg">
                 <span class="material-symbols-rounded text-primary">local_offer</span>
               </div>
-              <h2 class="text-xl font-headline font-bold text-on-surface">Pricing & Payment</h2>
+              <h2 class="text-xl font-headline font-bold text-on-surface">
+                Pricing & Payment
+              </h2>
             </div>
             <ul class="space-y-3 text-on-surface-variant font-body text-sm">
               <li class="flex items-start gap-3">
@@ -96,13 +102,17 @@
               <div class="bg-primary/10 p-2 rounded-lg">
                 <span class="material-symbols-rounded text-primary">help</span>
               </div>
-              <h2 class="text-xl font-headline font-bold text-on-surface">Need Help?</h2>
+              <h2 class="text-xl font-headline font-bold text-on-surface">
+                Need Help?
+              </h2>
             </div>
             <p class="text-on-surface-variant font-body text-sm mb-4">
               For account issues, ride disputes, or urgent support, contact our team:
             </p>
             <div class="bg-surface-container-lowest rounded-xl p-4 space-y-2">
-              <p class="text-on-surface font-body font-semibold text-sm">CommuteNG Support</p>
+              <p class="text-on-surface font-body font-semibold text-sm">
+                CommuteNG Support
+              </p>
               <p class="text-on-surface-variant font-body text-sm flex items-center gap-2">
                 <span class="material-symbols-rounded text-primary text-base">email</span>
                 support@commuteng.ng

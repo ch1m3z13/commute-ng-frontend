@@ -9,22 +9,34 @@
             class="avatar-initial w-10 h-10 rounded-xl flex items-center justify-center font-bold text-base shrink-0 overflow-hidden"
             style="background: var(--green-100); color: var(--green-700);"
           >
-            <img v-if="user?.photoURL" :src="user.photoURL" :alt="user.displayName" class="w-full h-full object-cover" @error="avatarImgError = true" />
+            <img
+              v-if="user?.photoURL"
+              :src="user.photoURL"
+              :alt="user.displayName"
+              class="w-full h-full object-cover"
+              @error="avatarImgError = true"
+            >
             <span v-else>{{ initials }}</span>
           </div>
           <div class="flex flex-col">
             <span class="text-primary font-headline font-extrabold text-base tracking-tight leading-none">{{ firstName }}</span>
-            <div v-if="user?.isVerified" class="flex items-center gap-1 mt-0.5">
-              <span class="material-symbols-rounded text-[12px] text-primary" style="font-variation-settings: 'opsz' 12, 'wght' 600, 'FILL' 1;">verified</span>
+            <div
+              v-if="user?.isVerified"
+              class="flex items-center gap-1 mt-0.5"
+            >
+              <span
+                class="material-symbols-rounded text-[12px] text-primary"
+                style="font-variation-settings: 'opsz' 12, 'wght' 600, 'FILL' 1;"
+              >verified</span>
               <span class="eyebrow text-primary">Verified Executive</span>
             </div>
           </div>
         </div>
         <button
           type="button"
-          @click="router.push('/notifications')"
           class="relative p-2 rounded-xl hover:bg-neutral-100 active:scale-95 transition-all"
           aria-label="Notifications"
+          @click="router.push('/notifications')"
         >
           <span class="material-symbols-rounded text-neutral-700">notifications</span>
           <span
@@ -38,61 +50,107 @@
 
     <ion-content class="ion-padding">
       <main class="pt-20 pb-32 px-6 max-w-2xl mx-auto">
-
         <!-- Page greeting -->
         <section class="mb-8 animate-fade-in-up">
           <h1 class="text-4xl font-headline font-extrabold tracking-tight text-neutral-900 leading-tight mb-2">
-            Good {{ greeting }},<br/>
+            Good {{ greeting }},<br>
             <span class="text-primary">{{ firstName }}.</span>
           </h1>
-          <p class="text-neutral-600 text-sm">Your commute schedule for today.</p>
+          <p class="text-neutral-600 text-sm">
+            Your commute schedule for today.
+          </p>
         </section>
 
         <!-- Hero card: route summary -->
-        <section class="mb-8 animate-fade-in-up" style="animation-delay:60ms;">
+        <section
+          class="mb-8 animate-fade-in-up"
+          style="animation-delay:60ms;"
+        >
           <div class="hero-card relative overflow-hidden rounded-2xl p-6 flex flex-col justify-between min-h-[140px]">
             <div class="relative z-10">
-              <p class="eyebrow text-green-200 mb-1">Active Today</p>
-              <h3 class="text-white font-headline font-bold text-xl leading-tight">Fastest route to office</h3>
-              <p class="text-green-100 text-sm mt-1">4 active rides matching your profile.</p>
+              <p class="eyebrow text-green-200 mb-1">
+                Active Today
+              </p>
+              <h3 class="text-white font-headline font-bold text-xl leading-tight">
+                Fastest route to office
+              </h3>
+              <p class="text-green-100 text-sm mt-1">
+                4 active rides matching your profile.
+              </p>
             </div>
             <button
-              @click="router.push('/find-ride')"
               class="relative z-10 bg-white text-primary px-4 py-2.5 rounded-xl w-max font-semibold text-sm flex items-center gap-2 active:scale-95 transition-transform shadow-md"
+              @click="router.push('/find-ride')"
             >
               View Options
               <span class="material-symbols-rounded text-sm">arrow_forward</span>
             </button>
             <!-- Decorative bg icon -->
             <div class="absolute right-[-16px] bottom-[-16px] opacity-10 pointer-events-none">
-              <span class="material-symbols-rounded text-[100px] text-white" style="font-variation-settings: 'wght' 700;">directions_car</span>
+              <span
+                class="material-symbols-rounded text-[100px] text-white"
+                style="font-variation-settings: 'wght' 700;"
+              >directions_car</span>
             </div>
           </div>
         </section>
 
         <!-- Your Upcoming Commutes -->
-        <section class="mb-8 animate-fade-in-up" style="animation-delay:120ms;">
+        <section
+          class="mb-8 animate-fade-in-up"
+          style="animation-delay:120ms;"
+        >
           <div class="flex items-center justify-between mb-5">
-            <h2 class="text-xl font-headline font-bold text-neutral-900 tracking-tight">Your Upcoming Commutes</h2>
-            <button @click="router.push('/offer-ride')" class="text-primary font-semibold text-sm hover:underline">View All</button>
+            <h2 class="text-xl font-headline font-bold text-neutral-900 tracking-tight">
+              Your Upcoming Commutes
+            </h2>
+            <button
+              class="text-primary font-semibold text-sm hover:underline"
+              @click="router.push('/offer-ride')"
+            >
+              View All
+            </button>
           </div>
 
           <!-- Loading skeleton -->
-          <div v-if="loading" class="space-y-3">
-            <div v-for="i in 2" :key="i" class="skeleton-card">
-              <div class="skeleton" style="height:20px; width:60%; margin-bottom:8px;"></div>
-              <div class="skeleton" style="height:14px; width:40%;"></div>
+          <div
+            v-if="loading"
+            class="space-y-3"
+          >
+            <div
+              v-for="i in 2"
+              :key="i"
+              class="skeleton-card"
+            >
+              <div
+                class="skeleton"
+                style="height:20px; width:60%; margin-bottom:8px;"
+              />
+              <div
+                class="skeleton"
+                style="height:14px; width:40%;"
+              />
             </div>
           </div>
 
           <!-- Error state -->
-          <div v-else-if="error" role="alert" class="error-banner mb-4">
-            <span class="material-symbols-rounded text-sm" style="font-size:18px; flex-shrink:0;">error</span>
+          <div
+            v-else-if="error"
+            role="alert"
+            class="error-banner mb-4"
+          >
+            <span
+              class="material-symbols-rounded text-sm"
+              style="font-size:18px; flex-shrink:0;"
+            >error</span>
             {{ error }}
           </div>
 
           <!-- Commute list -->
-          <div v-else-if="commutes.length > 0" class="space-y-3">
+          <div
+            v-else-if="commutes.length > 0"
+            class="space-y-3"
+          >
             <div
               v-for="commute in commutes"
               :key="commute.id"
@@ -100,23 +158,36 @@
             >
               <div class="flex items-start justify-between gap-4">
                 <div class="flex-1 min-w-0">
-                  <p class="font-semibold text-neutral-900 text-sm truncate">{{ commute.startPoint }} → {{ commute.destination }}</p>
-                  <p class="text-xs text-neutral-500 mt-0.5">{{ commute.departureTime }} · {{ commute.seatsAvailable }} seats</p>
+                  <p class="font-semibold text-neutral-900 text-sm truncate">
+                    {{ commute.startPoint }} → {{ commute.destination }}
+                  </p>
+                  <p class="text-xs text-neutral-500 mt-0.5">
+                    {{ commute.departureTime }} · {{ commute.seatsAvailable }} seats
+                  </p>
                   <div class="flex items-center gap-2 mt-2 flex-wrap">
-                    <span v-if="commute.recurring" class="badge badge-active">Recurring</span>
-                    <span class="badge" :class="getCommuteStatus(commute) === 'active' ? 'badge-active' : 'badge-pending'">
+                    <span
+                      v-if="commute.recurring"
+                      class="badge badge-active"
+                    >Recurring</span>
+                    <span
+                      class="badge"
+                      :class="getCommuteStatus(commute) === 'active' ? 'badge-active' : 'badge-pending'"
+                    >
                       {{ getCommuteStatus(commute) === 'active' ? 'Active' : 'Inactive' }}
                     </span>
                   </div>
                 </div>
                 <button
                   type="button"
-                  @click="cancelCommute(commute)"
                   :disabled="cancellingId === commute.id"
                   class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-200 text-red-600 hover:bg-red-50 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   aria-label="Cancel commute"
+                  @click="cancelCommute(commute)"
                 >
-                  <span v-if="cancellingId === commute.id" class="material-symbols-rounded text-sm animate-spin-slow">progress_activity</span>
+                  <span
+                    v-if="cancellingId === commute.id"
+                    class="material-symbols-rounded text-sm animate-spin-slow"
+                  >progress_activity</span>
                   <span v-else>Cancel</span>
                 </button>
               </div>
@@ -124,38 +195,82 @@
           </div>
 
           <!-- Empty state -->
-          <div v-else class="empty-state-card">
-            <span class="material-symbols-rounded text-neutral-300" style="font-size:48px;">calendar_today</span>
-            <p class="font-headline font-bold text-neutral-700 text-base mt-4">No upcoming commutes.</p>
+          <div
+            v-else
+            class="empty-state-card"
+          >
+            <span
+              class="material-symbols-rounded text-neutral-300"
+              style="font-size:48px;"
+            >calendar_today</span>
+            <p class="font-headline font-bold text-neutral-700 text-base mt-4">
+              No upcoming commutes.
+            </p>
             <p class="text-neutral-500 text-sm mt-1 max-w-[240px] leading-relaxed">
               Tap 'Find' or 'Offer' below to schedule your next commute.
             </p>
             <div class="flex gap-3 mt-6 w-full max-w-xs">
-              <button @click="router.push('/offer-ride')" class="btn-secondary flex-1">Offer Ride</button>
-              <button @click="router.push('/find-ride')" class="btn-primary flex-1">Find Ride</button>
+              <button
+                class="btn-secondary flex-1"
+                @click="router.push('/offer-ride')"
+              >
+                Offer Ride
+              </button>
+              <button
+                class="btn-primary flex-1"
+                @click="router.push('/find-ride')"
+              >
+                Find Ride
+              </button>
             </div>
           </div>
         </section>
 
         <!-- My Bookings -->
-        <section class="mb-8 animate-fade-in-up" style="animation-delay:180ms;">
+        <section
+          class="mb-8 animate-fade-in-up"
+          style="animation-delay:180ms;"
+        >
           <div class="flex items-center justify-between mb-5">
-            <h2 class="text-xl font-headline font-bold text-neutral-900 tracking-tight">My Bookings</h2>
-            <button @click="router.push('/my-bookings')" class="text-primary font-semibold text-sm hover:underline">View All</button>
+            <h2 class="text-xl font-headline font-bold text-neutral-900 tracking-tight">
+              My Bookings
+            </h2>
+            <button
+              class="text-primary font-semibold text-sm hover:underline"
+              @click="router.push('/my-bookings')"
+            >
+              View All
+            </button>
           </div>
 
-          <div v-if="bookings.length > 0" class="space-y-3">
-            <div v-for="booking in bookings.slice(0,2)" :key="booking.id" class="commute-card">
-              <p class="font-semibold text-neutral-900 text-sm">{{ booking.startPoint }} → {{ booking.destination }}</p>
-              <p class="text-xs text-neutral-500 mt-0.5 capitalize">{{ booking.status }}</p>
+          <div
+            v-if="bookings.length > 0"
+            class="space-y-3"
+          >
+            <div
+              v-for="booking in bookings.slice(0,2)"
+              :key="booking.id"
+              class="commute-card"
+            >
+              <p class="font-semibold text-neutral-900 text-sm">
+                {{ booking.startPoint }} → {{ booking.destination }}
+              </p>
+              <p class="text-xs text-neutral-500 mt-0.5 capitalize">
+                {{ booking.status }}
+              </p>
             </div>
           </div>
 
-          <div v-else class="empty-state-card py-6">
-            <p class="text-neutral-500 text-sm">No active bookings. Find a ride to get started.</p>
+          <div
+            v-else
+            class="empty-state-card py-6"
+          >
+            <p class="text-neutral-500 text-sm">
+              No active bookings. Find a ride to get started.
+            </p>
             <button
-              @click="router.push('/find-ride')"
               class="btn-primary mt-4 px-5 py-2.5 text-sm"
+              @click="router.push('/find-ride')"
             >
               Find a Ride
             </button>
@@ -163,42 +278,78 @@
         </section>
 
         <!-- Top Rated Drivers -->
-        <section class="mb-12 animate-fade-in-up" style="animation-delay:240ms;">
-          <h2 class="text-xl font-headline font-bold text-neutral-900 tracking-tight mb-5">Top Rated in your Area</h2>
+        <section
+          class="mb-12 animate-fade-in-up"
+          style="animation-delay:240ms;"
+        >
+          <h2 class="text-xl font-headline font-bold text-neutral-900 tracking-tight mb-5">
+            Top Rated in your Area
+          </h2>
 
           <!-- Loading -->
-          <div v-if="loadingTopDrivers" class="space-y-3">
-            <div v-for="i in 3" :key="i" class="skeleton-card flex items-center gap-4">
-              <div class="skeleton rounded-full" style="width:48px; height:48px; flex-shrink:0;"></div>
+          <div
+            v-if="loadingTopDrivers"
+            class="space-y-3"
+          >
+            <div
+              v-for="i in 3"
+              :key="i"
+              class="skeleton-card flex items-center gap-4"
+            >
+              <div
+                class="skeleton rounded-full"
+                style="width:48px; height:48px; flex-shrink:0;"
+              />
               <div class="flex-1">
-                <div class="skeleton" style="height:14px; width:50%; margin-bottom:6px;"></div>
-                <div class="skeleton" style="height:12px; width:30%;"></div>
+                <div
+                  class="skeleton"
+                  style="height:14px; width:50%; margin-bottom:6px;"
+                />
+                <div
+                  class="skeleton"
+                  style="height:12px; width:30%;"
+                />
               </div>
             </div>
           </div>
 
           <!-- Error -->
-          <div v-else-if="topDriversError" role="alert" class="error-banner">
-            <span class="material-symbols-rounded text-sm" style="font-size:18px; flex-shrink:0;">error</span>
+          <div
+            v-else-if="topDriversError"
+            role="alert"
+            class="error-banner"
+          >
+            <span
+              class="material-symbols-rounded text-sm"
+              style="font-size:18px; flex-shrink:0;"
+            >error</span>
             {{ topDriversError }}
           </div>
 
           <!-- Empty -->
-          <div v-else-if="!topDrivers || topDrivers.length === 0" class="empty-state-card py-6">
-            <p class="text-neutral-500 text-sm">No verified drivers nearby yet.</p>
+          <div
+            v-else-if="!topDrivers || topDrivers.length === 0"
+            class="empty-state-card py-6"
+          >
+            <p class="text-neutral-500 text-sm">
+              No verified drivers nearby yet.
+            </p>
           </div>
 
           <!-- Driver list -->
-          <div v-else class="space-y-3">
+          <div
+            v-else
+            class="space-y-3"
+          >
             <div
               v-for="driver in topDrivers"
               :key="driver.uid"
               class="driver-card"
-              @click="router.push(`/driver-profile/${driver.uid}`)"
               role="button"
               tabindex="0"
-              @keydown.enter="router.push(`/driver-profile/${driver.uid}`)"
               :aria-label="`View ${driver.displayName}'s profile`"
+              @click="router.push(`/driver-profile/${driver.uid}`)"
+              @keydown.enter="router.push(`/driver-profile/${driver.uid}`)"
             >
               <!-- Avatar with photo or initials fallback -->
               <div class="avatar-wrap rounded-full bg-green-100 flex items-center justify-center text-primary font-bold overflow-hidden shrink-0">
@@ -208,19 +359,31 @@
                   :alt="driver.displayName"
                   class="w-full h-full object-cover"
                   @error="driverAvatarErrors[driver.uid] = true"
-                />
+                >
                 <span v-else>{{ getInitials(driver.displayName) }}</span>
               </div>
 
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2">
-                  <p class="font-semibold text-neutral-900 text-sm truncate">{{ (driver as import('../types/api').UserProfile).displayName || driver.email }}</p>
-                  <span v-if="(driver as import('../types/api').UserProfile).isVerified" class="material-symbols-rounded text-[14px] text-primary" style="font-variation-settings: 'opsz' 14, 'wght' 600, 'FILL' 1;">verified</span>
+                  <p class="font-semibold text-neutral-900 text-sm truncate">
+                    {{ (driver as import('../types/api').UserProfile).displayName || driver.email }}
+                  </p>
+                  <span
+                    v-if="(driver as import('../types/api').UserProfile).isVerified"
+                    class="material-symbols-rounded text-[14px] text-primary"
+                    style="font-variation-settings: 'opsz' 14, 'wght' 600, 'FILL' 1;"
+                  >verified</span>
                 </div>
                 <div class="flex items-center gap-1 mt-0.5">
-                  <span class="material-symbols-rounded text-[14px] text-amber-500" style="font-variation-settings: 'opsz' 14, 'wght' 600, 'FILL' 1;">star</span>
+                  <span
+                    class="material-symbols-rounded text-[14px] text-amber-500"
+                    style="font-variation-settings: 'opsz' 14, 'wght' 600, 'FILL' 1;"
+                  >star</span>
                   <span class="text-xs font-semibold text-amber-600">{{ driver.rating ?? 'N/A' }}</span>
-                  <span v-if="(driver as import('../types/api').UserProfile).vehicle" class="text-xs text-neutral-400">· {{ (driver as import('../types/api').UserProfile).vehicle?.make }} {{ (driver as import('../types/api').UserProfile).vehicle?.model }}</span>
+                  <span
+                    v-if="(driver as import('../types/api').UserProfile).vehicle"
+                    class="text-xs text-neutral-400"
+                  >· {{ (driver as import('../types/api').UserProfile).vehicle?.make }} {{ (driver as import('../types/api').UserProfile).vehicle?.model }}</span>
                 </div>
               </div>
 
@@ -228,7 +391,6 @@
             </div>
           </div>
         </section>
-
       </main>
 
       <AppBottomNav />

@@ -1,5 +1,8 @@
 <template>
-  <ion-modal :is-open="isOpen" @didDismiss="handleDismiss">
+  <ion-modal
+    :is-open="isOpen"
+    @did-dismiss="handleDismiss"
+  >
     <ion-header>
       <ion-toolbar>
         <ion-title>Session Expired</ion-title>
@@ -10,23 +13,36 @@
         <div class="text-center">
           <ion-icon
             :icon="warningOutline"
-            class="text-6xl mb-4" style="color: var(--gold-500);"
-          ></ion-icon>
-          <h2 class="text-lg font-semibold mb-2">Your session has expired</h2>
+            class="text-6xl mb-4"
+            style="color: var(--gold-500);"
+          />
+          <h2 class="text-lg font-semibold mb-2">
+            Your session has expired
+          </h2>
           <p class="text-sm text-gray-600">
             {{ sessionMessage }}
           </p>
         </div>
 
-        <div v-if="showCountdown" class="text-center text-sm text-gray-500">
+        <div
+          v-if="showCountdown"
+          class="text-center text-sm text-gray-500"
+        >
           Redirecting in {{ countdownSeconds }}s...
         </div>
 
         <div class="flex flex-col gap-2">
-          <ion-button expand="block" @click="handleReLogin">
+          <ion-button
+            expand="block"
+            @click="handleReLogin"
+          >
             Log In Again
           </ion-button>
-          <ion-button expand="block" fill="outline" @click="handleDismiss">
+          <ion-button
+            expand="block"
+            fill="outline"
+            @click="handleDismiss"
+          >
             Return Home
           </ion-button>
         </div>

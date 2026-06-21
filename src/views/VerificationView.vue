@@ -4,90 +4,176 @@
 
     <ion-content class="ion-padding">
       <main class="pt-20 pb-32 px-6 max-w-md mx-auto">
-
         <!-- Loading state -->
-        <div v-if="loading" class="flex flex-col items-center py-12">
+        <div
+          v-if="loading"
+          class="flex flex-col items-center py-12"
+        >
           <div class="relative w-20 h-20 mb-6">
-            <div class="absolute inset-0 rounded-full border-4 border-neutral-200"></div>
-            <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin-slow"></div>
+            <div class="absolute inset-0 rounded-full border-4 border-neutral-200" />
+            <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin-slow" />
           </div>
-          <p class="text-neutral-500 text-sm">Checking verification status...</p>
+          <p class="text-neutral-500 text-sm">
+            Checking verification status...
+          </p>
         </div>
 
         <!-- Error state -->
-        <div v-else-if="error" role="alert" class="error-banner">
-          <span class="material-symbols-rounded" style="font-size:18px; flex-shrink:0;">error</span>
+        <div
+          v-else-if="error"
+          role="alert"
+          class="error-banner"
+        >
+          <span
+            class="material-symbols-rounded"
+            style="font-size:18px; flex-shrink:0;"
+          >error</span>
           <div>
-            <p class="font-semibold mb-1">Verification Failed</p>
-            <p class="text-sm opacity-80">{{ error }}</p>
+            <p class="font-semibold mb-1">
+              Verification Failed
+            </p>
+            <p class="text-sm opacity-80">
+              {{ error }}
+            </p>
           </div>
-          <button type="button" @click="fetchVerificationStatus" class="ml-auto shrink-0 text-sm font-semibold underline">Retry</button>
+          <button
+            type="button"
+            class="ml-auto shrink-0 text-sm font-semibold underline"
+            @click="fetchVerificationStatus"
+          >
+            Retry
+          </button>
         </div>
 
         <!-- VERIFIED (full tier) -->
-        <div v-else-if="status?.idCardVerified" class="text-center py-8 animate-fade-in-up">
+        <div
+          v-else-if="status?.idCardVerified"
+          class="text-center py-8 animate-fade-in-up"
+        >
           <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-rounded text-primary" style="font-size:48px; font-variation-settings:'opsz'48,'wght'600,'FILL'1;">verified</span>
+            <span
+              class="material-symbols-rounded text-primary"
+              style="font-size:48px; font-variation-settings:'opsz'48,'wght'600,'FILL'1;"
+            >verified</span>
           </div>
-          <div class="badge-full mb-4">Full Verification</div>
-          <h3 class="text-2xl font-headline font-bold text-neutral-900 mb-2">Identity Verified</h3>
+          <div class="badge-full mb-4">
+            Full Verification
+          </div>
+          <h3 class="text-2xl font-headline font-bold text-neutral-900 mb-2">
+            Identity Verified
+          </h3>
           <p class="text-neutral-600 text-sm max-w-xs mx-auto leading-relaxed mb-8">
             Your identity has been fully verified. You have access to all features.
           </p>
-          <button @click="router.push('/home')" class="btn-primary mt-4">
+          <button
+            class="btn-primary mt-4"
+            @click="router.push('/home')"
+          >
             Continue to Home
-            <span class="material-symbols-rounded" style="font-size:18px;">arrow_forward</span>
+            <span
+              class="material-symbols-rounded"
+              style="font-size:18px;"
+            >arrow_forward</span>
           </button>
         </div>
 
         <!-- REJECTED -->
-        <div v-else-if="status?.verificationStatus === 'rejected'" class="animate-fade-in-up">
+        <div
+          v-else-if="status?.verificationStatus === 'rejected'"
+          class="animate-fade-in-up"
+        >
           <div class="rejection-banner mb-6">
-            <span class="material-symbols-rounded" style="font-size:20px; flex-shrink:0;">cancel</span>
+            <span
+              class="material-symbols-rounded"
+              style="font-size:20px; flex-shrink:0;"
+            >cancel</span>
             <div>
-              <p class="font-semibold mb-1">Verification Rejected</p>
-              <p class="text-sm">{{ status.rejectionReason || 'Your documents could not be verified. Please try again.' }}</p>
+              <p class="font-semibold mb-1">
+                Verification Rejected
+              </p>
+              <p class="text-sm">
+                {{ status.rejectionReason || 'Your documents could not be verified. Please try again.' }}
+              </p>
             </div>
           </div>
           <div class="completed-steps mb-8">
-            <h3 class="text-sm font-semibold text-neutral-700 mb-3 uppercase tracking-wide">Completed Steps</h3>
+            <h3 class="text-sm font-semibold text-neutral-700 mb-3 uppercase tracking-wide">
+              Completed Steps
+            </h3>
             <div class="step-check">
-              <span class="material-symbols-rounded text-primary" style="font-size:16px;">check_circle</span>
+              <span
+                class="material-symbols-rounded text-primary"
+                style="font-size:16px;"
+              >check_circle</span>
               <span>Email verified</span>
             </div>
-            <div v-if="status.ninVerified" class="step-check">
-              <span class="material-symbols-rounded text-primary" style="font-size:16px;">check_circle</span>
+            <div
+              v-if="status.ninVerified"
+              class="step-check"
+            >
+              <span
+                class="material-symbols-rounded text-primary"
+                style="font-size:16px;"
+              >check_circle</span>
               <span>NIN validated</span>
             </div>
           </div>
-          <button @click="router.push('/setup-identity')" class="btn-primary w-full" style="height:52px;">
+          <button
+            class="btn-primary w-full"
+            style="height:52px;"
+            @click="router.push('/setup-identity')"
+          >
             Try Again
-            <span class="material-symbols-rounded" style="font-size:18px;">refresh</span>
+            <span
+              class="material-symbols-rounded"
+              style="font-size:18px;"
+            >refresh</span>
           </button>
         </div>
 
         <!-- PENDING REVIEW -->
-        <div v-else-if="status?.idCardStatus === 'pending_review'" class="text-center py-8 animate-fade-in-up">
+        <div
+          v-else-if="status?.idCardStatus === 'pending_review'"
+          class="text-center py-8 animate-fade-in-up"
+        >
           <div class="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-rounded text-amber-500" style="font-size:40px;">hourglass_top</span>
+            <span
+              class="material-symbols-rounded text-amber-500"
+              style="font-size:40px;"
+            >hourglass_top</span>
           </div>
-          <div class="badge-pending mb-4">Under Review</div>
-          <h3 class="text-2xl font-headline font-bold text-neutral-900 mb-2">ID Card Pending</h3>
+          <div class="badge-pending mb-4">
+            Under Review
+          </div>
+          <h3 class="text-2xl font-headline font-bold text-neutral-900 mb-2">
+            ID Card Pending
+          </h3>
           <p class="text-neutral-600 text-sm max-w-xs mx-auto leading-relaxed mb-8">
             Your ID card is being reviewed by our team. This usually takes less than 24 hours.
           </p>
-          <button @click="router.push('/verification-progress')" class="btn-secondary">
-            <span class="material-symbols-rounded" style="font-size:18px;">list_alt</span>
+          <button
+            class="btn-secondary"
+            @click="router.push('/verification-progress')"
+          >
+            <span
+              class="material-symbols-rounded"
+              style="font-size:18px;"
+            >list_alt</span>
             View Progress
           </button>
         </div>
 
         <!-- IN PROGRESS — show tier and pending steps -->
-        <div v-else class="animate-fade-in-up">
-
+        <div
+          v-else
+          class="animate-fade-in-up"
+        >
           <!-- Tier badge -->
           <div class="text-center mb-8">
-            <div class="tier-badge mb-3" :class="`tier-${status?.tier ?? 'basic'}`">
+            <div
+              class="tier-badge mb-3"
+              :class="`tier-${status?.tier ?? 'basic'}`"
+            >
               {{ tierLabel(status?.tier ?? 'basic') }}
             </div>
             <h2 class="text-2xl font-headline font-bold text-neutral-900 mb-2">
@@ -100,40 +186,94 @@
 
           <!-- Steps checklist -->
           <div class="card p-5 mb-5">
-            <h3 class="text-sm font-semibold text-neutral-700 mb-4 uppercase tracking-wide">Your Steps</h3>
+            <h3 class="text-sm font-semibold text-neutral-700 mb-4 uppercase tracking-wide">
+              Your Steps
+            </h3>
 
             <!-- Email -->
-            <div class="checklist-item" :class="{ 'checklist-item--done': status?.emailVerified }">
+            <div
+              class="checklist-item"
+              :class="{ 'checklist-item--done': status?.emailVerified }"
+            >
               <div class="checklist-icon">
-                <span v-if="status?.emailVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
-                <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">radio_button_unchecked</span>
+                <span
+                  v-if="status?.emailVerified"
+                  class="material-symbols-rounded text-primary"
+                  style="font-size:18px;"
+                >check_circle</span>
+                <span
+                  v-else
+                  class="material-symbols-rounded text-neutral-400"
+                  style="font-size:18px;"
+                >radio_button_unchecked</span>
               </div>
               <div class="checklist-body">
-                <p class="text-sm font-medium" :class="status?.emailVerified ? 'text-neutral-900' : 'text-neutral-700'">Email Verification</p>
-                <p class="text-xs text-neutral-500">{{ status?.emailVerified ? 'Your email address is confirmed' : 'Confirm your email address' }}</p>
+                <p
+                  class="text-sm font-medium"
+                  :class="status?.emailVerified ? 'text-neutral-900' : 'text-neutral-700'"
+                >
+                  Email Verification
+                </p>
+                <p class="text-xs text-neutral-500">
+                  {{ status?.emailVerified ? 'Your email address is confirmed' : 'Confirm your email address' }}
+                </p>
               </div>
             </div>
 
             <!-- NIN -->
-            <div class="checklist-item" :class="{ 'checklist-item--done': status?.ninVerified }">
+            <div
+              class="checklist-item"
+              :class="{ 'checklist-item--done': status?.ninVerified }"
+            >
               <div class="checklist-icon">
-                <span v-if="status?.ninVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
-                <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">radio_button_unchecked</span>
+                <span
+                  v-if="status?.ninVerified"
+                  class="material-symbols-rounded text-primary"
+                  style="font-size:18px;"
+                >check_circle</span>
+                <span
+                  v-else
+                  class="material-symbols-rounded text-neutral-400"
+                  style="font-size:18px;"
+                >radio_button_unchecked</span>
               </div>
               <div class="checklist-body">
-                <p class="text-sm font-medium" :class="status?.ninVerified ? 'text-neutral-900' : 'text-neutral-700'">NIN Validation</p>
-                <p class="text-xs text-neutral-500">{{ status?.ninVerified ? 'Your NIN has been validated' : 'Submit your National Identity Number' }}</p>
+                <p
+                  class="text-sm font-medium"
+                  :class="status?.ninVerified ? 'text-neutral-900' : 'text-neutral-700'"
+                >
+                  NIN Validation
+                </p>
+                <p class="text-xs text-neutral-500">
+                  {{ status?.ninVerified ? 'Your NIN has been validated' : 'Submit your National Identity Number' }}
+                </p>
               </div>
             </div>
 
             <!-- ID Card -->
-            <div class="checklist-item" :class="{ 'checklist-item--done': status?.idCardVerified }">
+            <div
+              class="checklist-item"
+              :class="{ 'checklist-item--done': status?.idCardVerified }"
+            >
               <div class="checklist-icon">
-                <span v-if="status?.idCardVerified" class="material-symbols-rounded text-primary" style="font-size:18px;">check_circle</span>
-                <span v-else class="material-symbols-rounded text-neutral-400" style="font-size:18px;">radio_button_unchecked</span>
+                <span
+                  v-if="status?.idCardVerified"
+                  class="material-symbols-rounded text-primary"
+                  style="font-size:18px;"
+                >check_circle</span>
+                <span
+                  v-else
+                  class="material-symbols-rounded text-neutral-400"
+                  style="font-size:18px;"
+                >radio_button_unchecked</span>
               </div>
               <div class="checklist-body">
-                <p class="text-sm font-medium" :class="status?.idCardVerified ? 'text-neutral-900' : 'text-neutral-700'">ID Card Review</p>
+                <p
+                  class="text-sm font-medium"
+                  :class="status?.idCardVerified ? 'text-neutral-900' : 'text-neutral-700'"
+                >
+                  ID Card Review
+                </p>
                 <p class="text-xs text-neutral-500">
                   {{ idCardPending(status) ? 'Awaiting admin review' : status?.idCardVerified ? 'Approved' : 'Submit government ID for review' }}
                 </p>
@@ -144,42 +284,53 @@
           <!-- Next action -->
           <button
             v-if="!status?.emailVerified"
-            @click="router.push('/setup-identity')"
             class="btn-primary w-full"
             style="height:52px;"
+            @click="router.push('/setup-identity')"
           >
             Start Verification
-            <span class="material-symbols-rounded" style="font-size:18px;">arrow_forward</span>
+            <span
+              class="material-symbols-rounded"
+              style="font-size:18px;"
+            >arrow_forward</span>
           </button>
           <button
             v-else-if="!status?.ninVerified"
-            @click="router.push('/setup-identity')"
             class="btn-primary w-full"
             style="height:52px;"
+            @click="router.push('/setup-identity')"
           >
             Continue Verification
-            <span class="material-symbols-rounded" style="font-size:18px;">arrow_forward</span>
+            <span
+              class="material-symbols-rounded"
+              style="font-size:18px;"
+            >arrow_forward</span>
           </button>
           <button
             v-else-if="status?.ninVerified && !status?.idCardVerified"
-            @click="router.push('/setup-identity')"
             class="btn-primary w-full"
             style="height:52px;"
+            @click="router.push('/setup-identity')"
           >
             Upload ID Card
-            <span class="material-symbols-rounded" style="font-size:18px;">arrow_forward</span>
+            <span
+              class="material-symbols-rounded"
+              style="font-size:18px;"
+            >arrow_forward</span>
           </button>
           <button
             v-else
-            @click="router.push('/verification-progress')"
             class="btn-secondary w-full"
             style="height:52px;"
+            @click="router.push('/verification-progress')"
           >
-            <span class="material-symbols-rounded" style="font-size:18px;">list_alt</span>
+            <span
+              class="material-symbols-rounded"
+              style="font-size:18px;"
+            >list_alt</span>
             View Progress
           </button>
         </div>
-
       </main>
 
       <AppBottomNav />

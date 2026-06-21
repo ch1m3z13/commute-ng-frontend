@@ -16,46 +16,74 @@
           </p>
         </section>
 
-        <div v-if="loading" class="space-y-4">
-          <div v-for="i in 3" :key="i" class="bg-surface-container-low rounded-xl p-6 animate-pulse">
+        <div
+          v-if="loading"
+          class="space-y-4"
+        >
+          <div
+            v-for="i in 3"
+            :key="i"
+            class="bg-surface-container-low rounded-xl p-6 animate-pulse"
+          >
             <div class="flex items-center gap-4 mb-4">
-              <div class="w-12 h-12 rounded-full bg-surface-dim"></div>
+              <div class="w-12 h-12 rounded-full bg-surface-dim" />
               <div class="flex-1">
-                <div class="h-4 bg-surface-dim rounded w-32 mb-2"></div>
-                <div class="h-3 bg-surface-dim rounded w-20"></div>
+                <div class="h-4 bg-surface-dim rounded w-32 mb-2" />
+                <div class="h-3 bg-surface-dim rounded w-20" />
               </div>
             </div>
           </div>
         </div>
 
-        <div v-else-if="error" class="text-center py-16">
+        <div
+          v-else-if="error"
+          class="text-center py-16"
+        >
           <div class="w-20 h-20 bg-error-container rounded-full flex items-center justify-center mx-auto mb-6">
             <span class="material-symbols-rounded text-4xl text-on-error-container">error</span>
           </div>
-          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">Something went wrong</h3>
-          <p class="text-on-surface-variant text-sm max-w-xs mx-auto mb-6">{{ error }}</p>
-          <button @click="router.back()" class="px-6 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all">
+          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">
+            Something went wrong
+          </h3>
+          <p class="text-on-surface-variant text-sm max-w-xs mx-auto mb-6">
+            {{ error }}
+          </p>
+          <button
+            class="px-6 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all"
+            @click="router.back()"
+          >
             Go Back
           </button>
         </div>
 
-        <div v-else-if="matches.length === 0" class="text-center py-16">
+        <div
+          v-else-if="matches.length === 0"
+          class="text-center py-16"
+        >
           <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-rounded text-4xl text-outline" style="font-variation-settings: 'wght' 200;">search_off</span>
+            <span
+              class="material-symbols-rounded text-4xl text-outline"
+              style="font-variation-settings: 'wght' 200;"
+            >search_off</span>
           </div>
-          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">No matches found</h3>
+          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">
+            No matches found
+          </h3>
           <p class="text-on-surface-variant text-sm max-w-xs mx-auto">
             No verified drivers have routes that include your pickup and destination. Try adjusting your search or check back later.
           </p>
           <button
-            @click="router.back()"
             class="mt-8 px-6 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all"
+            @click="router.back()"
           >
             Modify Search
           </button>
         </div>
 
-        <div v-else class="space-y-4">
+        <div
+          v-else
+          class="space-y-4"
+        >
           <div
             v-for="match in matches"
             :key="match.commute.id"
@@ -80,15 +108,24 @@
             </div>
 
             <div class="flex items-start gap-4 mb-4">
-              <router-link :to="{ name: 'DriverProfile', params: { uid: match.commute.authorUid } }" class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high shrink-0 flex items-center justify-center text-on-surface-variant font-bold text-lg cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all">
+              <router-link
+                :to="{ name: 'DriverProfile', params: { uid: match.commute.authorUid } }"
+                class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high shrink-0 flex items-center justify-center text-on-surface-variant font-bold text-lg cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all"
+              >
                 {{ match.commute.authorName?.charAt(0) || 'D' }}
               </router-link>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 mb-0.5">
-                  <router-link :to="{ name: 'DriverProfile', params: { uid: match.commute.authorUid } }" class="font-bold text-on-surface truncate cursor-pointer hover:underline">
+                  <router-link
+                    :to="{ name: 'DriverProfile', params: { uid: match.commute.authorUid } }"
+                    class="font-bold text-on-surface truncate cursor-pointer hover:underline"
+                  >
                     {{ match.commute.authorName || 'Verified Driver' }}
                   </router-link>
-                  <span class="material-symbols-rounded text-primary text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+                  <span
+                    class="material-symbols-rounded text-primary text-sm"
+                    style="font-variation-settings: 'FILL' 1;"
+                  >verified</span>
                 </div>
                 <div class="flex items-center gap-1">
                   <span class="text-primary font-bold text-sm">{{ match.commute.authorRating ?? 'N/A' }} {{ match.commute.authorRating ? '★' : '' }}</span>
@@ -100,15 +137,18 @@
             <div class="bg-surface-container-lowest rounded-lg p-3 mb-4 flex items-center gap-3">
               <div class="flex flex-col items-center gap-1">
                 <span class="material-symbols-rounded text-primary text-lg">directions_car</span>
-                <div class="w-[2px] h-4 bg-outline-variant/30"></div>
-                <span class="material-symbols-rounded text-primary text-lg" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                <div class="w-[2px] h-4 bg-outline-variant/30" />
+                <span
+                  class="material-symbols-rounded text-primary text-lg"
+                  style="font-variation-settings: 'FILL' 1;"
+                >location_on</span>
               </div>
               <div class="flex-1 text-sm space-y-1">
                 <div class="flex justify-between">
                   <span class="text-on-surface font-medium">{{ match.commute.startPoint }}</span>
                   <span class="text-on-surface-variant">{{ match.commute.departureTime }}</span>
                 </div>
-                <div class="h-[1px] bg-dashed border-t border-outline-variant/30 mx-auto w-4"></div>
+                <div class="h-[1px] bg-dashed border-t border-outline-variant/30 mx-auto w-4" />
                 <div class="flex justify-between">
                   <span class="text-on-surface font-medium">{{ match.commute.destination }}</span>
                   <span class="text-primary font-bold text-xs flex items-center gap-1">
@@ -141,8 +181,8 @@
                 <span>{{ match.commute.plateNumber }}</span>
               </div>
               <button
-                @click="requestRide(match)"
                 class="px-5 py-2.5 bg-gradient-to-br from-primary to-primary-container text-white rounded-lg font-bold text-sm shadow-md shadow-primary/20 active:scale-95 transition-all flex items-center gap-2"
+                @click="requestRide(match)"
               >
                 <span class="material-symbols-rounded text-sm">send</span>
                 Request Ride

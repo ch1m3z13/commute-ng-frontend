@@ -5,10 +5,17 @@
         <!-- Header -->
         <div class="flex items-center justify-between mb-8">
           <div>
-            <h1 class="text-3xl font-headline font-extrabold text-neutral-900 tracking-tight">All Rides</h1>
-            <p class="text-neutral-500 text-sm mt-1">{{ total }} total rides</p>
+            <h1 class="text-3xl font-headline font-extrabold text-neutral-900 tracking-tight">
+              All Rides
+            </h1>
+            <p class="text-neutral-500 text-sm mt-1">
+              {{ total }} total rides
+            </p>
           </div>
-          <button @click="router.push('/admin')" class="px-4 py-2 text-sm font-semibold text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-all">
+          <button
+            class="px-4 py-2 text-sm font-semibold text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-all"
+            @click="router.push('/admin')"
+          >
             Back to Dashboard
           </button>
         </div>
@@ -18,57 +25,97 @@
           <button
             v-for="s in statusFilters"
             :key="s.value"
-            @click="activeStatus = s.value; page = 1; fetchRides()"
             :class="activeStatus === s.value ? 'bg-primary text-white' : 'bg-white text-neutral-600 border border-neutral-200 hover:bg-neutral-50'"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
+            @click="activeStatus = s.value; page = 1; fetchRides()"
           >
             {{ s.label }}
           </button>
         </div>
 
         <!-- Loading -->
-        <div v-if="loading" class="text-center py-12">
+        <div
+          v-if="loading"
+          class="text-center py-12"
+        >
           <div class="relative w-12 h-12 mx-auto">
-            <div class="absolute inset-0 rounded-full border-4 border-neutral-200"></div>
-            <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin"></div>
+            <div class="absolute inset-0 rounded-full border-4 border-neutral-200" />
+            <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin" />
           </div>
-          <p class="text-neutral-500 text-sm mt-4">Loading rides...</p>
+          <p class="text-neutral-500 text-sm mt-4">
+            Loading rides...
+          </p>
         </div>
 
         <!-- Error -->
-        <div v-else-if="error" class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700">
+        <div
+          v-else-if="error"
+          class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700"
+        >
           {{ error }}
         </div>
 
         <!-- Rides Table -->
-        <div v-else class="bg-white border border-neutral-200 rounded-2xl overflow-hidden">
+        <div
+          v-else
+          class="bg-white border border-neutral-200 rounded-2xl overflow-hidden"
+        >
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>
                 <tr class="border-b border-neutral-100 bg-neutral-50">
-                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">Route</th>
-                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">Driver</th>
-                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">Passenger</th>
-                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">Status</th>
-                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">Date</th>
+                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">
+                    Route
+                  </th>
+                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">
+                    Driver
+                  </th>
+                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">
+                    Passenger
+                  </th>
+                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">
+                    Status
+                  </th>
+                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">
+                    Date
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="ride in rides" :key="ride.id" class="border-b border-neutral-50 hover:bg-neutral-50/50 transition-colors">
+                <tr
+                  v-for="ride in rides"
+                  :key="ride.id"
+                  class="border-b border-neutral-50 hover:bg-neutral-50/50 transition-colors"
+                >
                   <td class="px-4 py-3">
-                    <p class="font-medium text-neutral-900 truncate max-w-[200px]">{{ ride.startPoint }} → {{ ride.destination }}</p>
-                    <p class="text-xs text-neutral-500">{{ ride.departureTime }}</p>
+                    <p class="font-medium text-neutral-900 truncate max-w-[200px]">
+                      {{ ride.startPoint }} → {{ ride.destination }}
+                    </p>
+                    <p class="text-xs text-neutral-500">
+                      {{ ride.departureTime }}
+                    </p>
                   </td>
                   <td class="px-4 py-3">
-                    <p class="text-neutral-900">{{ ride.driverName || '—' }}</p>
-                    <p class="text-xs text-neutral-500">{{ ride.driverEmail }}</p>
+                    <p class="text-neutral-900">
+                      {{ ride.driverName || '—' }}
+                    </p>
+                    <p class="text-xs text-neutral-500">
+                      {{ ride.driverEmail }}
+                    </p>
                   </td>
                   <td class="px-4 py-3">
-                    <p class="text-neutral-900">{{ ride.passengerName || '—' }}</p>
-                    <p class="text-xs text-neutral-500">{{ ride.passengerEmail }}</p>
+                    <p class="text-neutral-900">
+                      {{ ride.passengerName || '—' }}
+                    </p>
+                    <p class="text-xs text-neutral-500">
+                      {{ ride.passengerEmail }}
+                    </p>
                   </td>
                   <td class="px-4 py-3">
-                    <span class="px-2 py-0.5 rounded-full text-xs font-bold" :class="rideStatusClass(ride.status)">
+                    <span
+                      class="px-2 py-0.5 rounded-full text-xs font-bold"
+                      :class="rideStatusClass(ride.status)"
+                    >
                       {{ ride.status }}
                     </span>
                   </td>
@@ -81,22 +128,25 @@
           </div>
 
           <!-- Pagination -->
-          <div v-if="total > pageSize" class="flex items-center justify-between px-4 py-3 border-t border-neutral-100 bg-neutral-50/50">
+          <div
+            v-if="total > pageSize"
+            class="flex items-center justify-between px-4 py-3 border-t border-neutral-100 bg-neutral-50/50"
+          >
             <p class="text-xs text-neutral-500">
               Showing {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} of {{ total }}
             </p>
             <div class="flex gap-2">
               <button
-                @click="page--; fetchRides()"
                 :disabled="page <= 1"
                 class="px-3 py-1.5 text-xs font-semibold border border-neutral-200 rounded-lg hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                @click="page--; fetchRides()"
               >
                 Previous
               </button>
               <button
-                @click="page++; fetchRides()"
                 :disabled="page * pageSize >= total"
                 class="px-3 py-1.5 text-xs font-semibold border border-neutral-200 rounded-lg hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                @click="page++; fetchRides()"
               >
                 Next
               </button>

@@ -2,63 +2,119 @@
   <ion-page>
     <ion-content class="ion-padding">
       <div class="absolute inset-0 z-0 overflow-hidden">
-        <div class="absolute top-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-primary/5 blur-[120px]"></div>
-        <div class="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] rounded-full bg-green-100/10 blur-[100px]"></div>
+        <div class="absolute top-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-primary/5 blur-[120px]" />
+        <div class="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] rounded-full bg-green-100/10 blur-[100px]" />
       </div>
 
       <main class="relative z-10 w-full max-w-md mx-auto px-6 py-20 flex flex-col items-center justify-between min-h-full">
-
         <div class="flex flex-col items-center gap-4 animate-fade-in-up">
-          <div class="w-20 h-20 bg-primary flex items-center justify-center rounded-2xl shadow-xl" style="box-shadow: 0 8px 32px rgba(22,163,74,0.25);">
-            <span class="material-symbols-rounded text-white" style="font-size: 40px;">lock_reset</span>
+          <div
+            class="w-20 h-20 bg-primary flex items-center justify-center rounded-2xl shadow-xl"
+            style="box-shadow: 0 8px 32px rgba(22,163,74,0.25);"
+          >
+            <span
+              class="material-symbols-rounded text-white"
+              style="font-size: 40px;"
+            >lock_reset</span>
           </div>
           <h1 class="text-4xl font-headline font-extrabold tracking-tighter text-primary">
             Reset Password
           </h1>
         </div>
 
-        <div class="w-full space-y-6 animate-fade-in-up" style="animation-delay: 80ms;">
-
+        <div
+          class="w-full space-y-6 animate-fade-in-up"
+          style="animation-delay: 80ms;"
+        >
           <!-- Step 1: Enter email -->
-          <div v-if="step === 'request'" class="text-left space-y-1">
-            <h2 class="text-2xl font-headline font-bold text-neutral-900">Forgot Password?</h2>
-            <p class="text-neutral-600 text-sm">Enter your email and we'll send you a reset link.</p>
+          <div
+            v-if="step === 'request'"
+            class="text-left space-y-1"
+          >
+            <h2 class="text-2xl font-headline font-bold text-neutral-900">
+              Forgot Password?
+            </h2>
+            <p class="text-neutral-600 text-sm">
+              Enter your email and we'll send you a reset link.
+            </p>
           </div>
 
           <!-- Step 2: Enter new password -->
-          <div v-if="step === 'reset'" class="text-left space-y-1">
-            <h2 class="text-2xl font-headline font-bold text-neutral-900">New Password</h2>
-            <p class="text-neutral-600 text-sm">Choose a strong password for your account.</p>
+          <div
+            v-if="step === 'reset'"
+            class="text-left space-y-1"
+          >
+            <h2 class="text-2xl font-headline font-bold text-neutral-900">
+              New Password
+            </h2>
+            <p class="text-neutral-600 text-sm">
+              Choose a strong password for your account.
+            </p>
           </div>
 
           <!-- Success -->
-          <div v-if="step === 'success'" class="text-center space-y-4">
+          <div
+            v-if="step === 'success'"
+            class="text-center space-y-4"
+          >
             <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-              <span class="material-symbols-rounded text-green-600" style="font-size: 36px;">check_circle</span>
+              <span
+                class="material-symbols-rounded text-green-600"
+                style="font-size: 36px;"
+              >check_circle</span>
             </div>
-            <h2 class="text-2xl font-headline font-bold text-neutral-900">Password Reset!</h2>
-            <p class="text-neutral-600 text-sm">Your password has been updated. You can now sign in.</p>
-            <button @click="router.replace('/login')" class="btn-primary w-full" style="height:52px; font-size:1rem;">
+            <h2 class="text-2xl font-headline font-bold text-neutral-900">
+              Password Reset!
+            </h2>
+            <p class="text-neutral-600 text-sm">
+              Your password has been updated. You can now sign in.
+            </p>
+            <button
+              class="btn-primary w-full"
+              style="height:52px; font-size:1rem;"
+              @click="router.replace('/login')"
+            >
               Sign In
             </button>
           </div>
 
           <!-- Error -->
-          <div v-if="errorMessage" role="alert" class="bg-red-50 border border-red-200 text-red-700 text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2">
-            <span class="material-symbols-rounded text-sm" style="font-size:18px;">error</span>
+          <div
+            v-if="errorMessage"
+            role="alert"
+            class="bg-red-50 border border-red-200 text-red-700 text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2"
+          >
+            <span
+              class="material-symbols-rounded text-sm"
+              style="font-size:18px;"
+            >error</span>
             {{ errorMessage }}
           </div>
 
           <!-- Success message (step request) -->
-          <div v-if="successMessage" role="status" class="bg-green-50 border border-green-200 text-green-700 text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2">
-            <span class="material-symbols-rounded text-sm" style="font-size:18px;">check_circle</span>
+          <div
+            v-if="successMessage"
+            role="status"
+            class="bg-green-50 border border-green-200 text-green-700 text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2"
+          >
+            <span
+              class="material-symbols-rounded text-sm"
+              style="font-size:18px;"
+            >check_circle</span>
             {{ successMessage }}
           </div>
 
           <!-- Request form -->
-          <form v-if="step === 'request'" @submit.prevent="handleRequestReset" class="space-y-5">
+          <form
+            v-if="step === 'request'"
+            class="space-y-5"
+            @submit.prevent="handleRequestReset"
+          >
             <div class="space-y-1.5">
-              <label for="reset-email" class="field-label">Email Address <span aria-hidden="true">*</span></label>
+              <label
+                for="reset-email"
+                class="field-label"
+              >Email Address <span aria-hidden="true">*</span></label>
               <input
                 id="reset-email"
                 v-model="form.email"
@@ -68,7 +124,7 @@
                 required
                 aria-required="true"
                 autocomplete="email"
-              />
+              >
             </div>
 
             <button
@@ -77,15 +133,26 @@
               class="btn-primary w-full"
               style="height:52px; font-size:1rem;"
             >
-              <span v-if="loading" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+              <span
+                v-if="loading"
+                class="material-symbols-rounded animate-spin-slow"
+                style="font-size:20px;"
+              >progress_activity</span>
               <span>{{ loading ? 'Sending...' : 'Send Reset Link' }}</span>
             </button>
           </form>
 
           <!-- Reset form -->
-          <form v-if="step === 'reset'" @submit.prevent="handleResetPassword" class="space-y-5">
+          <form
+            v-if="step === 'reset'"
+            class="space-y-5"
+            @submit.prevent="handleResetPassword"
+          >
             <div class="space-y-1.5">
-              <label for="new-password" class="field-label">New Password <span aria-hidden="true">*</span></label>
+              <label
+                for="new-password"
+                class="field-label"
+              >New Password <span aria-hidden="true">*</span></label>
               <input
                 id="new-password"
                 v-model="form.newPassword"
@@ -96,11 +163,14 @@
                 aria-required="true"
                 minlength="8"
                 autocomplete="new-password"
-              />
+              >
             </div>
 
             <div class="space-y-1.5">
-              <label for="confirm-password" class="field-label">Confirm Password <span aria-hidden="true">*</span></label>
+              <label
+                for="confirm-password"
+                class="field-label"
+              >Confirm Password <span aria-hidden="true">*</span></label>
               <input
                 id="confirm-password"
                 v-model="form.confirmPassword"
@@ -111,7 +181,7 @@
                 aria-required="true"
                 minlength="8"
                 autocomplete="new-password"
-              />
+              >
             </div>
 
             <button
@@ -120,17 +190,24 @@
               class="btn-primary w-full"
               style="height:52px; font-size:1rem;"
             >
-              <span v-if="loading" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+              <span
+                v-if="loading"
+                class="material-symbols-rounded animate-spin-slow"
+                style="font-size:20px;"
+              >progress_activity</span>
               <span>{{ loading ? 'Resetting...' : 'Reset Password' }}</span>
             </button>
           </form>
 
           <!-- Back to login -->
-          <div v-if="step !== 'success'" class="text-center pt-1">
+          <div
+            v-if="step !== 'success'"
+            class="text-center pt-1"
+          >
             <button
               type="button"
-              @click="router.replace('/login')"
               class="text-primary text-sm font-semibold hover:underline"
+              @click="router.replace('/login')"
             >
               Back to Sign In
             </button>

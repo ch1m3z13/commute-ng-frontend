@@ -1,6 +1,9 @@
 <template>
   <ion-page>
-    <AppPageHeader title="Find Ride" :showBack="false" />
+    <AppPageHeader
+      title="Find Ride"
+      :show-back="false"
+    />
 
     <ion-content class="ion-padding">
       <main class="pt-20 px-6 max-w-2xl mx-auto pb-32">
@@ -14,10 +17,13 @@
         </section>
 
         <div class="bg-surface-container-lowest rounded-xl p-6 shadow-xl relative overflow-hidden">
-          <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -mr-16 -mt-16 pointer-events-none"></div>
-          <form @submit.prevent="handleSearch" class="space-y-8 relative z-10">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -mr-16 -mt-16 pointer-events-none" />
+          <form
+            class="space-y-8 relative z-10"
+            @submit.prevent="handleSearch"
+          >
             <div class="relative space-y-6">
-              <div class="absolute left-6 top-8 bottom-8 w-[2px] border-l-2 border-dashed border-outline-variant/40"></div>
+              <div class="absolute left-6 top-8 bottom-8 w-[2px] border-l-2 border-dashed border-outline-variant/40" />
 
               <div class="flex items-start gap-4">
                 <div class="mt-2 w-12 h-12 flex items-center justify-center bg-surface-container-low rounded-full shrink-0 shadow-sm">
@@ -51,8 +57,8 @@
                       <button
                         v-for="(s, i) in pickupSuggestions"
                         :key="i"
-                        @mousedown.prevent="selectPickup(s)"
                         class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0"
+                        @mousedown.prevent="selectPickup(s)"
                       >
                         <span class="material-symbols-rounded text-primary text-sm align-middle mr-2">location_on</span>
                         {{ s.displayName }}
@@ -64,28 +70,34 @@
 
               <div class="flex items-start gap-4">
                 <div class="mt-2 w-12 h-12 flex items-center justify-center bg-primary rounded-full shrink-0 shadow-lg shadow-primary/20">
-                  <span class="material-symbols-rounded text-white" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                  <span
+                    class="material-symbols-rounded text-white"
+                    style="font-variation-settings: 'FILL' 1;"
+                  >location_on</span>
                 </div>
                 <div class="flex-1">
                   <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Destination</label>
                   <div class="relative group">
                     <input
                       v-model="search.destination"
-                      @input="onDestinationInput"
-                      @focus="showDestSuggestions = true"
-                      @blur="hideDestSuggestions"
                       class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 text-on-surface font-medium placeholder:text-outline/50 placeholder:font-normal"
                       placeholder="e.g. Federal Secretariat, NAFDAC HQ"
                       type="text"
                       autocomplete="off"
                       required
-                    />
-                    <div v-if="showDestSuggestions && destSuggestions.length > 0" class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto">
+                      @input="onDestinationInput"
+                      @focus="showDestSuggestions = true"
+                      @blur="hideDestSuggestions"
+                    >
+                    <div
+                      v-if="showDestSuggestions && destSuggestions.length > 0"
+                      class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto"
+                    >
                       <button
                         v-for="(s, i) in destSuggestions"
                         :key="i"
-                        @mousedown.prevent="selectDestination(s)"
                         class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0"
+                        @mousedown.prevent="selectDestination(s)"
                       >
                         <span class="material-symbols-rounded text-primary text-sm align-middle mr-2">location_on</span>
                         {{ s.displayName }}
@@ -101,18 +113,18 @@
                 <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-4 ml-1">Preferred Shift</label>
                 <div class="flex bg-surface-container-low p-1 rounded-lg">
                   <button
-                    @click="search.shift = 'morning'"
                     :class="search.shift === 'morning' ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant'"
                     class="flex-1 py-2 text-sm font-semibold rounded-md transition-all"
                     type="button"
+                    @click="search.shift = 'morning'"
                   >
                     Morning
                   </button>
                   <button
-                    @click="search.shift = 'evening'"
                     :class="search.shift === 'evening' ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant'"
                     class="flex-1 py-2 text-sm font-semibold rounded-md transition-all"
                     type="button"
+                    @click="search.shift = 'evening'"
                   >
                     Evening
                   </button>
@@ -138,7 +150,10 @@
               </div>
             </div>
 
-            <div v-if="searchError" class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg">
+            <div
+              v-if="searchError"
+              class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg"
+            >
               {{ searchError }}
             </div>
 
@@ -153,8 +168,15 @@
                 :disabled="geocoding"
                 class="w-full bg-gradient-to-br from-primary to-primary-container text-white py-4 rounded-lg font-headline font-bold text-lg shadow-xl shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50"
               >
-                <span v-if="geocoding" class="material-symbols-rounded animate-spin">progress_activity</span>
-                <span v-else class="material-symbols-rounded" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+                <span
+                  v-if="geocoding"
+                  class="material-symbols-rounded animate-spin"
+                >progress_activity</span>
+                <span
+                  v-else
+                  class="material-symbols-rounded"
+                  style="font-variation-settings: 'FILL' 1;"
+                >verified_user</span>
                 {{ geocoding ? 'Finding Matches...' : 'Search Verified Drivers' }}
               </button>
               <p class="text-center text-[11px] text-outline mt-4 font-medium tracking-wide">

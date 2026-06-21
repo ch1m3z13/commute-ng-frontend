@@ -2,44 +2,82 @@
   <ion-page>
     <ion-content class="ion-padding">
       <div class="absolute inset-0 z-0 overflow-hidden">
-        <div class="absolute top-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-primary/5 blur-[120px]"></div>
-        <div class="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] rounded-full bg-green-100/10 blur-[100px]"></div>
+        <div class="absolute top-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-primary/5 blur-[120px]" />
+        <div class="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] rounded-full bg-green-100/10 blur-[100px]" />
       </div>
 
       <main class="relative z-10 w-full max-w-md mx-auto px-6 py-20 flex flex-col items-center justify-between min-h-full">
-
         <!-- Brand mark -->
         <div class="flex flex-col items-center gap-4 animate-fade-in-up">
-          <div class="w-20 h-20 bg-primary flex items-center justify-center rounded-2xl shadow-xl" style="box-shadow: 0 8px 32px rgba(22,163,74,0.25);">
-            <span class="material-symbols-rounded text-white" style="font-size: 40px;">commute</span>
+          <div
+            class="w-20 h-20 bg-primary flex items-center justify-center rounded-2xl shadow-xl"
+            style="box-shadow: 0 8px 32px rgba(22,163,74,0.25);"
+          >
+            <span
+              class="material-symbols-rounded text-white"
+              style="font-size: 40px;"
+            >commute</span>
           </div>
           <h1 class="text-4xl font-headline font-extrabold tracking-tighter text-primary">
             CommuteNG
           </h1>
         </div>
 
-        <div class="w-full space-y-6 animate-fade-in-up" style="animation-delay: 80ms;">
-
+        <div
+          class="w-full space-y-6 animate-fade-in-up"
+          style="animation-delay: 80ms;"
+        >
           <!-- Heading -->
-          <div v-if="isSignUp" class="text-left space-y-1">
-            <h2 class="text-2xl font-headline font-bold text-neutral-900">Create Account</h2>
-            <p class="text-neutral-600 text-sm">Sign up to start commuting with professionals in your city.</p>
+          <div
+            v-if="isSignUp"
+            class="text-left space-y-1"
+          >
+            <h2 class="text-2xl font-headline font-bold text-neutral-900">
+              Create Account
+            </h2>
+            <p class="text-neutral-600 text-sm">
+              Sign up to start commuting with professionals in your city.
+            </p>
           </div>
-          <div v-else class="text-left space-y-1">
-            <h2 class="text-2xl font-headline font-bold text-neutral-900">Welcome Back</h2>
-            <p class="text-neutral-600 text-sm">Sign in to your account.</p>
+          <div
+            v-else
+            class="text-left space-y-1"
+          >
+            <h2 class="text-2xl font-headline font-bold text-neutral-900">
+              Welcome Back
+            </h2>
+            <p class="text-neutral-600 text-sm">
+              Sign in to your account.
+            </p>
           </div>
 
           <!-- Error -->
-          <div v-if="errorMessage" id="login-error" role="alert" class="bg-red-50 border border-red-200 text-red-700 text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2">
-            <span class="material-symbols-rounded text-sm" style="font-size:18px;">error</span>
+          <div
+            v-if="errorMessage"
+            id="login-error"
+            role="alert"
+            class="bg-red-50 border border-red-200 text-red-700 text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2"
+          >
+            <span
+              class="material-symbols-rounded text-sm"
+              style="font-size:18px;"
+            >error</span>
             {{ errorMessage }}
           </div>
 
           <!-- Form -->
-          <form @submit.prevent="isSignUp ? handleSignUp() : handleSignIn()" class="space-y-5">
-            <div v-if="isSignUp" class="space-y-1.5">
-              <label for="displayName" class="field-label">Full Name <span aria-hidden="true">*</span></label>
+          <form
+            class="space-y-5"
+            @submit.prevent="isSignUp ? handleSignUp() : handleSignIn()"
+          >
+            <div
+              v-if="isSignUp"
+              class="space-y-1.5"
+            >
+              <label
+                for="displayName"
+                class="field-label"
+              >Full Name <span aria-hidden="true">*</span></label>
               <input
                 id="displayName"
                 v-model="form.displayName"
@@ -50,11 +88,14 @@
                 aria-required="true"
                 minlength="2"
                 autocomplete="name"
-              />
+              >
             </div>
 
             <div class="space-y-1.5">
-              <label for="email" class="field-label">Email Address <span aria-hidden="true">*</span></label>
+              <label
+                for="email"
+                class="field-label"
+              >Email Address <span aria-hidden="true">*</span></label>
               <input
                 id="email"
                 v-model="form.email"
@@ -66,11 +107,14 @@
                 :aria-describedby="errorMessage ? 'login-error' : undefined"
                 :aria-invalid="errorMessage ? 'true' : undefined"
                 autocomplete="email"
-              />
+              >
             </div>
 
             <div class="space-y-1.5">
-              <label for="password" class="field-label">Password <span aria-hidden="true">*</span></label>
+              <label
+                for="password"
+                class="field-label"
+              >Password <span aria-hidden="true">*</span></label>
               <input
                 id="password"
                 v-model="form.password"
@@ -81,11 +125,17 @@
                 aria-required="true"
                 minlength="8"
                 :autocomplete="isSignUp ? 'new-password' : 'current-password'"
-              />
+              >
             </div>
 
-            <div v-if="!isSignUp" class="text-right">
-              <router-link to="/reset-password" class="text-primary text-xs font-semibold hover:underline">
+            <div
+              v-if="!isSignUp"
+              class="text-right"
+            >
+              <router-link
+                to="/reset-password"
+                class="text-primary text-xs font-semibold hover:underline"
+              >
                 Forgot password?
               </router-link>
             </div>
@@ -96,28 +146,56 @@
               class="btn-primary w-full"
               style="height:52px; font-size:1rem;"
             >
-              <span v-if="loading" class="material-symbols-rounded animate-spin-slow" style="font-size:20px;">progress_activity</span>
+              <span
+                v-if="loading"
+                class="material-symbols-rounded animate-spin-slow"
+                style="font-size:20px;"
+              >progress_activity</span>
               <span>{{ loading ? 'Please wait...' : (isSignUp ? 'Create Account' : 'Sign In') }}</span>
             </button>
           </form>
 
           <!-- Divider -->
-          <div role="separator" aria-label="Or continue with" class="divider">Or continue with</div>
+          <div
+            role="separator"
+            aria-label="Or continue with"
+            class="divider"
+          >
+            Or continue with
+          </div>
 
           <!-- Social Sign-In -->
           <div class="space-y-3">
             <button
               type="button"
-              @click="handleSocialSignIn('google')"
               class="btn-social"
               aria-label="Continue with Google"
+              @click="handleSocialSignIn('google')"
             >
               <!-- Google logo -->
-              <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                  fill="#4285F4"
+                />
+                <path
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                  fill="#34A853"
+                />
+                <path
+                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                  fill="#FBBC05"
+                />
+                <path
+                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                  fill="#EA4335"
+                />
               </svg>
               Continue with Google
             </button>
@@ -127,8 +205,8 @@
           <div class="text-center pt-1">
             <button
               type="button"
-              @click="isSignUp = !isSignUp"
               class="text-primary text-sm font-semibold hover:underline"
+              @click="isSignUp = !isSignUp"
             >
               {{ isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Sign up" }}
             </button>

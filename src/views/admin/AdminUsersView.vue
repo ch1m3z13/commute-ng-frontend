@@ -5,10 +5,17 @@
         <!-- Header -->
         <div class="flex items-center justify-between mb-8">
           <div>
-            <h1 class="text-3xl font-headline font-extrabold text-neutral-900 tracking-tight">Users</h1>
-            <p class="text-neutral-500 text-sm mt-1">{{ total }} total users</p>
+            <h1 class="text-3xl font-headline font-extrabold text-neutral-900 tracking-tight">
+              Users
+            </h1>
+            <p class="text-neutral-500 text-sm mt-1">
+              {{ total }} total users
+            </p>
           </div>
-          <button @click="router.push('/admin')" class="px-4 py-2 text-sm font-semibold text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-all">
+          <button
+            class="px-4 py-2 text-sm font-semibold text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-all"
+            @click="router.push('/admin')"
+          >
             Back to Dashboard
           </button>
         </div>
@@ -17,61 +24,98 @@
         <div class="mb-6">
           <input
             v-model="searchQuery"
-            @input="debouncedSearch"
             type="text"
             placeholder="Search by name, email, or UID..."
             class="w-full max-w-md px-4 py-3 bg-white border border-neutral-200 rounded-xl text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-          />
+            @input="debouncedSearch"
+          >
         </div>
 
         <!-- Loading -->
-        <div v-if="loading" class="text-center py-12">
+        <div
+          v-if="loading"
+          class="text-center py-12"
+        >
           <div class="relative w-12 h-12 mx-auto">
-            <div class="absolute inset-0 rounded-full border-4 border-neutral-200"></div>
-            <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin"></div>
+            <div class="absolute inset-0 rounded-full border-4 border-neutral-200" />
+            <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin" />
           </div>
-          <p class="text-neutral-500 text-sm mt-4">Loading users...</p>
+          <p class="text-neutral-500 text-sm mt-4">
+            Loading users...
+          </p>
         </div>
 
         <!-- Error -->
-        <div v-else-if="error" class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700">
+        <div
+          v-else-if="error"
+          class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700"
+        >
           {{ error }}
         </div>
 
         <!-- Users Table -->
-        <div v-else class="bg-white border border-neutral-200 rounded-2xl overflow-hidden">
+        <div
+          v-else
+          class="bg-white border border-neutral-200 rounded-2xl overflow-hidden"
+        >
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>
                 <tr class="border-b border-neutral-100 bg-neutral-50">
-                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">User</th>
-                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">Role</th>
-                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">Verification</th>
-                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">Rating</th>
-                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">Joined</th>
-                  <th class="text-right px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">Actions</th>
+                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">
+                    User
+                  </th>
+                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">
+                    Role
+                  </th>
+                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">
+                    Verification
+                  </th>
+                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">
+                    Rating
+                  </th>
+                  <th class="text-left px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">
+                    Joined
+                  </th>
+                  <th class="text-right px-4 py-3 font-semibold text-neutral-600 text-xs uppercase tracking-wider">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="user in users" :key="user.uid" class="border-b border-neutral-50 hover:bg-neutral-50/50 transition-colors">
+                <tr
+                  v-for="user in users"
+                  :key="user.uid"
+                  class="border-b border-neutral-50 hover:bg-neutral-50/50 transition-colors"
+                >
                   <td class="px-4 py-3">
                     <div class="flex items-center gap-3">
                       <div class="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center text-green-700 font-bold text-sm shrink-0">
                         {{ user.displayName?.charAt(0) || '?' }}
                       </div>
                       <div class="min-w-0">
-                        <p class="font-semibold text-neutral-900 truncate">{{ user.displayName }}</p>
-                        <p class="text-xs text-neutral-500 truncate">{{ user.email }}</p>
+                        <p class="font-semibold text-neutral-900 truncate">
+                          {{ user.displayName }}
+                        </p>
+                        <p class="text-xs text-neutral-500 truncate">
+                          {{ user.email }}
+                        </p>
                       </div>
                     </div>
                   </td>
                   <td class="px-4 py-3">
-                    <span class="px-2 py-0.5 rounded-full text-xs font-bold" :class="user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-neutral-100 text-neutral-600'">
+                    <span
+                      class="px-2 py-0.5 rounded-full text-xs font-bold"
+                      :class="user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-neutral-100 text-neutral-600'"
+                    >
                       {{ user.role }}
                     </span>
                   </td>
                   <td class="px-4 py-3">
-                    <span class="px-2 py-0.5 rounded-full text-xs font-bold" :class="verificationClass(user.verificationStatus)">
+                    <span
+                      class="px-2 py-0.5 rounded-full text-xs font-bold"
+                      :class="verificationClass(user.verificationStatus)"
+                    >
                       {{ user.verificationStatus }}
                     </span>
                   </td>
@@ -85,17 +129,17 @@
                     <div class="flex items-center justify-end gap-1">
                       <button
                         v-if="user.role !== 'admin'"
-                        @click="promoteUser(user)"
                         class="px-2 py-1 text-xs font-semibold text-green-600 hover:bg-green-50 rounded transition-colors"
                         title="Promote to admin"
+                        @click="promoteUser(user)"
                       >
                         Promote
                       </button>
                       <button
                         v-if="user.role === 'admin'"
-                        @click="demoteUser(user)"
                         class="px-2 py-1 text-xs font-semibold text-amber-600 hover:bg-amber-50 rounded transition-colors"
                         title="Demote to executive"
+                        @click="demoteUser(user)"
                       >
                         Demote
                       </button>
@@ -107,22 +151,25 @@
           </div>
 
           <!-- Pagination -->
-          <div v-if="total > pageSize" class="flex items-center justify-between px-4 py-3 border-t border-neutral-100 bg-neutral-50/50">
+          <div
+            v-if="total > pageSize"
+            class="flex items-center justify-between px-4 py-3 border-t border-neutral-100 bg-neutral-50/50"
+          >
             <p class="text-xs text-neutral-500">
               Showing {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} of {{ total }}
             </p>
             <div class="flex gap-2">
               <button
-                @click="page--; fetchUsers()"
                 :disabled="page <= 1"
                 class="px-3 py-1.5 text-xs font-semibold border border-neutral-200 rounded-lg hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                @click="page--; fetchUsers()"
               >
                 Previous
               </button>
               <button
-                @click="page++; fetchUsers()"
                 :disabled="page * pageSize >= total"
                 class="px-3 py-1.5 text-xs font-semibold border border-neutral-200 rounded-lg hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                @click="page++; fetchUsers()"
               >
                 Next
               </button>
