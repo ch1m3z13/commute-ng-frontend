@@ -3,7 +3,7 @@ import { api, ApiClientError } from '../lib/api';
 import type { Notification } from '../types/api';
 import { authService } from '../services/authService';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 export function useNotifications() {
   const notifications = ref<Notification[]>([]);

@@ -1,6 +1,6 @@
 import { ApiClientError } from '../lib/api';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 const TOKEN_KEY = 'commute_ng_token';
 const REFRESH_TOKEN_KEY = 'commute_ng_refresh_token';
 
@@ -48,7 +48,7 @@ export const authService = {
   },
 
   async signInWithGoogle(): Promise<void> {
-    window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/auth/google`;
+    window.location.href = `${API_BASE_URL}/api/auth/google`;
   },
 
   async signOut(): Promise<void> {
