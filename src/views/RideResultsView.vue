@@ -12,8 +12,15 @@
             {{ query.pickup }} → {{ query.destination }}
           </p>
           <p class="text-on-surface-variant/60 text-xs mt-1">
-            {{ query.shift === 'morning' ? 'Morning' : 'Evening' }} · Arrive by {{ query.time }}
+            {{ query.shift === 'morning' ? 'Morning' : 'Evening' }} · Arrive by {{ query.time }}{{ query.date ? ' · ' + query.date : '' }}
           </p>
+          <button
+            class="mt-2 text-xs font-semibold text-primary flex items-center gap-1 active:scale-95 transition-all"
+            @click="editSearch"
+          >
+            <span class="material-symbols-rounded text-sm">edit</span>
+            Modify Search
+          </button>
         </section>
 
         <div
@@ -181,7 +188,7 @@
                 <span>{{ match.commute.plateNumber }}</span>
               </div>
               <button
-                class="px-5 py-2.5 bg-gradient-to-br from-primary to-primary-container text-white rounded-lg font-bold text-sm shadow-md shadow-primary/20 active:scale-95 transition-all flex items-center gap-2"
+                class="px-5 py-2.5 primary-gradient text-white rounded-lg font-bold text-sm shadow-md shadow-primary/20 active:scale-95 transition-all flex items-center gap-2"
                 @click="requestRide(match)"
               >
                 <span class="material-symbols-rounded text-sm">send</span>
@@ -220,7 +227,8 @@ const query = ref({
   pickup: (route.query.pickup as string) || '',
   destination: (route.query.destination as string) || '',
   shift: (route.query.shift as string) || 'morning',
-  time: (route.query.time as string) || '08:00 AM'
+  time: (route.query.time as string) || '08:00 AM',
+  date: (route.query.date as string) || new Date().toISOString().split('T')[0]
 });
 
 function hasValidCoords(): boolean {
@@ -296,6 +304,19 @@ onMounted(async () => {
     loading.value = false;
   }
 });
+
+function editSearch() {
+  router.push({
+    path: '/find-ride',
+    query: {
+      pickup: query.value.pickup,
+      destination: query.value.destination,
+      shift: query.value.shift,
+      time: query.value.time,
+      date: query.value.date,
+    }
+  });
+}
 
 const requestRide = async (match: CommuteMatch) => {
   try {

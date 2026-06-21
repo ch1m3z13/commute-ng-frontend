@@ -6,7 +6,7 @@
     />
 
     <ion-content class="ion-padding">
-      <main class="pt-20 px-6 max-w-2xl mx-auto pb-32">
+      <main class="pt-20 px-6 max-w-2xl mx-auto pb-40">
         <section class="mb-10">
           <h1 class="text-4xl font-headline font-extrabold tracking-tight text-primary leading-tight mb-2">
             Find Your Path
@@ -16,7 +16,7 @@
           </p>
         </section>
 
-        <div class="bg-surface-container-lowest rounded-xl p-6 shadow-xl relative overflow-hidden">
+        <div class="bg-surface-container-lowest rounded-xl p-6 shadow-xl relative">
           <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -mr-16 -mt-16 pointer-events-none" />
           <form
             class="space-y-8 relative z-10"
@@ -108,6 +108,21 @@
               </div>
             </div>
 
+            <div class="flex items-start gap-4">
+              <div class="mt-2 w-12 h-12 flex items-center justify-center bg-surface-container-low rounded-full shrink-0 shadow-sm">
+                <span class="material-symbols-rounded text-primary">calendar_today</span>
+              </div>
+              <div class="flex-1">
+                <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Travel Date</label>
+                <input
+                  v-model="search.date"
+                  type="date"
+                  :min="today"
+                  class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 text-on-surface font-medium"
+                />
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
               <div>
                 <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-4 ml-1">Preferred Shift</label>
@@ -138,10 +153,7 @@
                     v-model="search.time"
                     class="w-full appearance-none bg-surface-container-low border-none rounded-lg py-2.5 pl-4 pr-10 text-sm font-semibold text-on-surface focus:ring-2 focus:ring-primary/20"
                   >
-                    <option>07:30 AM</option>
-                    <option>08:00 AM</option>
-                    <option>08:30 AM</option>
-                    <option>09:00 AM</option>
+                    <option v-for="t in timeOptions" :key="t" :value="t">{{ t }}</option>
                   </select>
                   <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
                     <span class="material-symbols-rounded text-on-surface-variant text-xl">expand_more</span>
@@ -166,7 +178,7 @@
               <button
                 type="submit"
                 :disabled="geocoding"
-                class="w-full bg-gradient-to-br from-primary to-primary-container text-white py-4 rounded-lg font-headline font-bold text-lg shadow-xl shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                class="w-full primary-gradient text-white py-4 rounded-lg font-headline font-bold text-lg shadow-xl shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50"
               >
                 <span
                   v-if="geocoding"
@@ -194,8 +206,8 @@
 
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
-import { useRouter } from 'vue-router';
-import { ref } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import { ref, computed, watch, onMounted } from 'vue';
 import { geocodeAddress, autocompleteAddress, GeocodingError } from '../lib/geocoding';
 import { useGeolocation } from '../composables/useGeolocation';
 import type { GeocodeResult } from '../types/api';
@@ -203,6 +215,9 @@ import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 
 const router = useRouter();
+const route = useRoute();
+
+const today = new Date().toISOString().split('T')[0];
 
 const search = ref({
   pickup: '',
@@ -212,7 +227,26 @@ const search = ref({
   destLat: null as number | null,
   destLng: null as number | null,
   shift: 'morning',
-  time: '08:00 AM'
+  time: '08:00 AM',
+  date: today
+});
+
+onMounted(() => {
+  if (route.query.pickup) search.value.pickup = route.query.pickup as string;
+  if (route.query.destination) search.value.destination = route.query.destination as string;
+  if (route.query.shift) search.value.shift = route.query.shift as string;
+  if (route.query.time) search.value.time = route.query.time as string;
+  if (route.query.date) search.value.date = route.query.date as string;
+});
+
+const timeOptions = computed(() =>
+  search.value.shift === 'evening'
+    ? ['04:00 PM', '04:30 PM', '05:00 PM', '05:30 PM', '06:00 PM', '06:30 PM']
+    : ['07:30 AM', '08:00 AM', '08:30 AM', '09:00 AM']
+);
+
+watch(() => search.value.shift, (shift) => {
+  search.value.time = shift === 'evening' ? '05:00 PM' : '08:00 AM';
 });
 
 const { loading: geoLoading, error: geoError, locate, reverseGeocode } = useGeolocation();
@@ -333,7 +367,8 @@ async function handleSearch() {
       pickup: search.value.pickup,
       destination: search.value.destination,
       shift: search.value.shift,
-      time: search.value.time
+      time: search.value.time,
+      date: search.value.date
     });
     router.push(`/ride-results?${query.toString()}`);
   } catch (err: unknown) {

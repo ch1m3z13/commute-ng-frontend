@@ -65,7 +65,7 @@
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
             <button
-              class="w-full px-6 py-3 bg-gradient-to-br from-primary to-primary-container text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all"
+              class="w-full px-6 py-3 primary-gradient text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-all"
               @click="router.push('/find-ride')"
             >
               Find a Ride
