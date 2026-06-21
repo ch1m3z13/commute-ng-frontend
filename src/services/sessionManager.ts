@@ -43,6 +43,7 @@ class SessionManager {
     this.state.value = { status: 'expired', returnUrl };
     authService.signOut();
     this.emit('expired');
+    window.location.href = '/login';
   }
 
   /**
@@ -52,6 +53,7 @@ class SessionManager {
     this.state.value = { status: 'expired', returnUrl };
     authService.signOut();
     this.emit('invalid');
+    window.location.href = '/login';
   }
 
   /**
@@ -61,6 +63,7 @@ class SessionManager {
     this.state.value = { status: 'expired', returnUrl };
     authService.signOut();
     this.emit('unauthorized');
+    window.location.href = '/login';
   }
 
   /**

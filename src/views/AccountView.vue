@@ -286,7 +286,7 @@ const handleLogout = async () => {
   } catch (err) {
     console.error('Error signing out:', err);
   } finally {
-    router.push('/login');
+    window.location.href = '/login';
   }
 };
 </script>
