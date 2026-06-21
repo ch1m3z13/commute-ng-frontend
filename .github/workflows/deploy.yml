@@ -1,0 +1,17 @@
+name: Deploy (trigger backend)
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  trigger-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger backend deploy
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.DEPLOY_TOKEN }}
+          repository: ch1m3z13/commute-ng-backend
+          event-type: frontend-push
+          client-payload: '{"sha": "${{ github.sha }}", "ref": "${{ github.ref_name }}"}'
