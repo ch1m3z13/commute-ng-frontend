@@ -6,6 +6,7 @@ import { sessionManager } from '../../../services/sessionManager';
 vi.mock('../../../services/authService', () => ({
   authService: {
     getAccessToken: vi.fn(),
+    refreshAccessToken: vi.fn(),
     signOut: vi.fn(),
   },
 }));
