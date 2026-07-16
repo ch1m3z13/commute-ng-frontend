@@ -32,11 +32,11 @@ describe('useGeolocation', () => {
   });
 
   it('locate resolves with position on success', async () => {
-    geoSpy.mockImplementation((success: GeolocationSuccessCallback) => {
+    geoSpy.mockImplementation((success: PositionCallback) => {
       success({
-        coords: { latitude: 9.1333, longitude: 7.5000, accuracy: 10, altitude: null, altitudeAccuracy: null, heading: null, speed: null },
+        coords: { latitude: 9.1333, longitude: 7.5000, accuracy: 10, altitude: null, altitudeAccuracy: null, heading: null, speed: null, toJSON: () => ({}) },
         timestamp: Date.now(),
-      });
+      } as GeolocationPosition);
     });
 
     const { locate, position, loading, error } = useGeolocation();
@@ -49,14 +49,11 @@ describe('useGeolocation', () => {
   });
 
   it('locate sets error on permission denied', async () => {
-    geoSpy.mockImplementation((_success: unknown, fail: GeolocationErrorCallback) => {
-      fail({ code: 1, message: 'User denied Geolocation', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+    geoSpy.mockImplementation((_success: unknown, fail: PositionErrorCallback) => {
+      fail({ code: 1, message: 'User denied Geolocation', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError);
     });
 
-    const { locate, error } = await import('../../../composables/useGeolocation').then(m => {
-      const geo = new m.useGeolocation();
-      return geo;
-    });
+    const { locate, error } = useGeolocation();
     const result = await locate();
 
     expect(result).toBeNull();
@@ -74,8 +71,8 @@ describe('useGeolocation', () => {
   });
 
   it('locate sets error on timeout', async () => {
-    geoSpy.mockImplementation((_success: unknown, fail: GeolocationErrorCallback) => {
-      fail({ code: 3, message: 'Timeout', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+    geoSpy.mockImplementation((_success: unknown, fail: PositionErrorCallback) => {
+      fail({ code: 3, message: 'Timeout', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError);
     });
 
     const { locate, error } = useGeolocation();
@@ -86,8 +83,8 @@ describe('useGeolocation', () => {
   });
 
   it('locate sets error on position unavailable', async () => {
-    geoSpy.mockImplementation((_success: unknown, fail: GeolocationErrorCallback) => {
-      fail({ code: 2, message: 'Unavailable', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+    geoSpy.mockImplementation((_success: unknown, fail: PositionErrorCallback) => {
+      fail({ code: 2, message: 'Unavailable', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError);
     });
 
     const { locate, error } = useGeolocation();

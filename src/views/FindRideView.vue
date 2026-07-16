@@ -34,26 +34,35 @@
                   <div class="relative group">
                     <input
                       v-model="search.pickup"
-                      @input="onPickupInput"
-                      @focus="showPickupSuggestions = true"
-                      @blur="hidePickupSuggestions"
                       class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 pr-10 text-on-surface font-medium placeholder:text-outline/50 placeholder:font-normal"
                       placeholder="e.g. Bwari, Kubwa, Lugbe"
                       type="text"
                       autocomplete="off"
                       required
-                    />
+                      @input="onPickupInput"
+                      @focus="showPickupSuggestions = true"
+                      @blur="hidePickupSuggestions"
+                    >
                     <button
                       type="button"
-                      @click="detectPickupLocation"
                       :disabled="geoLoading"
                       class="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 rounded-full hover:bg-surface-container-low transition-colors disabled:opacity-50"
                       title="Use my current location"
+                      @click="detectPickupLocation"
                     >
-                      <span v-if="geoLoading" class="material-symbols-rounded text-primary text-lg animate-spin">progress_activity</span>
-                      <span v-else class="material-symbols-rounded text-primary text-lg">my_location</span>
+                      <span
+                        v-if="geoLoading"
+                        class="material-symbols-rounded text-primary text-lg animate-spin"
+                      >progress_activity</span>
+                      <span
+                        v-else
+                        class="material-symbols-rounded text-primary text-lg"
+                      >my_location</span>
                     </button>
-                    <div v-if="showPickupSuggestions && pickupSuggestions.length > 0" class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto">
+                    <div
+                      v-if="showPickupSuggestions && pickupSuggestions.length > 0"
+                      class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto"
+                    >
                       <button
                         v-for="(s, i) in pickupSuggestions"
                         :key="i"
@@ -119,7 +128,7 @@
                   type="date"
                   :min="today"
                   class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 text-on-surface font-medium"
-                />
+                >
               </div>
             </div>
 
@@ -153,7 +162,13 @@
                     v-model="search.time"
                     class="w-full appearance-none bg-surface-container-low border-none rounded-lg py-2.5 pl-4 pr-10 text-sm font-semibold text-on-surface focus:ring-2 focus:ring-primary/20"
                   >
-                    <option v-for="t in timeOptions" :key="t" :value="t">{{ t }}</option>
+                    <option
+                      v-for="t in timeOptions"
+                      :key="t"
+                      :value="t"
+                    >
+                      {{ t }}
+                    </option>
                   </select>
                   <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
                     <span class="material-symbols-rounded text-on-surface-variant text-xl">expand_more</span>
@@ -169,7 +184,10 @@
               {{ searchError }}
             </div>
 
-            <div v-if="geoError" class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg flex items-center gap-2">
+            <div
+              v-if="geoError"
+              class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg flex items-center gap-2"
+            >
               <span class="material-symbols-rounded text-base">info</span>
               {{ geoError }}
             </div>
