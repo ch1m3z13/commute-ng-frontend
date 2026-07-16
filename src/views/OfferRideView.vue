@@ -73,7 +73,7 @@
                     </button>
                     <div
                       v-if="showStartSuggestions && startSuggestions.length > 0"
-                      class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-lg border border-neutral-200 max-h-48 overflow-y-auto"
+                      class="absolute z-50 top-full left-0 right-0 mt-1 bg-surface-solid rounded-xl shadow-lg border border-neutral-200 max-h-48 overflow-y-auto"
                     >
                       <button
                         v-for="(s, i) in startSuggestions"
@@ -111,7 +111,7 @@
                     >
                     <div
                       v-if="showDestSuggestions && destSuggestions.length > 0"
-                      class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-lg border border-neutral-200 max-h-48 overflow-y-auto"
+                      class="absolute z-50 top-full left-0 right-0 mt-1 bg-surface-solid rounded-xl shadow-lg border border-neutral-200 max-h-48 overflow-y-auto"
                     >
                       <button
                         v-for="(s, i) in destSuggestions"
@@ -153,7 +153,7 @@
                 <div class="flex items-center justify-between h-[52px] px-3 bg-neutral-100 rounded-xl border border-neutral-200">
                   <button
                     type="button"
-                    class="w-8 h-8 rounded-lg bg-white border border-neutral-200 flex items-center justify-center hover:bg-neutral-50 active:scale-90 transition-all"
+                    class="w-8 h-8 rounded-lg bg-surface-solid border border-neutral-200 flex items-center justify-center hover:bg-neutral-50 active:scale-90 transition-all"
                     :disabled="(commute.seatsAvailable ?? 3) <= 1"
                     aria-label="Decrease seats"
                     @click="commute.seatsAvailable && commute.seatsAvailable > 1 && commute.seatsAvailable--"
@@ -163,7 +163,7 @@
                   <span class="text-2xl font-headline font-bold text-primary">{{ commute.seatsAvailable }}</span>
                   <button
                     type="button"
-                    class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center hover:bg-green-200 active:scale-90 transition-all"
+                    class="w-8 h-8 rounded-lg bg-success-soft flex items-center justify-center active:scale-90 transition-all"
                     :disabled="(commute.seatsAvailable ?? 3) >= 6"
                     aria-label="Increase seats"
                     @click="commute.seatsAvailable && commute.seatsAvailable < 6 && commute.seatsAvailable++"
@@ -187,7 +187,7 @@
                 <div class="flex bg-neutral-100 p-1 rounded-xl">
                   <button
                     type="button"
-                    :class="commute.shift === 'morning' ? 'bg-white shadow-sm text-primary font-semibold' : 'text-neutral-500'"
+                    :class="commute.shift === 'morning' ? 'bg-surface-solid shadow-sm text-primary font-semibold' : 'text-neutral-500'"
                     class="flex-1 py-2.5 text-sm rounded-lg transition-all"
                     @click="commute.shift = 'morning'"
                   >
@@ -195,7 +195,7 @@
                   </button>
                   <button
                     type="button"
-                    :class="commute.shift === 'evening' ? 'bg-white shadow-sm text-primary font-semibold' : 'text-neutral-500'"
+                    :class="commute.shift === 'evening' ? 'bg-surface-solid shadow-sm text-primary font-semibold' : 'text-neutral-500'"
                     class="flex-1 py-2.5 text-sm rounded-lg transition-all"
                     @click="commute.shift = 'evening'"
                   >
@@ -218,7 +218,7 @@
                   >
                     <span
                       :class="commute.recurring ? 'translate-x-5' : 'translate-x-1'"
-                      class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform"
+                      class="inline-block h-5 w-5 transform rounded-full bg-surface-solid shadow transition-transform"
                     />
                   </button>
                   <span class="text-sm font-medium text-neutral-600">{{ commute.recurring ? 'Daily recurring' : 'One-time' }}</span>
@@ -380,7 +380,7 @@
               {{ errorMessage }}
             </div>
 
-            <div v-if="geoError" class="bg-red-50 text-red-700 text-sm font-medium px-4 py-3 rounded-lg mb-4 flex items-center gap-2">
+            <div v-if="geoError" class="bg-error-soft-strong text-error-strong text-sm font-medium px-4 py-3 rounded-lg mb-4 flex items-center gap-2">
               <span class="material-symbols-rounded text-base">info</span>
               {{ geoError }}
             </div>
@@ -666,41 +666,19 @@ const handlePublish = async () => {
 <style scoped>
 ion-content { --background: transparent; }
 
-/* Card */
-.card {
-  background: var(--surface-card);
-  border: 1px solid var(--neutral-200);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-
-/* Field */
-.field { display: flex; flex-direction: column; gap: 6px; }
-
-.field-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--neutral-700);
-  letter-spacing: 0.01em;
-}
-
-/* Inputs */
-.input {
-  height: 52px;
-  background: var(--neutral-100);
-  border: 1.5px solid var(--neutral-300);
-  border-radius: var(--radius-sm);
-  padding: 0 16px;
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  color: var(--neutral-900);
-  transition: border-color 0.15s, box-shadow 0.15s;
+/* Range slider (view-specific) */
+.range-slider {
   width: 100%;
+  height: 6px;
+  background: var(--neutral-200);
+  border-radius: 9999px;
+  appearance: none;
+  cursor: pointer;
+  accent-color: var(--green-600);
 }
-.input::placeholder { color: var(--neutral-400); }
-.input:hover { border-color: var(--neutral-400); }
-.input:focus { background: #fff; border-color: var(--green-600); box-shadow: var(--shadow-glow); outline: none; }
+.range-slider:focus { outline: none; box-shadow: var(--shadow-glow); border-radius: 9999px; }
 
+/* Input with icon (view-specific) */
 .input-with-icon {
   height: 52px;
   background: var(--neutral-100);
@@ -715,66 +693,4 @@ ion-content { --background: transparent; }
 }
 .input-with-icon::placeholder { color: var(--neutral-400); }
 .input-with-icon:focus { background: #fff; border-color: var(--green-600); box-shadow: var(--shadow-glow); outline: none; }
-
-/* Range slider */
-.range-slider {
-  width: 100%;
-  height: 6px;
-  background: var(--neutral-200);
-  border-radius: 9999px;
-  appearance: none;
-  cursor: pointer;
-  accent-color: var(--green-600);
-}
-.range-slider:focus { outline: none; box-shadow: var(--shadow-glow); border-radius: 9999px; }
-
-/* Eyebrow */
-.eyebrow {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-/* Error banner */
-.error-banner {
-  background: #FEE2E2;
-  border: 1px solid #FECACA;
-  border-radius: var(--radius-md);
-  padding: 12px 16px;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 0.875rem;
-  color: var(--color-error);
-}
-
-/* Primary button */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  background: var(--green-600);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 1rem;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(22,163,74,0.25);
-  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
-}
-.btn-primary:hover { background: var(--green-700); box-shadow: 0 4px 16px rgba(22,163,74,0.3); }
-.btn-primary:active { transform: scale(0.97); }
-.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
-.btn-primary:focus-visible { box-shadow: var(--shadow-glow); outline: none; }
-
-@keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.animate-spin-slow { animation: spinSlow 1.5s linear infinite; }
-
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.animate-fade-in { animation: fadeIn 0.2s ease-out both; }
 </style>

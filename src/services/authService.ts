@@ -35,8 +35,8 @@ async function postAuth<T>(endpoint: string, body: Record<string, unknown>): Pro
 }
 
 export const authService = {
-  async signUp(email: string, password: string, displayName: string): Promise<void> {
-    const data = await postAuth<{ token: string; refreshToken: string }>('/api/users/register', { email, password, displayName });
+  async signUp(email: string, password: string): Promise<void> {
+    const data = await postAuth<{ token: string; refreshToken: string }>('/api/users/register', { email, password });
     localStorage.setItem(TOKEN_KEY, data.token);
     localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken);
   },

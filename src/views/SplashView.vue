@@ -6,15 +6,25 @@
         <div class="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] rounded-full bg-primary-container/10 blur-[100px]" />
       </div>
 
-      <main class="relative z-10 w-full max-w-md mx-auto px-6 py-20 flex flex-col items-center justify-center min-h-full text-center">
+      <main 
+        class="relative z-10 w-full max-w-md mx-auto px-6 py-20 flex flex-col items-center justify-center min-h-full text-center"
+        aria-live="polite"
+        :aria-label="`CommuteNG: ${statusMessage}`"
+      >
         <div class="flex flex-col items-center space-y-4 animate-fade-in-up">
-          <div class="w-24 h-24 bg-primary flex items-center justify-center rounded-2xl shadow-2xl shadow-primary/30 animate-pulse-slow">
-            <span class="material-symbols-rounded text-on-primary text-6xl">commute</span>
+          <div 
+            class="w-24 h-24 flex items-center justify-center rounded-2xl animate-pulse-slow"
+            style="background-color: var(--green-600); box-shadow: 0 8px 32px rgba(22, 163, 74, 0.25);"
+          >
+            <span class="material-symbols-rounded text-white text-6xl">commute</span>
           </div>
-          <h1 class="text-5xl font-extrabold tracking-tighter text-primary font-headline animate-fade-in-up">
+          <h1 
+            class="text-5xl font-extrabold tracking-tighter font-headline animate-fade-in-up"
+            style="color: var(--green-600);"
+          >
             CommuteNG
           </h1>
-          <p class="text-on-surface-variant text-sm tracking-wide opacity-70 animate-fade-in-up">
+          <p class="text-sm tracking-wide opacity-70 animate-fade-in-up" style="color: var(--neutral-600);">
             {{ statusMessage }}
           </p>
         </div>

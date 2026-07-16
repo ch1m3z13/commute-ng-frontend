@@ -3,7 +3,7 @@
     <ion-content class="ion-padding">
       <div class="absolute inset-0 z-0 overflow-hidden">
         <div class="absolute top-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-primary/5 blur-[120px]" />
-        <div class="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] rounded-full bg-green-100/10 blur-[100px]" />
+        <div class="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] rounded-full bg-primary-container/10 blur-[100px]" />
       </div>
 
       <main class="relative z-10 w-full max-w-md mx-auto px-6 py-20 flex flex-col items-center justify-between min-h-full">
@@ -56,7 +56,7 @@
             v-if="errorMessage"
             id="login-error"
             role="alert"
-            class="bg-red-50 border border-red-200 text-red-700 text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2"
+            class="bg-error-soft-strong border border-error-strong text-error-strong text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2"
           >
             <span
               class="material-symbols-rounded text-sm"
@@ -70,27 +70,6 @@
             class="space-y-5"
             @submit.prevent="isSignUp ? handleSignUp() : handleSignIn()"
           >
-            <div
-              v-if="isSignUp"
-              class="space-y-1.5"
-            >
-              <label
-                for="displayName"
-                class="field-label"
-              >Full Name <span aria-hidden="true">*</span></label>
-              <input
-                id="displayName"
-                v-model="form.displayName"
-                class="input"
-                placeholder="e.g. Chinedu Okafor"
-                type="text"
-                required
-                aria-required="true"
-                minlength="2"
-                autocomplete="name"
-              >
-            </div>
-
             <div class="space-y-1.5">
               <label
                 for="email"
@@ -239,7 +218,6 @@ const isSignUp = ref(false);
 const form = reactive({
   email: '',
   password: '',
-  displayName: '',
 });
 
 const handleSignIn = async () => {
@@ -294,7 +272,7 @@ const handleSignUp = async () => {
   loading.value = true;
   errorMessage.value = '';
   try {
-    await authService.signUp(form.email.trim(), form.password, form.displayName.trim());
+    await authService.signUp(form.email.trim(), form.password);
     sessionStorage.removeItem('sessionRecoveryUrl');
     router.replace('/setup-identity');
   } catch (err: unknown) {
@@ -324,116 +302,7 @@ ion-content {
   --background: transparent;
 }
 
-/* Design system token helpers for this component */
-.field-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--neutral-700);
-  letter-spacing: 0.01em;
-  display: block;
-  margin-bottom: 6px;
-}
-
-.input {
-  height: 52px;
-  background: var(--neutral-100);
-  border: 1.5px solid var(--neutral-300);
-  border-radius: var(--radius-sm);
-  padding: 0 16px;
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  color: var(--neutral-900);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-  width: 100%;
-}
-
-.input::placeholder {
-  color: var(--neutral-400);
-}
-
-.input:hover {
-  border-color: var(--neutral-400);
-}
-
-.input:focus {
-  background: #fff;
-  border-color: var(--green-600);
-  box-shadow: var(--shadow-glow);
-  outline: none;
-}
-
-/* Primary button */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 0.9375rem;
-  background: var(--green-600);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
-  box-shadow: 0 2px 8px rgba(22,163,74,0.25);
-  padding: 0 24px;
-}
-
-.btn-primary:hover {
-  background: var(--green-700);
-  box-shadow: 0 4px 16px rgba(22,163,74,0.3);
-}
-
-.btn-primary:active {
-  transform: scale(0.97);
-  background: var(--green-800);
-}
-
-.btn-primary:disabled {
-  background: var(--neutral-200);
-  color: var(--neutral-500);
-  box-shadow: none;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-.btn-primary:focus-visible {
-  box-shadow: var(--shadow-glow);
-}
-
-/* Social button */
-.btn-social {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 12px;
-  height: 52px;
-  width: 100%;
-  padding: 0 20px;
-  background: #fff;
-  border: 1.5px solid var(--neutral-300);
-  border-radius: var(--radius-md);
-  font-family: var(--font-body);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--neutral-900);
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.btn-social:hover {
-  background: var(--neutral-50);
-  border-color: var(--neutral-400);
-}
-
-.btn-social:focus-visible {
-  box-shadow: var(--shadow-glow);
-  outline: none;
-}
-
-/* Semantic divider */
+/* Semantic divider (view-specific) */
 .divider {
   display: flex;
   align-items: center;
@@ -451,15 +320,5 @@ ion-content {
   flex: 1;
   height: 1px;
   background: var(--neutral-200);
-}
-
-/* Fade-in-up animation */
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.3s ease-out both;
 }
 </style>

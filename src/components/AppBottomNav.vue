@@ -71,17 +71,14 @@ function goTo(path: string): void {
 
 .nav-btn-active {
   color: var(--green-600);
-  background: var(--green-50);
 }
 
 .nav-btn-inactive {
   color: var(--neutral-500);
-  background: transparent;
 }
 
 .nav-btn-inactive:hover {
   color: var(--green-600);
-  background: var(--green-50);
 }
 
 .nav-icon {

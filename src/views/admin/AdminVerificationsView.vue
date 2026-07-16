@@ -37,7 +37,7 @@
         <!-- Error -->
         <div
           v-else-if="error"
-          class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700"
+          class="bg-error-soft-strong border border-error-strong rounded-xl p-4 text-sm text-error-strong"
         >
           {{ error }}
         </div>
@@ -67,10 +67,10 @@
           <div
             v-for="user in pendingUsers"
             :key="user.uid"
-            class="bg-white border border-neutral-200 rounded-2xl p-6"
+            class="bg-surface-solid border border-neutral-200 rounded-2xl p-6"
           >
             <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold text-lg shrink-0">
+              <div class="w-12 h-12 rounded-full bg-warning-soft flex items-center justify-center text-warning-strong font-bold text-lg shrink-0">
                 {{ user.displayName?.charAt(0) || '?' }}
               </div>
               <div class="flex-1 min-w-0">
@@ -91,7 +91,7 @@
                   >NIN: {{ user.nin }}</span>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Pending</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-warning-soft">Pending</span>
             </div>
 
             <!-- ID Card Preview -->
@@ -119,7 +119,7 @@
             <div class="flex items-center gap-3 pt-4 border-t border-neutral-100">
               <button
                 :disabled="actingUid === user.uid"
-                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-green-600 text-white font-bold text-sm active:scale-95 transition-all disabled:opacity-50"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm active:scale-95 transition-all disabled:opacity-50"
                 @click="approveUser(user)"
               >
                 <span class="material-symbols-rounded text-sm">check</span>
@@ -127,7 +127,7 @@
               </button>
               <button
                 :disabled="actingUid === user.uid"
-                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-500 text-white font-bold text-sm active:scale-95 transition-all disabled:opacity-50"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-error text-white font-bold text-sm active:scale-95 transition-all disabled:opacity-50"
                 @click="rejectUser(user)"
               >
                 <span class="material-symbols-rounded text-sm">close</span>

@@ -1,23 +1,14 @@
 <template>
   <ion-page>
     <!-- Header -->
-    <header class="fixed top-0 left-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-neutral-200 shadow-sm">
+    <header class="fixed top-0 left-0 w-full z-50 bg-surface-overlay backdrop-blur-md border-b border-neutral-200 shadow-sm">
       <div class="mx-auto flex h-16 w-full max-w-2xl items-center justify-between gap-4 px-6">
         <div class="flex items-center gap-3">
-          <!-- Avatar with initials fallback -->
-          <div
-            class="avatar-initial w-10 h-10 rounded-xl flex items-center justify-center font-bold text-base shrink-0 overflow-hidden"
-            style="background: var(--green-100); color: var(--green-700);"
-          >
-            <img
-              v-if="user?.photoURL"
-              :src="user.photoURL"
-              :alt="user.displayName"
-              class="w-full h-full object-cover"
-              @error="avatarImgError = true"
-            >
-            <span v-else>{{ initials }}</span>
-          </div>
+          <BaseAvatar
+            :src="user?.photoURL"
+            :name="firstName"
+            size="md"
+          />
           <div class="flex flex-col">
             <span class="text-primary font-headline font-extrabold text-base tracking-tight leading-none">{{ firstName }}</span>
             <div
@@ -41,7 +32,7 @@
           <span class="material-symbols-rounded text-neutral-700">notifications</span>
           <span
             v-if="unreadCount > 0"
-            class="absolute top-1 right-1 w-4 h-4 bg-red-500 rounded-full text-white text-[10px] font-bold flex items-center justify-center"
+            class="absolute top-1 right-1 w-4 h-4 bg-error rounded-full text-white text-[10px] font-bold flex items-center justify-center"
             :aria-label="`${unreadCount} unread notifications`"
           >{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
         </button>
@@ -79,7 +70,7 @@
               </p>
             </div>
             <button
-              class="relative z-10 bg-white text-primary px-4 py-2.5 rounded-xl w-max font-semibold text-sm flex items-center gap-2 active:scale-95 transition-transform shadow-md"
+              class="relative z-10 bg-surface-solid text-primary px-4 py-2.5 rounded-xl w-max font-semibold text-sm flex items-center gap-2 active:scale-95 transition-transform shadow-md"
               @click="router.push('/find-ride')"
             >
               View Options
@@ -165,22 +156,22 @@
                     {{ commute.departureTime }} · {{ commute.seatsAvailable }} seats
                   </p>
                   <div class="flex items-center gap-2 mt-2 flex-wrap">
-                    <span
+                    <BaseBadge
                       v-if="commute.recurring"
-                      class="badge badge-active"
-                    >Recurring</span>
-                    <span
-                      class="badge"
-                      :class="getCommuteStatus(commute) === 'active' ? 'badge-active' : 'badge-pending'"
+                      variant="active"
+                    >Recurring</BaseBadge>
+                    <BaseBadge
+                      :variant="getCommuteStatus(commute) === 'active' ? 'active' : 'pending'"
                     >
                       {{ getCommuteStatus(commute) === 'active' ? 'Active' : 'Inactive' }}
-                    </span>
+                    </BaseBadge>
                   </div>
                 </div>
                 <button
                   type="button"
                   :disabled="cancellingId === commute.id"
-                  class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-200 text-red-600 hover:bg-red-50 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="shrink-0 btn-secondary btn-size-sm"
+                  style="color: var(--color-error); border-color: #FECACA; padding: 8px 12px; font-size: 0.75rem;"
                   aria-label="Cancel commute"
                   @click="cancelCommute(commute)"
                 >
@@ -351,17 +342,11 @@
               @click="router.push(`/driver-profile/${driver.uid}`)"
               @keydown.enter="router.push(`/driver-profile/${driver.uid}`)"
             >
-              <!-- Avatar with photo or initials fallback -->
-              <div class="avatar-wrap rounded-full bg-green-100 flex items-center justify-center text-primary font-bold overflow-hidden shrink-0">
-                <img
-                  v-if="driver.photoURL && !driverAvatarErrors[driver.uid]"
-                  :src="driver.photoURL"
-                  :alt="driver.displayName"
-                  class="w-full h-full object-cover"
-                  @error="driverAvatarErrors[driver.uid] = true"
-                >
-                <span v-else>{{ getInitials(driver.displayName) }}</span>
-              </div>
+              <BaseAvatar
+                :src="driver.photoURL"
+                :name="driver.displayName"
+                size="md"
+              />
 
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2">
@@ -376,10 +361,10 @@
                 </div>
                 <div class="flex items-center gap-1 mt-0.5">
                   <span
-                    class="material-symbols-rounded text-[14px] text-amber-500"
+                    class="material-symbols-rounded text-[14px] text-warning-strong"
                     style="font-variation-settings: 'opsz' 14, 'wght' 600, 'FILL' 1;"
                   >star</span>
-                  <span class="text-xs font-semibold text-amber-600">{{ driver.rating ?? 'N/A' }}</span>
+                  <span class="text-xs font-semibold text-warning-strong">{{ driver.rating ?? 'N/A' }}</span>
                   <span
                     v-if="(driver as import('../types/api').UserProfile).vehicle"
                     class="text-xs text-neutral-400"
@@ -403,6 +388,8 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { ref, computed, onMounted } from 'vue';
 import AppBottomNav from '../components/AppBottomNav.vue';
+import BaseAvatar from '../components/BaseAvatar.vue';
+import BaseBadge from '../components/BaseBadge.vue';
 import { api } from '../lib/api';
 import type { UserProfile, Commute, Booking, User } from '../types/api';
 
@@ -418,8 +405,6 @@ const error = ref('');
 const cancellingId = ref<string | null>(null);
 const topDriversError = ref('');
 const unreadCount = ref(0);
-const avatarImgError = ref(false);
-const driverAvatarErrors = ref<Record<string, boolean>>({});
 
 const greeting = computed(() => {
   const hour = new Date().getHours();
@@ -432,16 +417,6 @@ const firstName = computed(() => {
   if (!user.value?.displayName) return 'Executive';
   return user.value.displayName.split(' ')[0];
 });
-
-const initials = computed(() => {
-  if (!user.value?.displayName) return 'E';
-  return user.value.displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
-});
-
-function getInitials(name?: string): string {
-  if (!name) return '?';
-  return name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
-}
 
 async function cancelCommute(commute: Commute): Promise<void> {
   const label = `${commute.startPoint} → ${commute.destination}`;
@@ -509,21 +484,13 @@ ion-content {
   --background: transparent;
 }
 
-/* ── Avatar ── */
-.avatar-initial {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 15px;
-  flex-shrink: 0;
-}
-
-/* ── Hero Card ── */
+/* ── Hero Card (view-specific) ── */
 .hero-card {
   background: linear-gradient(135deg, var(--green-700) 0%, var(--green-600) 100%);
   box-shadow: 0 8px 32px rgba(22, 163, 74, 0.3);
 }
 
-/* ── Commute Card ── */
+/* ── Commute Card (view-specific left border) ── */
 .commute-card {
   background: var(--surface-card);
   border: 1px solid var(--neutral-200);
@@ -539,7 +506,7 @@ ion-content {
   transform: translateY(-1px);
 }
 
-/* ── Driver Card ── */
+/* ── Driver Card (view-specific layout) ── */
 .driver-card {
   display: flex;
   align-items: center;
@@ -562,18 +529,7 @@ ion-content {
   transform: scale(0.98);
 }
 
-.avatar-wrap {
-  width: 48px;
-  height: 48px;
-  font-size: 15px;
-  font-family: var(--font-body);
-  font-weight: 700;
-  color: var(--green-700);
-  background: var(--green-100);
-  flex-shrink: 0;
-}
-
-/* ── Empty State Card ── */
+/* ── Empty State Card (view-specific dashed border) ── */
 .empty-state-card {
   background: var(--surface-card);
   border: 1.5px dashed var(--neutral-300);
@@ -584,115 +540,4 @@ ion-content {
   align-items: center;
   text-align: center;
 }
-
-/* ── Skeleton Card ── */
-.skeleton-card {
-  background: var(--surface-card);
-  border: 1px solid var(--neutral-200);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-}
-
-.skeleton {
-  background: linear-gradient(90deg, var(--neutral-200) 25%, var(--neutral-100) 50%, var(--neutral-200) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s ease-in-out infinite;
-  border-radius: 6px;
-}
-
-@keyframes shimmer {
-  0%   { background-position: 200% center; }
-  100% { background-position: -200% center; }
-}
-
-/* ── Badge ── */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 8px;
-  border-radius: 9999px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.badge-active   { background: var(--green-100); color: var(--green-700); }
-.badge-pending  { background: var(--neutral-200); color: var(--neutral-700); }
-
-/* ── Error Banner ── */
-.error-banner {
-  background: #FEE2E2;
-  border: 1px solid #FECACA;
-  border-radius: var(--radius-md);
-  padding: 12px 16px;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 0.875rem;
-  color: var(--color-error);
-}
-
-/* ── Buttons ── */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--green-600);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  padding: 12px 20px;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 0.875rem;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(22,163,74,0.2);
-  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
-}
-
-.btn-primary:hover { background: var(--green-700); box-shadow: 0 4px 12px rgba(22,163,74,0.25); }
-.btn-primary:active { transform: scale(0.97); }
-.btn-primary:focus-visible { box-shadow: var(--shadow-glow); outline: none; }
-
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: transparent;
-  color: var(--neutral-700);
-  border: 1.5px solid var(--neutral-300);
-  border-radius: var(--radius-md);
-  padding: 12px 20px;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
-}
-
-.btn-secondary:hover { background: var(--neutral-100); }
-.btn-secondary:active { transform: scale(0.97); }
-
-/* ── Eyebrow ── */
-.eyebrow {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-/* ── Animations ── */
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.35s ease-out both;
-}
-
-@keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.animate-spin-slow { animation: spinSlow 1.5s linear infinite; }
 </style>

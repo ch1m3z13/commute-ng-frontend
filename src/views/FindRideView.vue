@@ -8,16 +8,16 @@
     <ion-content class="ion-padding">
       <main class="pt-20 px-6 max-w-2xl mx-auto pb-40">
         <section class="mb-10">
-          <h1 class="text-4xl font-headline font-extrabold tracking-tight text-primary leading-tight mb-2">
+          <h1 class="text-4xl font-headline font-extrabold tracking-tight leading-tight mb-2" style="color: var(--green-600);">
             Find Your Path
           </h1>
-          <p class="text-on-surface-variant font-body text-sm max-w-[80%]">
+          <p class="text-sm max-w-[80%]" style="color: var(--neutral-600);">
             Connect with verified executives travelling your route. Enter your pickup and destination for precise matching.
           </p>
         </section>
 
-        <div class="bg-surface-container-lowest rounded-xl p-6 shadow-xl relative">
-          <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -mr-16 -mt-16 pointer-events-none" />
+        <div class="rounded-xl p-6 relative" style="background: #fff; box-shadow: var(--shadow-xl);">
+          <div class="absolute top-0 right-0 w-32 h-32 rounded-bl-full -mr-16 -mt-16 pointer-events-none" style="background: rgba(22,163,74,0.05);" />
           <form
             class="space-y-8 relative z-10"
             @submit.prevent="handleSearch"
@@ -26,18 +26,19 @@
               <div class="absolute left-6 top-8 bottom-8 w-[2px] border-l-2 border-dashed border-outline-variant/40" />
 
               <div class="flex items-start gap-4">
-                <div class="mt-2 w-12 h-12 flex items-center justify-center bg-surface-container-low rounded-full shrink-0 shadow-sm">
-                  <span class="material-symbols-rounded text-primary">my_location</span>
+                <div class="mt-2 w-12 h-12 flex items-center justify-center rounded-full shrink-0" style="background: var(--neutral-100); box-shadow: var(--shadow-sm);">
+                  <span class="material-symbols-rounded" style="color: var(--green-600);">my_location</span>
                 </div>
                 <div class="flex-1">
-                  <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Pickup Location</label>
+                  <label class="block text-label mb-1 ml-1" style="color: var(--neutral-600);">Pickup Location</label>
                   <div class="relative group">
                     <input
                       v-model="search.pickup"
                       @input="onPickupInput"
                       @focus="showPickupSuggestions = true"
                       @blur="hidePickupSuggestions"
-                      class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 pr-10 text-on-surface font-medium placeholder:text-outline/50 placeholder:font-normal"
+                      class="w-full bg-transparent border-none py-2 px-1 pr-10 text-sm font-medium"
+                      style="border-bottom: 2px solid var(--neutral-200); color: var(--neutral-900);"
                       placeholder="e.g. Bwari, Kubwa, Lugbe"
                       type="text"
                       autocomplete="off"
@@ -53,14 +54,15 @@
                       <span v-if="geoLoading" class="material-symbols-rounded text-primary text-lg animate-spin">progress_activity</span>
                       <span v-else class="material-symbols-rounded text-primary text-lg">my_location</span>
                     </button>
-                    <div v-if="showPickupSuggestions && pickupSuggestions.length > 0" class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto">
+                    <div v-if="showPickupSuggestions && pickupSuggestions.length > 0" class="absolute z-50 top-full left-0 right-0 mt-1 rounded-lg max-h-48 overflow-y-auto" style="background: var(--surface-overlay); backdrop-filter: blur(12px); border: 1px solid var(--neutral-200); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
                       <button
                         v-for="(s, i) in pickupSuggestions"
                         :key="i"
-                        class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0"
+                        class="w-full text-left px-4 py-3 transition-colors text-sm border-b last:border-0 flex items-center gap-2"
+                        style="color: var(--neutral-900); border-color: var(--neutral-100);"
                         @mousedown.prevent="selectPickup(s)"
                       >
-                        <span class="material-symbols-rounded text-primary text-sm align-middle mr-2">location_on</span>
+                        <span class="material-symbols-rounded text-sm" style="color: var(--green-600);">location_on</span>
                         {{ s.displayName }}
                       </button>
                     </div>
@@ -69,18 +71,19 @@
               </div>
 
               <div class="flex items-start gap-4">
-                <div class="mt-2 w-12 h-12 flex items-center justify-center bg-primary rounded-full shrink-0 shadow-lg shadow-primary/20">
+                <div class="mt-2 w-12 h-12 flex items-center justify-center rounded-full shrink-0" style="background: var(--green-600); box-shadow: 0 4px 12px rgba(22,163,74,0.2);">
                   <span
                     class="material-symbols-rounded text-white"
                     style="font-variation-settings: 'FILL' 1;"
                   >location_on</span>
                 </div>
                 <div class="flex-1">
-                  <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Destination</label>
+                  <label class="block text-label mb-1 ml-1" style="color: var(--neutral-600);">Destination</label>
                   <div class="relative group">
                     <input
                       v-model="search.destination"
-                      class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 text-on-surface font-medium placeholder:text-outline/50 placeholder:font-normal"
+                      class="w-full bg-transparent border-none py-2 px-1 text-sm font-medium"
+                      style="border-bottom: 2px solid var(--neutral-200); color: var(--neutral-900);"
                       placeholder="e.g. Federal Secretariat, NAFDAC HQ"
                       type="text"
                       autocomplete="off"
@@ -91,15 +94,17 @@
                     >
                     <div
                       v-if="showDestSuggestions && destSuggestions.length > 0"
-                      class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto"
+                      class="absolute z-50 top-full left-0 right-0 mt-1 rounded-lg max-h-48 overflow-y-auto"
+                      style="background: var(--surface-overlay); backdrop-filter: blur(12px); border: 1px solid var(--neutral-200); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);"
                     >
                       <button
                         v-for="(s, i) in destSuggestions"
                         :key="i"
-                        class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0"
+                        class="w-full text-left px-4 py-3 transition-colors text-sm border-b last:border-0 flex items-center gap-2"
+                        style="color: var(--neutral-900); border-color: var(--neutral-100);"
                         @mousedown.prevent="selectDestination(s)"
                       >
-                        <span class="material-symbols-rounded text-primary text-sm align-middle mr-2">location_on</span>
+                        <span class="material-symbols-rounded text-sm" style="color: var(--green-600);">location_on</span>
                         {{ s.displayName }}
                       </button>
                     </div>
@@ -108,27 +113,29 @@
               </div>
             </div>
 
-            <div class="flex items-start gap-4">
-              <div class="mt-2 w-12 h-12 flex items-center justify-center bg-surface-container-low rounded-full shrink-0 shadow-sm">
-                <span class="material-symbols-rounded text-primary">calendar_today</span>
-              </div>
-              <div class="flex-1">
-                <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Travel Date</label>
+              <div class="flex items-start gap-4">
+                <div class="mt-2 w-12 h-12 flex items-center justify-center rounded-full shrink-0" style="background: var(--neutral-100); box-shadow: var(--shadow-sm);">
+                  <span class="material-symbols-rounded" style="color: var(--green-600);">calendar_today</span>
+                </div>
+                <div class="flex-1">
+                  <label class="block text-label mb-1 ml-1" style="color: var(--neutral-600);">Travel Date</label>
                 <input
                   v-model="search.date"
                   type="date"
                   :min="today"
-                  class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 text-on-surface font-medium"
+                  class="w-full bg-transparent border-none py-2 px-1 text-sm font-medium"
+                  style="border-bottom: 2px solid var(--neutral-200); color: var(--neutral-900);"
                 />
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
               <div>
-                <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-4 ml-1">Preferred Shift</label>
-                <div class="flex bg-surface-container-low p-1 rounded-lg">
+                <label class="block text-label mb-4 ml-1" style="color: var(--neutral-600);">Preferred Shift</label>
+                <div class="flex p-1 rounded-lg" style="background: var(--neutral-100);">
                   <button
-                    :class="search.shift === 'morning' ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant'"
+                    :class="search.shift === 'morning' ? 'shadow-sm' : ''"
+                    :style="search.shift === 'morning' ? 'background: #fff; color: var(--green-600);' : 'color: var(--neutral-600);'"
                     class="flex-1 py-2 text-sm font-semibold rounded-md transition-all"
                     type="button"
                     @click="search.shift = 'morning'"
@@ -136,7 +143,8 @@
                     Morning
                   </button>
                   <button
-                    :class="search.shift === 'evening' ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant'"
+                    :class="search.shift === 'evening' ? 'shadow-sm' : ''"
+                    :style="search.shift === 'evening' ? 'background: #fff; color: var(--green-600);' : 'color: var(--neutral-600);'"
                     class="flex-1 py-2 text-sm font-semibold rounded-md transition-all"
                     type="button"
                     @click="search.shift = 'evening'"
@@ -147,16 +155,17 @@
               </div>
 
               <div>
-                <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-4 ml-1">Arrive By</label>
+                <label class="block text-label mb-4 ml-1" style="color: var(--neutral-600);">Arrive By</label>
                 <div class="relative">
                   <select
                     v-model="search.time"
-                    class="w-full appearance-none bg-surface-container-low border-none rounded-lg py-2.5 pl-4 pr-10 text-sm font-semibold text-on-surface focus:ring-2 focus:ring-primary/20"
+                    class="w-full appearance-none rounded-lg py-2.5 pl-4 pr-10 text-sm font-semibold"
+                    style="background: var(--neutral-100); color: var(--neutral-900);"
                   >
                     <option v-for="t in timeOptions" :key="t" :value="t">{{ t }}</option>
                   </select>
                   <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <span class="material-symbols-rounded text-on-surface-variant text-xl">expand_more</span>
+                    <span class="material-symbols-rounded text-xl" style="color: var(--neutral-600);">expand_more</span>
                   </div>
                 </div>
               </div>
@@ -164,12 +173,12 @@
 
             <div
               v-if="searchError"
-              class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg"
+              class="error-banner"
             >
               {{ searchError }}
             </div>
 
-            <div v-if="geoError" class="bg-error-container text-on-error-container text-xs font-medium px-4 py-3 rounded-lg flex items-center gap-2">
+            <div v-if="geoError" class="error-banner">
               <span class="material-symbols-rounded text-base">info</span>
               {{ geoError }}
             </div>
@@ -178,7 +187,8 @@
               <button
                 type="submit"
                 :disabled="geocoding"
-                class="w-full primary-gradient text-white py-4 rounded-lg font-headline font-bold text-lg shadow-xl shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                class="w-full text-white py-4 rounded-lg font-headline font-bold text-lg transition-all flex items-center justify-center gap-3"
+                style="background: linear-gradient(135deg, var(--green-600) 0%, var(--green-100) 100%); box-shadow: 0 8px 24px rgba(22,163,74,0.2);"
               >
                 <span
                   v-if="geocoding"
@@ -191,7 +201,7 @@
                 >verified_user</span>
                 {{ geocoding ? 'Finding Matches...' : 'Search Verified Drivers' }}
               </button>
-              <p class="text-center text-[11px] text-outline mt-4 font-medium tracking-wide">
+              <p class="text-center mt-4 font-medium tracking-wide" style="font-size: 0.6875rem; color: var(--neutral-500);">
                 PRECISE GEOSPATIAL MATCHING · MINIMAL DETOUR
               </p>
             </div>

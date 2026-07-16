@@ -12,8 +12,7 @@
           v-if="showBack"
           type="button"
           aria-label="Go back"
-          class="p-2 -ml-2 rounded-xl hover:bg-neutral-100 active:scale-95 shrink-0"
-          style="transition: background var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-in);"
+          class="btn-icon shrink-0"
           @click="goBack"
         >
           <span

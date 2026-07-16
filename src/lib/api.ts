@@ -309,8 +309,35 @@ export const api = {
   },
 
   // ID Card
-  submitIdCard(idCardUrl: string): Promise<SubmitIdCardResponse> {
-    return this.post<SubmitIdCardResponse>('/api/verification/id-card/submit', { idCardUrl });
+  async submitIdCardFile(formData: FormData): Promise<SubmitIdCardResponse> {
+    const token = authService.getAccessToken();
+    const headers: Record<string, string> = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    let response = await fetch(`${API_BASE_URL}/api/verification/id-card/submit`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+
+    if (response.status === 401) {
+      const newToken = await authService.refreshAccessToken();
+      if (newToken) {
+        headers['Authorization'] = `Bearer ${newToken}`;
+        response = await fetch(`${API_BASE_URL}/api/verification/id-card/submit`, {
+          method: 'POST',
+          headers,
+          body: formData,
+        });
+      }
+    }
+
+    if (response.status === 401) {
+      sessionManager.handleExpiry('/api/verification/id-card/submit');
+      throw new ApiClientError(401, 'Session expired');
+    }
+
+    return handleResponse<SubmitIdCardResponse>(response);
   },
 
   // --- Geocoding ---

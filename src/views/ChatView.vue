@@ -8,12 +8,12 @@
     <ion-content class="ion-padding">
       <main
         class="pt-20 px-4 max-w-2xl mx-auto pb-32 flex flex-col"
-        style="min-height: calc(100vh - 80px);"
+        style="min-height: calc(100dvh - 80px);"
       >
         <!-- Error -->
         <div
           v-if="error"
-          class="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center gap-2"
+          class="mb-4 px-4 py-3 bg-error-soft-strong border border-error-strong rounded-xl text-sm text-error-strong flex items-center gap-2"
         >
           <span
             class="material-symbols-rounded"
@@ -26,7 +26,7 @@
         <div
           ref="messagesContainer"
           class="flex-1 space-y-3 overflow-y-auto mb-4"
-          style="max-height: calc(100vh - 220px);"
+          style="max-height: calc(100dvh - 220px);"
         >
           <!-- Loading -->
           <div
@@ -71,7 +71,7 @@
                 <p
                   v-if="!isOwnMessage(msg)"
                   class="text-xs font-semibold mb-1"
-                  :class="isOwnMessage(msg) ? 'text-green-100' : 'text-primary'"
+                  :class="isOwnMessage(msg) ? 'text-on-primary-soft' : 'text-primary'"
                 >
                   {{ msg.senderName }}
                 </p>
@@ -80,7 +80,7 @@
                 </p>
                 <p
                   class="text-[10px] mt-1"
-                  :class="isOwnMessage(msg) ? 'text-green-100' : 'text-neutral-400'"
+                  :class="isOwnMessage(msg) ? 'text-on-primary-soft' : 'text-neutral-400'"
                 >
                   {{ formatTime(msg.createdAt) }}
                 </p>
@@ -90,7 +90,7 @@
         </div>
 
         <!-- Input area -->
-        <div class="sticky bottom-0 bg-white border-t border-neutral-200 px-4 py-3 -mx-4">
+        <div class="sticky bottom-0 bg-surface-solid border-t border-neutral-200 px-4 py-3 -mx-4">
           <form
             class="flex items-center gap-3"
             @submit.prevent="handleSend"

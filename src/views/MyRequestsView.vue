@@ -123,7 +123,7 @@
               >
                 <button
                   :disabled="actingRequestId === request.id"
-                  class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-500 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
+                  class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-error text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
                   @click="rejectRide(request)"
                 >
                   <span class="material-symbols-rounded text-sm">cancel</span>
@@ -131,7 +131,7 @@
                 </button>
                 <button
                   :disabled="actingRequestId === request.id"
-                  class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-green-600 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
+                  class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
                   @click="acceptRide(request)"
                 >
                   <span class="material-symbols-rounded text-sm">check_circle</span>
@@ -145,7 +145,7 @@
               >
                 <button
                   :disabled="actingRequestId === request.id"
-                  class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-500 text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
+                  class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-error text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
                   @click="cancelRide(request)"
                 >
                   <span class="material-symbols-rounded text-sm">block</span>
@@ -164,7 +164,7 @@
 
               <p
                 v-else-if="request.status === 'completed'"
-                class="text-xs text-green-700 font-medium pt-3 border-t border-outline-variant/10"
+                class="text-xs text-success-strong font-medium pt-3 border-t border-outline-variant/10"
               >
                 <span class="material-symbols-rounded text-sm align-middle mr-1">check_circle</span> This ride was completed.
               </p>

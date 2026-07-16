@@ -79,7 +79,7 @@
                   >check_circle</span>
                   <span
                     v-else-if="status.emailVerified === false && pendingStep === 'email'"
-                    class="material-symbols-rounded text-amber-500 animate-pulse"
+                    class="material-symbols-rounded text-warning-strong animate-pulse"
                     style="font-size:18px;"
                   >radio_button_checked</span>
                   <span
@@ -162,12 +162,12 @@
                   >check_circle</span>
                   <span
                     v-else-if="status.idCardStatus === 'pending_review'"
-                    class="material-symbols-rounded text-amber-500"
+                    class="material-symbols-rounded text-warning-strong"
                     style="font-size:18px;"
                   >hourglass_top</span>
                   <span
                     v-else-if="status.idCardStatus === 'rejected'"
-                    class="material-symbols-rounded text-red-500"
+                    class="material-symbols-rounded text-error-strong"
                     style="font-size:18px;"
                   >cancel</span>
                   <span
@@ -240,14 +240,14 @@
             >
               <div class="flex items-start gap-3">
                 <span
-                  class="material-symbols-rounded text-red-500 shrink-0"
+                  class="material-symbols-rounded text-error-strong shrink-0"
                   style="font-size:20px;"
                 >info</span>
                 <div>
-                  <p class="font-semibold text-sm text-red-700 mb-1">
+                  <p class="font-semibold text-sm text-error-strong mb-1">
                     Verification Rejected
                   </p>
-                  <p class="text-xs text-red-600">
+                  <p class="text-xs text-error-strong">
                     {{ status.rejectionReason || 'Your ID could not be verified. Please upload a clearer image.' }}
                   </p>
                 </div>

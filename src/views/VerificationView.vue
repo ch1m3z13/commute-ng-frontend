@@ -50,7 +50,7 @@
           v-else-if="status?.idCardVerified"
           class="text-center py-8 animate-fade-in-up"
         >
-          <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <div class="w-20 h-20 bg-success-soft rounded-full flex items-center justify-center mx-auto mb-6">
             <span
               class="material-symbols-rounded text-primary"
               style="font-size:48px; font-variation-settings:'opsz'48,'wght'600,'FILL'1;"
@@ -136,9 +136,9 @@
           v-else-if="status?.idCardStatus === 'pending_review'"
           class="text-center py-8 animate-fade-in-up"
         >
-          <div class="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-6">
+          <div class="w-20 h-20 bg-warning-soft rounded-full flex items-center justify-center mx-auto mb-6">
             <span
-              class="material-symbols-rounded text-amber-500"
+              class="material-symbols-rounded text-warning-strong"
               style="font-size:40px;"
             >hourglass_top</span>
           </div>
@@ -393,31 +393,7 @@ onMounted(() => {
 <style scoped>
 ion-content { --background: transparent; }
 
-/* Badges */
-.badge-full {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 14px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  background: var(--gold-100);
-  color: var(--gold-600);
-}
-.badge-pending {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 14px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  background: var(--gold-100);
-  color: var(--gold-600);
-}
-
-/* Tier badge */
+/* Tier badge (view-specific) */
 .tier-badge {
   display: inline-flex;
   align-items: center;
@@ -431,20 +407,7 @@ ion-content { --background: transparent; }
 .tier-standard { background: var(--green-50); color: var(--green-600); }
 .tier-full { background: var(--gold-100); color: var(--gold-600); }
 
-/* Error banner */
-.error-banner {
-  background: #FEE2E2;
-  border: 1px solid #FECACA;
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 0.875rem;
-  color: var(--color-error);
-}
-
-/* Rejection banner */
+/* Rejection banner (view-specific) */
 .rejection-banner {
   background: #FEE2E2;
   border: 1px solid #FECACA;
@@ -457,15 +420,7 @@ ion-content { --background: transparent; }
   color: var(--color-error);
 }
 
-/* Card */
-.card {
-  background: var(--surface-card);
-  border: 1px solid var(--neutral-200);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-
-/* Checklist */
+/* Checklist (view-specific) */
 .checklist-item {
   display: flex;
   align-items: flex-start;
@@ -487,57 +442,4 @@ ion-content { --background: transparent; }
   font-size: 0.875rem;
   color: var(--neutral-700);
 }
-
-/* Buttons */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--green-600);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  padding: 14px 28px;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 0.9375rem;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(22,163,74,0.25);
-  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
-}
-.btn-primary:hover { background: var(--green-700); box-shadow: 0 4px 16px rgba(22,163,74,0.3); }
-.btn-primary:active { transform: scale(0.97); }
-.btn-primary:focus-visible { box-shadow: var(--shadow-glow); outline: none; }
-
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: transparent;
-  color: var(--neutral-800);
-  border: 1.5px solid var(--neutral-300);
-  border-radius: var(--radius-md);
-  padding: 14px 28px;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.9375rem;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
-}
-.btn-secondary:hover { background: var(--neutral-100); }
-.btn-secondary:focus-visible { box-shadow: var(--shadow-glow); outline: none; }
-.btn-secondary.w-full, .btn-primary.w-full { width: 100%; }
-
-/* Spinner */
-@keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.animate-spin-slow { animation: spinSlow 1.5s linear infinite; }
-
-/* Fade in up */
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in-up { animation: fadeInUp 0.3s ease-out both; }
 </style>

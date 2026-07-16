@@ -5,18 +5,16 @@
         class="flex flex-col items-center py-16"
         role="status"
         aria-live="polite"
+        :aria-label="loadingText || 'Loading...'"
       >
-        <div class="relative w-16 h-16">
-          <div class="absolute inset-0 rounded-full border-4 border-neutral-200" />
-          <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin-slow" />
-        </div>
+        <ion-spinner color="primary" />
         <p
           v-if="loadingText"
-          class="text-neutral-600 text-sm mt-5"
+          class="text-body-sm mt-5"
+          style="color: var(--neutral-600);"
         >
           {{ loadingText }}
         </p>
-        <span class="sr-only">Loading...</span>
       </div>
     </slot>
   </template>
@@ -28,9 +26,9 @@
       :retry="retry"
     >
       <div class="flex flex-col items-center py-16">
-        <div class="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
+        <div class="w-20 h-20 bg-error-soft-strong rounded-full flex items-center justify-center mx-auto mb-6">
           <span
-            class="material-symbols-rounded text-red-500"
+            class="material-symbols-rounded text-error-strong"
             style="font-size:40px;"
           >error</span>
         </div>
@@ -62,6 +60,8 @@
 </template>
 
 <script setup lang="ts">
+import { IonSpinner } from '@ionic/vue';
+
 defineProps<{
   loading: boolean;
   error: string;
@@ -80,29 +80,6 @@ function retry() {
 </script>
 
 <style scoped>
-/* Primary button */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--green-600);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  padding: 12px 24px;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 0.875rem;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(22,163,74,0.25);
-  transition: background 0.15s, transform 0.1s;
-}
-
-.btn-primary:hover { background: var(--green-700); }
-.btn-primary:active { transform: scale(0.97); }
-.btn-primary:focus-visible { box-shadow: var(--shadow-glow); outline: none; }
-
 /* Screen-reader only */
 .sr-only {
   position: absolute;
@@ -115,7 +92,4 @@ function retry() {
   white-space: nowrap;
   border-width: 0;
 }
-
-@keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.animate-spin-slow { animation: spinSlow 1.5s linear infinite; }
 </style>

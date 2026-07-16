@@ -42,7 +42,7 @@
             </button>
             <div
               v-if="showHomeSuggestions && homeSuggestions.length > 0"
-              class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto"
+              class="absolute z-50 top-full left-0 right-0 mt-1 bg-surface-solid rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto"
             >
               <button
                 v-for="(s, i) in homeSuggestions"
@@ -86,7 +86,7 @@
             </button>
             <div
               v-if="showOfficeSuggestions && officeSuggestions.length > 0"
-              class="absolute z-50 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto"
+              class="absolute z-50 top-full left-0 right-0 mt-1 bg-surface-solid rounded-lg shadow-xl border border-outline-variant/20 max-h-48 overflow-y-auto"
             >
               <button
                 v-for="(s, i) in officeSuggestions"
@@ -111,7 +111,7 @@
         <div v-if="error" class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg mb-6">
           {{ error }}
         </div>
-        <div v-if="success" class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg mb-6 flex items-center gap-2">
+        <div v-if="success" class="bg-success-soft text-success-strong text-sm font-medium px-4 py-3 rounded-lg mb-6 flex items-center gap-2">
           <span class="material-symbols-rounded text-base">check_circle</span>
           {{ success }}
         </div>

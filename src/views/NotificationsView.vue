@@ -71,7 +71,7 @@
                 </div>
                 <button
                   type="button"
-                  class="shrink-0 p-1 rounded-lg hover:bg-neutral-100 text-neutral-400 hover:text-red-500 transition-colors"
+                  class="shrink-0 p-1 rounded-lg hover:bg-neutral-100 text-neutral-400 hover:text-error-strong transition-colors"
                   aria-label="Delete notification"
                   @click.stop="deleteNotification(notif.id)"
                 >

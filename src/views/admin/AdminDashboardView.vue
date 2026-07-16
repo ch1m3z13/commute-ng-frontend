@@ -15,7 +15,7 @@
         <!-- Stats Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div class="stat-card">
-            <div class="stat-icon bg-blue-100 text-blue-600">
+            <div class="stat-icon bg-info-soft">
               <span class="material-symbols-rounded">people</span>
             </div>
             <div>
@@ -29,7 +29,7 @@
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon bg-amber-100 text-amber-600">
+            <div class="stat-icon bg-warning-soft">
               <span class="material-symbols-rounded">pending</span>
             </div>
             <div>
@@ -43,7 +43,7 @@
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon bg-green-100 text-green-600">
+            <div class="stat-icon bg-success-soft text-primary">
               <span class="material-symbols-rounded">route</span>
             </div>
             <div>
@@ -78,7 +78,7 @@
             @click="router.push('/admin/verifications')"
           >
             <span
-              class="material-symbols-rounded text-amber-500"
+              class="material-symbols-rounded text-warning-strong"
               style="font-size:32px;"
             >verified</span>
             <div class="text-left">
@@ -97,7 +97,7 @@
             @click="router.push('/admin/users')"
           >
             <span
-              class="material-symbols-rounded text-blue-500"
+              class="material-symbols-rounded text-info-strong"
               style="font-size:32px;"
             >manage_accounts</span>
             <div class="text-left">
@@ -148,7 +148,7 @@
         <!-- Error -->
         <div
           v-if="error"
-          class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700"
+          class="bg-error-soft-strong border border-error-strong rounded-xl p-4 text-sm text-error-strong"
         >
           {{ error }}
         </div>

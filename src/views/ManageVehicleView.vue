@@ -92,7 +92,7 @@
 
           <div
             v-if="success"
-            class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg flex items-center gap-2"
+            class="bg-success-soft text-success-strong text-sm font-medium px-4 py-3 rounded-lg flex items-center gap-2"
           >
             <span class="material-symbols-rounded text-base">check_circle</span>
             Vehicle saved.

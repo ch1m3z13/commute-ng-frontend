@@ -25,7 +25,7 @@
           <button
             v-for="s in statusFilters"
             :key="s.value"
-            :class="activeStatus === s.value ? 'bg-primary text-white' : 'bg-white text-neutral-600 border border-neutral-200 hover:bg-neutral-50'"
+            :class="activeStatus === s.value ? 'bg-primary text-white' : 'bg-surface-solid text-neutral-600 border border-neutral-200 hover:bg-neutral-50'"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
             @click="activeStatus = s.value; page = 1; fetchRides()"
           >
@@ -50,7 +50,7 @@
         <!-- Error -->
         <div
           v-else-if="error"
-          class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700"
+          class="bg-error-soft-strong border border-error-strong rounded-xl p-4 text-sm text-error-strong"
         >
           {{ error }}
         </div>
@@ -58,7 +58,7 @@
         <!-- Rides Table -->
         <div
           v-else
-          class="bg-white border border-neutral-200 rounded-2xl overflow-hidden"
+          class="bg-surface-solid border border-neutral-200 rounded-2xl overflow-hidden"
         >
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
@@ -184,11 +184,11 @@ const statusFilters = [
 
 function rideStatusClass(status: string): string {
   switch (status) {
-    case 'accepted': return 'bg-green-100 text-green-700';
-    case 'pending': return 'bg-amber-100 text-amber-700';
+    case 'accepted': return 'bg-success-soft text-success-strong';
+    case 'pending': return 'bg-warning-soft';
     case 'completed': return 'bg-neutral-200 text-neutral-700';
-    case 'cancelled': return 'bg-red-100 text-red-700';
-    case 'rejected': return 'bg-red-100 text-red-700';
+    case 'cancelled': return 'bg-error-soft text-error-strong';
+    case 'rejected': return 'bg-error-soft text-error-strong';
     default: return 'bg-neutral-100 text-neutral-600';
   }
 }

@@ -3,7 +3,7 @@
     <ion-content class="ion-padding">
       <div class="absolute inset-0 z-0 overflow-hidden">
         <div class="absolute top-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-primary/5 blur-[120px]" />
-        <div class="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] rounded-full bg-green-100/10 blur-[100px]" />
+        <div class="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] rounded-full bg-primary-container/10 blur-[100px]" />
       </div>
 
       <main class="relative z-10 w-full max-w-md mx-auto px-6 py-20 flex flex-col items-center justify-between min-h-full">
@@ -57,9 +57,9 @@
             v-if="step === 'success'"
             class="text-center space-y-4"
           >
-            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+            <div class="w-16 h-16 bg-success-soft rounded-full flex items-center justify-center mx-auto">
               <span
-                class="material-symbols-rounded text-green-600"
+                class="material-symbols-rounded text-primary"
                 style="font-size: 36px;"
               >check_circle</span>
             </div>
@@ -82,7 +82,7 @@
           <div
             v-if="errorMessage"
             role="alert"
-            class="bg-red-50 border border-red-200 text-red-700 text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2"
+            class="bg-error-soft-strong border border-error-strong text-error-strong text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2"
           >
             <span
               class="material-symbols-rounded text-sm"
@@ -95,7 +95,7 @@
           <div
             v-if="successMessage"
             role="status"
-            class="bg-green-50 border border-green-200 text-green-700 text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2"
+            class="bg-success-soft border border-green-200 text-success-strong text-sm font-medium px-4 py-3 rounded-xl flex items-center gap-2"
           >
             <span
               class="material-symbols-rounded text-sm"

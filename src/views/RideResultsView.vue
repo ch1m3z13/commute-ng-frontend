@@ -168,11 +168,11 @@
 
             <div class="flex items-center gap-4 mb-4 text-[11px] text-on-surface-variant">
               <div class="flex items-center gap-1">
-                <span class="material-symbols-rounded text-sm text-green-600">my_location</span>
+                <span class="material-symbols-rounded text-sm text-primary">my_location</span>
                 Pickup: +{{ formatDistance(match.pickupDetourMeters) }}
               </div>
               <div class="flex items-center gap-1">
-                <span class="material-symbols-rounded text-sm text-red-500">location_on</span>
+                <span class="material-symbols-rounded text-sm text-error-strong">location_on</span>
                 Dropoff: +{{ formatDistance(match.dropoffDetourMeters) }}
               </div>
               <div class="flex items-center gap-1">

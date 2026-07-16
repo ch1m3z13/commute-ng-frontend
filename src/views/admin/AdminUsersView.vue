@@ -26,7 +26,7 @@
             v-model="searchQuery"
             type="text"
             placeholder="Search by name, email, or UID..."
-            class="w-full max-w-md px-4 py-3 bg-white border border-neutral-200 rounded-xl text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+            class="w-full max-w-md px-4 py-3 bg-surface-solid border border-neutral-200 rounded-xl text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
             @input="debouncedSearch"
           >
         </div>
@@ -48,7 +48,7 @@
         <!-- Error -->
         <div
           v-else-if="error"
-          class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700"
+          class="bg-error-soft-strong border border-error-strong rounded-xl p-4 text-sm text-error-strong"
         >
           {{ error }}
         </div>
@@ -56,7 +56,7 @@
         <!-- Users Table -->
         <div
           v-else
-          class="bg-white border border-neutral-200 rounded-2xl overflow-hidden"
+          class="bg-surface-solid border border-neutral-200 rounded-2xl overflow-hidden"
         >
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
@@ -90,7 +90,7 @@
                 >
                   <td class="px-4 py-3">
                     <div class="flex items-center gap-3">
-                      <div class="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center text-green-700 font-bold text-sm shrink-0">
+                      <div class="w-9 h-9 rounded-full bg-success-soft flex items-center justify-center text-success-strong font-bold text-sm shrink-0">
                         {{ user.displayName?.charAt(0) || '?' }}
                       </div>
                       <div class="min-w-0">
@@ -129,7 +129,7 @@
                     <div class="flex items-center justify-end gap-1">
                       <button
                         v-if="user.role !== 'admin'"
-                        class="px-2 py-1 text-xs font-semibold text-green-600 hover:bg-green-50 rounded transition-colors"
+                        class="px-2 py-1 text-xs font-semibold text-primary hover:bg-success-soft rounded transition-colors"
                         title="Promote to admin"
                         @click="promoteUser(user)"
                       >
@@ -137,7 +137,7 @@
                       </button>
                       <button
                         v-if="user.role === 'admin'"
-                        class="px-2 py-1 text-xs font-semibold text-amber-600 hover:bg-amber-50 rounded transition-colors"
+                        class="px-2 py-1 text-xs font-semibold text-warning-strong hover:bg-warning-soft rounded transition-colors"
                         title="Demote to executive"
                         @click="demoteUser(user)"
                       >
@@ -209,9 +209,9 @@ function debouncedSearch() {
 
 function verificationClass(status: string): string {
   switch (status) {
-    case 'verified': return 'bg-green-100 text-green-700';
-    case 'pending': return 'bg-amber-100 text-amber-700';
-    case 'rejected': return 'bg-red-100 text-red-700';
+    case 'verified': return 'bg-success-soft text-success-strong';
+    case 'pending': return 'bg-warning-soft';
+    case 'rejected': return 'bg-error-soft text-error-strong';
     default: return 'bg-neutral-100 text-neutral-600';
   }
 }
