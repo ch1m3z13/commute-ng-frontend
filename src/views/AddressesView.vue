@@ -22,23 +22,29 @@
           <div class="relative">
             <input
               v-model="form.homeAddress"
-              @input="onHomeInput"
-              @focus="showHomeSuggestions = true"
-              @blur="hideHomeSuggestions"
               class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 pr-12 text-lg font-body transition-all"
               placeholder="e.g. Bwari, Kubwa, Lugbe"
               type="text"
               autocomplete="off"
-            />
+              @input="onHomeInput"
+              @focus="showHomeSuggestions = true"
+              @blur="hideHomeSuggestions"
+            >
             <button
               type="button"
-              @click="detectHomeLocation"
               :disabled="geoLoading"
               class="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full hover:bg-surface-container-high transition-colors disabled:opacity-50"
               title="Use my current location"
+              @click="detectHomeLocation"
             >
-              <span v-if="geoLoading" class="material-symbols-rounded text-primary text-xl animate-spin">progress_activity</span>
-              <span v-else class="material-symbols-rounded text-primary text-xl">my_location</span>
+              <span
+                v-if="geoLoading"
+                class="material-symbols-rounded text-primary text-xl animate-spin"
+              >progress_activity</span>
+              <span
+                v-else
+                class="material-symbols-rounded text-primary text-xl"
+              >my_location</span>
             </button>
             <div
               v-if="showHomeSuggestions && homeSuggestions.length > 0"
@@ -47,8 +53,8 @@
               <button
                 v-for="(s, i) in homeSuggestions"
                 :key="i"
-                @mousedown.prevent="selectHome(s)"
                 class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0"
+                @mousedown.prevent="selectHome(s)"
               >
                 <span class="material-symbols-rounded text-primary text-sm align-middle mr-2">location_on</span>
                 {{ s.displayName }}
@@ -66,23 +72,29 @@
           <div class="relative">
             <input
               v-model="form.officeAddress"
-              @input="onOfficeInput"
-              @focus="showOfficeSuggestions = true"
-              @blur="hideOfficeSuggestions"
               class="w-full bg-surface-container-low border-0 border-b-2 border-surface-dim focus:ring-0 focus:border-primary py-4 px-4 pr-12 text-lg font-body transition-all"
               placeholder="e.g. Federal Secretariat, NAFDAC HQ"
               type="text"
               autocomplete="off"
-            />
+              @input="onOfficeInput"
+              @focus="showOfficeSuggestions = true"
+              @blur="hideOfficeSuggestions"
+            >
             <button
               type="button"
-              @click="detectOfficeLocation"
               :disabled="geoLoading"
               class="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full hover:bg-surface-container-high transition-colors disabled:opacity-50"
               title="Use my current location"
+              @click="detectOfficeLocation"
             >
-              <span v-if="geoLoading" class="material-symbols-rounded text-primary text-xl animate-spin">progress_activity</span>
-              <span v-else class="material-symbols-rounded text-primary text-xl">my_location</span>
+              <span
+                v-if="geoLoading"
+                class="material-symbols-rounded text-primary text-xl animate-spin"
+              >progress_activity</span>
+              <span
+                v-else
+                class="material-symbols-rounded text-primary text-xl"
+              >my_location</span>
             </button>
             <div
               v-if="showOfficeSuggestions && officeSuggestions.length > 0"
@@ -91,8 +103,8 @@
               <button
                 v-for="(s, i) in officeSuggestions"
                 :key="i"
-                @mousedown.prevent="selectOffice(s)"
                 class="w-full text-left px-4 py-3 hover:bg-surface-container-low transition-colors text-sm text-on-surface border-b border-outline-variant/10 last:border-0"
+                @mousedown.prevent="selectOffice(s)"
               >
                 <span class="material-symbols-rounded text-primary text-sm align-middle mr-2">location_on</span>
                 {{ s.displayName }}
@@ -102,27 +114,42 @@
         </div>
 
         <!-- GPS Error -->
-        <div v-if="geoError" class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg mb-6 flex items-center gap-2">
+        <div
+          v-if="geoError"
+          class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg mb-6 flex items-center gap-2"
+        >
           <span class="material-symbols-rounded text-base">info</span>
           {{ geoError }}
         </div>
 
         <!-- Save Error/Success -->
-        <div v-if="error" class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg mb-6">
+        <div
+          v-if="error"
+          class="bg-error-container text-on-error-container text-sm font-medium px-4 py-3 rounded-lg mb-6"
+        >
           {{ error }}
         </div>
-        <div v-if="success" class="bg-success-soft text-success-strong text-sm font-medium px-4 py-3 rounded-lg mb-6 flex items-center gap-2">
+        <div
+          v-if="success"
+          class="bg-green-50 text-green-700 text-sm font-medium px-4 py-3 rounded-lg mb-6 flex items-center gap-2"
+        >
           <span class="material-symbols-rounded text-base">check_circle</span>
           {{ success }}
         </div>
 
         <button
-          @click="handleSave"
           :disabled="saving"
           class="w-full py-4 primary-gradient text-white font-headline font-bold rounded-xl hover:opacity-90 transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50"
+          @click="handleSave"
         >
-          <span v-if="saving" class="material-symbols-rounded animate-spin">progress_activity</span>
-          <span v-else class="material-symbols-rounded">save</span>
+          <span
+            v-if="saving"
+            class="material-symbols-rounded animate-spin"
+          >progress_activity</span>
+          <span
+            v-else
+            class="material-symbols-rounded"
+          >save</span>
           {{ saving ? 'Saving...' : 'Save Addresses' }}
         </button>
       </main>

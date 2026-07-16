@@ -6,7 +6,11 @@ import { api } from '../lib/api';
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
-    redirect: '/splash'
+    redirect: '/landing'
+  },
+  {
+    path: '/landing',
+    component: () => import('../views/LandingView.vue')
   },
   {
     path: '/splash',
@@ -129,7 +133,7 @@ const router = createRouter({
   routes
 });
 
-const publicRoutes = ['/splash', '/login', '/auth/callback', '/reset-password'];
+const publicRoutes = ['/splash', '/login', '/auth/callback', '/reset-password', '/landing'];
 
 // Routes that require minimum verification tier
 // 'standard' = phone + NIN done → can offer rides

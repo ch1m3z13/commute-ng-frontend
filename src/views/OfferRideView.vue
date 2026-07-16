@@ -60,16 +60,22 @@
                       @input="onStartInput"
                       @focus="showStartSuggestions = true"
                       @blur="hideStartSuggestions"
-                    />
+                    >
                     <button
                       type="button"
-                      @click="detectStartLocation"
                       :disabled="geoLoading"
                       class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full hover:bg-neutral-100 transition-colors disabled:opacity-50"
                       title="Use my current location"
+                      @click="detectStartLocation"
                     >
-                      <span v-if="geoLoading" class="material-symbols-rounded text-primary text-lg animate-spin">progress_activity</span>
-                      <span v-else class="material-symbols-rounded text-primary text-lg">my_location</span>
+                      <span
+                        v-if="geoLoading"
+                        class="material-symbols-rounded text-primary text-lg animate-spin"
+                      >progress_activity</span>
+                      <span
+                        v-else
+                        class="material-symbols-rounded text-primary text-lg"
+                      >my_location</span>
                     </button>
                     <div
                       v-if="showStartSuggestions && startSuggestions.length > 0"
@@ -380,7 +386,10 @@
               {{ errorMessage }}
             </div>
 
-            <div v-if="geoError" class="bg-error-soft-strong text-error-strong text-sm font-medium px-4 py-3 rounded-lg mb-4 flex items-center gap-2">
+            <div
+              v-if="geoError"
+              class="bg-red-50 text-red-700 text-sm font-medium px-4 py-3 rounded-lg mb-4 flex items-center gap-2"
+            >
               <span class="material-symbols-rounded text-base">info</span>
               {{ geoError }}
             </div>

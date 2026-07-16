@@ -80,9 +80,8 @@
           class="space-y-3"
         >
           <button
+            class="w-full flex items-center justify-between p-4 bg-surface-container-low hover:bg-surface-container-high transition-colors rounded-xl"
             @click="router.push('/account/addresses')"
-            class="w-full flex items-center justify-between p-4 rounded-xl"
-            style="background: var(--neutral-100); transition: background 0.15s;"
           >
             <div class="flex items-center gap-3">
               <span class="material-symbols-rounded" style="color: var(--green-600);">location_on</span>
@@ -92,9 +91,8 @@
           </button>
 
           <button
+            class="w-full flex items-center justify-between p-4 bg-surface-container-low hover:bg-surface-container-high transition-colors rounded-xl"
             @click="router.push('/account/edit-phone')"
-            class="w-full flex items-center justify-between p-4 rounded-xl"
-            style="background: var(--neutral-100); transition: background 0.15s;"
           >
             <div class="flex items-center gap-3">
               <span class="material-symbols-rounded" style="color: var(--green-600);">phone</span>
