@@ -19,6 +19,10 @@ FROM nginx:alpine AS production
 # Copy built assets
 COPY --from=builder /app/dist /usr/share/nginx/html
 
+# Ensure static assets are world-readable for the nginx worker (some source
+# files carry restrictive host perms, e.g. favicon.svg 0600 -> 403 otherwise)
+RUN chmod -R a+rX /usr/share/nginx/html
+
 # Copy nginx config
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 

@@ -65,6 +65,8 @@ import {
 } from '@ionic/vue';
 import { warningOutline } from 'ionicons/icons';
 import { sessionManager, type SessionEvent } from '../services/sessionManager';
+import { authService } from '../services/authService';
+import { sessionCache } from '../services/sessionCache';
 
 const router = useRouter();
 const isOpen = ref(false);
@@ -94,7 +96,7 @@ const handleReLogin = async () => {
   }
   sessionManager.clear();
   if (returnUrl.value) {
-    sessionStorage.setItem('sessionRecoveryUrl', returnUrl.value);
+    sessionCache.set('sessionRecoveryUrl', returnUrl.value, authService.getCurrentUid());
   }
   await router.push('/login');
 };

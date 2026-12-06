@@ -4,7 +4,11 @@
       title="CommuteNG"
       eyebrow="Verification"
       :show-back="true"
-    />
+    >
+      <template #right>
+        <NotificationBell />
+      </template>
+    </AppPageHeader>
 
     <ion-content class="ion-padding">
       <main class="pt-20 pb-12 px-6 max-w-md mx-auto">
@@ -48,7 +52,7 @@
               <!-- Tier reached checkmarks -->
               <div class="flex items-center gap-2">
                 <span
-                  v-for="t in ['basic', 'standard', 'full']"
+                  v-for="t in ['basic', 'full']"
                   :key="t"
                   class="tier-pip"
                   :class="{
@@ -102,45 +106,6 @@
                 </div>
                 <span
                   v-if="status.emailVerified"
-                  class="badge-status badge-done"
-                >Done</span>
-                <span
-                  v-else
-                  class="badge-status badge-todo"
-                >To do</span>
-              </div>
-
-              <!-- NIN step -->
-              <div
-                class="step-item"
-                :class="{ 'step-item--done': status.ninVerified }"
-              >
-                <div class="step-icon">
-                  <span
-                    v-if="status.ninVerified"
-                    class="material-symbols-rounded text-primary"
-                    style="font-size:18px;"
-                  >check_circle</span>
-                  <span
-                    v-else
-                    class="material-symbols-rounded text-neutral-400"
-                    style="font-size:18px;"
-                  >fingerprint</span>
-                </div>
-                <div class="step-body">
-                  <p
-                    class="font-semibold text-sm"
-                    :class="status.ninVerified ? 'text-neutral-900' : 'text-neutral-700'"
-                  >
-                    NIN Validation
-                  </p>
-                  <p class="text-xs text-neutral-500 mt-0.5">
-                    <span v-if="status.ninVerified">Validated — 11-digit NIN confirmed</span>
-                    <span v-else>Submit your National Identity Number</span>
-                  </p>
-                </div>
-                <span
-                  v-if="status.ninVerified"
                   class="badge-status badge-done"
                 >Done</span>
                 <span
@@ -207,11 +172,70 @@
                   class="badge-status badge-todo"
                 >To do</span>
               </div>
+
+              <!-- Profile Photo step -->
+              <div
+                class="step-item"
+                :class="{ 'step-item--done': status.photoVerified }"
+              >
+                <div class="step-icon">
+                  <span
+                    v-if="status.photoVerified"
+                    class="material-symbols-rounded text-primary"
+                    style="font-size:18px;"
+                  >check_circle</span>
+                  <span
+                    v-else-if="status.photoStatus === 'pending_review'"
+                    class="material-symbols-rounded text-warning-strong"
+                    style="font-size:18px;"
+                  >hourglass_top</span>
+                  <span
+                    v-else-if="status.photoStatus === 'rejected'"
+                    class="material-symbols-rounded text-error-strong"
+                    style="font-size:18px;"
+                  >cancel</span>
+                  <span
+                    v-else
+                    class="material-symbols-rounded text-neutral-400"
+                    style="font-size:18px;"
+                  >face</span>
+                </div>
+                <div class="step-body">
+                  <p
+                    class="font-semibold text-sm"
+                    :class="status.photoVerified ? 'text-neutral-900' : 'text-neutral-700'"
+                  >
+                    Profile Photo Review
+                  </p>
+                  <p class="text-xs text-neutral-500 mt-0.5">
+                    <span v-if="status.photoVerified">Approved — my face matches my ID</span>
+                    <span v-else-if="status.photoStatus === 'pending_review'">Under review — usually &lt; 24 hrs</span>
+                    <span v-else-if="status.photoStatus === 'rejected'">Rejected — add a clear headshot of your face</span>
+                    <span v-else>Add a clear headshot for your profile</span>
+                  </p>
+                </div>
+                <span
+                  v-if="status.photoVerified"
+                  class="badge-status badge-done"
+                >Done</span>
+                <span
+                  v-else-if="status.photoStatus === 'pending_review'"
+                  class="badge-status badge-pending"
+                >Pending</span>
+                <span
+                  v-else-if="status.photoStatus === 'rejected'"
+                  class="badge-status badge-rejected"
+                >Rejected</span>
+                <span
+                  v-else
+                  class="badge-status badge-todo"
+                >To do</span>
+              </div>
             </div>
 
             <!-- Action card -->
             <div
-              v-if="status.idCardStatus !== 'pending_review' && !status.idCardVerified"
+              v-if="(status.idCardStatus !== 'pending_review' && !status.idCardVerified) || (status.photoStatus !== 'pending_review' && !status.photoVerified)"
               class="card p-5"
             >
               <h3 class="font-headline font-bold text-neutral-900 text-base mb-2">
@@ -271,6 +295,7 @@ import type { VerificationStatus, VerificationTier } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import LoadingState from '../components/LoadingState.vue';
+import NotificationBell from '../components/NotificationBell.vue';
 import { cacheVerificationStatus } from '../router/index';
 
 type Tier = VerificationTier;
@@ -280,17 +305,16 @@ const status = ref<VerificationStatus | null>(null);
 const loading = ref(true);
 const error = ref('');
 
-const tierOrder: Tier[] = ['basic', 'standard', 'full'];
+const tierOrder: Tier[] = ['basic', 'full'];
 
 const tierLabel = (tier: Tier): string => {
-  const labels: Record<Tier, string> = { basic: 'Basic', standard: 'Standard', full: 'Full' };
+  const labels: Record<Tier, string> = { basic: 'Basic', full: 'Full' };
   return labels[tier] ?? 'Basic';
 };
 
 const tierDescription = (tier: Tier): string => {
   const descriptions: Record<Tier, string> = {
-    basic: 'You can browse rides. Full features require Standard or Full verification.',
-    standard: 'You can browse and offer rides. Upload a government ID for full access.',
+    basic: 'You can browse rides. Upload a government ID for full access to all features.',
     full: 'You have full access to all platform features.',
   };
   return descriptions[tier] ?? descriptions.basic;
@@ -308,15 +332,16 @@ const tierReached = (tier: Tier): boolean => {
 const pendingStep = computed<string>(() => {
   if (!status.value) return 'email';
   if (!status.value.emailVerified) return 'email';
-  if (!status.value.ninVerified) return 'nin';
-  return 'idCard';
+  if (!status.value.idCardVerified) return 'idCard';
+  if (!status.value.photoVerified) return 'photo';
+  return 'done';
 });
 
 const nextActionLabel = computed<string>(() => {
   if (!status.value) return 'Start Verification';
   if (!status.value.emailVerified) return 'Verify Email';
-  if (!status.value.ninVerified) return 'Validate NIN';
-  if (!status.value.idCardVerified) return 'Upload ID Card';
+  if (!status.value.idCardVerified) return 'Upload Government ID';
+  if (!status.value.photoVerified) return 'Add Profile Photo';
   return 'View Progress';
 });
 
@@ -329,9 +354,13 @@ const fetchVerificationStatus = async (): Promise<void> => {
     cacheVerificationStatus(data as unknown as Record<string, unknown>);
   } catch (err: unknown) {
     if (err instanceof ApiClientError) {
-      error.value = err.statusCode >= 500
-        ? 'Service is temporarily unavailable. Please try again.'
-        : 'Failed to fetch verification status.';
+      if (err.statusCode === 401) {
+        error.value = 'Your session has expired. Please sign in again.';
+      } else if (err.statusCode >= 500) {
+        error.value = 'Service is temporarily unavailable. Please try again.';
+      } else {
+        error.value = 'Failed to fetch verification status.';
+      }
     } else {
       error.value = 'Failed to fetch verification status.';
     }
@@ -367,7 +396,6 @@ ion-content { --background: transparent; }
   letter-spacing: 0.02em;
 }
 .tier-basic { background: var(--neutral-200); color: var(--neutral-700); }
-.tier-standard { background: var(--green-50); color: var(--green-600); }
 .tier-full { background: var(--gold-100); color: var(--gold-600); }
 
 /* Tier pips */

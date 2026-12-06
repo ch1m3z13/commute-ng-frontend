@@ -107,16 +107,6 @@
               >check_circle</span>
               <span>Email verified</span>
             </div>
-            <div
-              v-if="status.ninVerified"
-              class="step-check"
-            >
-              <span
-                class="material-symbols-rounded text-primary"
-                style="font-size:16px;"
-              >check_circle</span>
-              <span>NIN validated</span>
-            </div>
           </div>
           <button
             class="btn-primary w-full"
@@ -220,36 +210,6 @@
               </div>
             </div>
 
-            <!-- NIN -->
-            <div
-              class="checklist-item"
-              :class="{ 'checklist-item--done': status?.ninVerified }"
-            >
-              <div class="checklist-icon">
-                <span
-                  v-if="status?.ninVerified"
-                  class="material-symbols-rounded text-primary"
-                  style="font-size:18px;"
-                >check_circle</span>
-                <span
-                  v-else
-                  class="material-symbols-rounded text-neutral-400"
-                  style="font-size:18px;"
-                >radio_button_unchecked</span>
-              </div>
-              <div class="checklist-body">
-                <p
-                  class="text-sm font-medium"
-                  :class="status?.ninVerified ? 'text-neutral-900' : 'text-neutral-700'"
-                >
-                  NIN Validation
-                </p>
-                <p class="text-xs text-neutral-500">
-                  {{ status?.ninVerified ? 'Your NIN has been validated' : 'Submit your National Identity Number' }}
-                </p>
-              </div>
-            </div>
-
             <!-- ID Card -->
             <div
               class="checklist-item"
@@ -295,24 +255,12 @@
             >arrow_forward</span>
           </button>
           <button
-            v-else-if="!status?.ninVerified"
+            v-else-if="!status?.idCardVerified"
             class="btn-primary w-full"
             style="height:52px;"
             @click="router.push('/setup-identity')"
           >
-            Continue Verification
-            <span
-              class="material-symbols-rounded"
-              style="font-size:18px;"
-            >arrow_forward</span>
-          </button>
-          <button
-            v-else-if="status?.ninVerified && !status?.idCardVerified"
-            class="btn-primary w-full"
-            style="height:52px;"
-            @click="router.push('/setup-identity')"
-          >
-            Upload ID Card
+            Upload Government ID
             <span
               class="material-symbols-rounded"
               style="font-size:18px;"
@@ -356,7 +304,6 @@ const error = ref('');
 const tierLabel = (tier: VerificationTier): string => {
   const labels: Record<VerificationTier, string> = {
     basic: 'Basic',
-    standard: 'Standard',
     full: 'Full',
   };
   return labels[tier] ?? 'Basic';
@@ -404,7 +351,6 @@ ion-content { --background: transparent; }
   letter-spacing: 0.03em;
 }
 .tier-basic { background: var(--neutral-200); color: var(--neutral-700); }
-.tier-standard { background: var(--green-50); color: var(--green-600); }
 .tier-full { background: var(--gold-100); color: var(--gold-600); }
 
 /* Rejection banner (view-specific) */

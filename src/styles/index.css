@@ -45,6 +45,10 @@
   --color-warning: #D97706;
   --color-error:   #DC2626;
   --color-info:    #0369A1;
+  --color-primary: #16A34A;        /* green-600 brand primary */
+  --color-primary-container: #DCFCE7; /* green-100 */
+  --color-primary-dark: #166534;   /* green-800 */
+  --color-on-primary: #FFFFFF;
 
   /* Typography */
   --font-headline: "Sora", ui-sans-serif, system-ui, sans-serif;

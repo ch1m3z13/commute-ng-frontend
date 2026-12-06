@@ -6,12 +6,14 @@
     >Skip to content</a>
     <ion-router-outlet />
     <SessionExpiredModal />
+    <InstallPromptBanner />
   </ion-app>
 </template>
 
 <script setup lang="ts">
 import { IonApp, IonRouterOutlet } from '@ionic/vue';
 import SessionExpiredModal from './components/SessionExpiredModal.vue';
+import InstallPromptBanner from './components/InstallPromptBanner.vue';
 </script>
 
 <style>

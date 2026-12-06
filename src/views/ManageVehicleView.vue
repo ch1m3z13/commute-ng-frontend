@@ -143,13 +143,13 @@ const saving = ref(false);
 onMounted(async () => {
   try {
     const data = await api.getMyProfile();
-    const vehicle = data.user?.vehicle;
-    if (vehicle) {
-      form.carMake = vehicle.make || '';
-      form.carModel = vehicle.model || '';
-      form.carYear = vehicle.year ? String(vehicle.year) : '';
-      form.plateNumber = vehicle.plateNumber || '';
-    }
+    // Backend /users/me returns flat car fields (carMake/carModel/carYear/plateNumber),
+    // not a nested `vehicle` object, so prefill from the flat fields to avoid re-entry.
+    const vehicle = data.user;
+    form.carMake = vehicle?.carMake || '';
+    form.carModel = vehicle?.carModel || '';
+    form.carYear = vehicle?.carYear ? String(vehicle.carYear) : '';
+    form.plateNumber = vehicle?.plateNumber || '';
   } catch {
     // Non-critical: user can still enter vehicle details
   }

@@ -7,9 +7,10 @@ import type {
   GeocodeResponse,
   GetProfileResponse,
   UpdateProfileResponse,
-  GetUserResponse,
+  GetDriverProfileResponse,
   MyBookingsResponse,
   MyRequestsResponse,
+  ActivityHistoryResponse,
   SearchCommutesResponse,
   CreateRideResponse,
   RideActionResponse,
@@ -19,16 +20,15 @@ import type {
   SendMessageResponse,
   ConversationsResponse,
   VerificationStatus,
-  SubmitVerificationResponse,
   MatchingPreferences,
   RideAction,
   EmptyResponse,
   PaginationParams,
-  ValidateNinResponse,
   SendOtpResponse,
   VerifyOtpResponse,
   ResendOtpResponse,
   SubmitIdCardResponse,
+  SubmitHeadshotResponse,
   RateRideResponse,
   RideRatingResponse,
   UserRatingsResponse,
@@ -129,8 +129,8 @@ export const api = {
 
   // --- User endpoints ---
 
-  getUserById(uid: string): Promise<GetUserResponse> {
-    return this.get<GetUserResponse>(`/api/users/${uid}`);
+  getDriverProfile(uid: string): Promise<GetDriverProfileResponse> {
+    return this.get<GetDriverProfileResponse>(`/api/users/${uid}/public`);
   },
 
   getMyProfile(): Promise<GetProfileResponse> {
@@ -222,6 +222,10 @@ export const api = {
     return this.get<MyRequestsResponse>('/api/rides/my-requests');
   },
 
+  getActivityHistory(): Promise<ActivityHistoryResponse> {
+    return this.get<ActivityHistoryResponse>('/api/rides/activity');
+  },
+
   createRide(ride: Record<string, unknown>): Promise<CreateRideResponse> {
     return this.post<CreateRideResponse>('/api/rides', ride);
   },
@@ -286,15 +290,6 @@ export const api = {
     return this.get<VerificationStatus>('/api/verification/status');
   },
 
-  submitVerification(body: Record<string, unknown>): Promise<SubmitVerificationResponse> {
-    return this.post<SubmitVerificationResponse>('/api/verification/submit', body);
-  },
-
-  // NIN validation
-  validateNin(nin: string): Promise<ValidateNinResponse> {
-    return this.post<ValidateNinResponse>('/api/verification/nin/validate', { nin });
-  },
-
   // OTP
   sendOtp(): Promise<SendOtpResponse> {
     return this.post<SendOtpResponse>('/api/verification/otp/send', {});
@@ -340,10 +335,46 @@ export const api = {
     return handleResponse<SubmitIdCardResponse>(response);
   },
 
+  // Profile headshot (the single user photo — doubles as the profile/avatar photo)
+  async submitHeadshotFile(formData: FormData): Promise<SubmitHeadshotResponse> {
+    const token = authService.getAccessToken();
+    const headers: Record<string, string> = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    let response = await fetch(`${API_BASE_URL}/api/verification/headshot`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+
+    if (response.status === 401) {
+      const newToken = await authService.refreshAccessToken();
+      if (newToken) {
+        headers['Authorization'] = `Bearer ${newToken}`;
+        response = await fetch(`${API_BASE_URL}/api/verification/headshot`, {
+          method: 'POST',
+          headers,
+          body: formData,
+        });
+      }
+    }
+
+    if (response.status === 401) {
+      sessionManager.handleExpiry('/api/verification/headshot');
+      throw new ApiClientError(401, 'Session expired');
+    }
+
+    return handleResponse<SubmitHeadshotResponse>(response);
+  },
+
   // --- Geocoding ---
 
   geocode(query: string): Promise<GeocodeResponse> {
     return this.get<GeocodeResponse>(`/api/commutes/geocode?q=${encodeURIComponent(query)}`);
+  },
+
+  suggestAreas(query: string, limit = 8): Promise<GeocodeResponse> {
+    return this.get<GeocodeResponse>(`/api/commutes/geocode/areas?q=${encodeURIComponent(query)}&limit=${limit}`);
   },
 
   // --- Password Reset ---

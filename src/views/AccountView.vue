@@ -136,6 +136,19 @@
             </div>
             <span class="material-symbols-rounded" style="color: var(--neutral-600);">chevron_right</span>
           </button>
+
+          <button
+            v-if="user?.role === 'admin'"
+            class="w-full flex items-center justify-between p-4 rounded-xl"
+            style="background: var(--gold-50); transition: background 0.15s; border: 1px solid var(--gold-200);"
+            @click="router.push('/admin')"
+          >
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-rounded" style="color: var(--gold-600);">shield_person</span>
+              <span class="font-medium" style="color: var(--neutral-900);">Admin Dashboard</span>
+            </div>
+            <span class="material-symbols-rounded" style="color: var(--neutral-600);">chevron_right</span>
+          </button>
         </div>
 
         <div

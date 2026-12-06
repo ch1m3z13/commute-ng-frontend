@@ -42,8 +42,11 @@ import { api } from '../lib/api';
 
 interface StartupProfile {
   displayName?: string;
-  nin?: string;
   isVerified?: boolean;
+}
+
+interface StartupVerification {
+  emailVerified?: boolean;
 }
 
 const MIN_SPLASH_DURATION_MS = 900;
@@ -65,10 +68,14 @@ async function waitForMinimumSplash(startedAt: number): Promise<void> {
   }
 }
 
-function resolveDestination(profile: StartupProfile): string {
+function resolveDestination(profile: StartupProfile, verification: StartupVerification): string {
+  // Email confirmation via OTP gates onboarding for new accounts.
+  if (verification.emailVerified === false) {
+    return '/verify-email';
+  }
+
   const hasIdentity = Boolean(
-    profile.displayName?.trim() &&
-      profile.nin?.trim()
+    profile.displayName?.trim()
   );
 
   if (!hasIdentity) {
@@ -76,6 +83,16 @@ function resolveDestination(profile: StartupProfile): string {
   }
 
   return profile.isVerified ? '/home' : '/verification';
+}
+
+async function silentRefreshIfExpired(): Promise<void> {
+  if (authService.isAuthenticated()) return;
+  // Access token expired — but a rotating refresh token may still be valid.
+  // Attempt a silent refresh so active sessions persist without re-login.
+  if (authService.getRefreshToken()) {
+    statusMessage.value = 'Refreshing your session...';
+    await authService.refreshAccessToken();
+  }
 }
 
 async function loadCurrentUserProfile(): Promise<StartupProfile> {
@@ -87,6 +104,7 @@ async function bootstrap(): Promise<void> {
   loading.value = true;
 
   try {
+    await silentRefreshIfExpired();
     const hasSession = authService.isAuthenticated();
 
     if (!hasSession) {
@@ -97,15 +115,20 @@ async function bootstrap(): Promise<void> {
     }
 
     statusMessage.value = 'Loading your profile...';
-    const profile = await loadCurrentUserProfile();
-    const destination = resolveDestination(profile);
+    const [profile, verification] = await Promise.all([
+      loadCurrentUserProfile(),
+      api.getVerificationStatus().catch(() => ({})) as Promise<StartupVerification>,
+    ]);
+    const destination = resolveDestination(profile, verification);
 
     statusMessage.value =
       destination === '/home'
         ? 'Opening your dashboard...'
         : destination === '/verification'
           ? 'Checking your verification status...'
-          : 'Finishing account setup...';
+          : destination === '/verify-email'
+            ? 'Confirming your email...'
+            : 'Finishing account setup...';
 
     await waitForMinimumSplash(startedAt);
     await router.replace(destination);

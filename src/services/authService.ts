@@ -1,4 +1,5 @@
 import { ApiClientError } from '../lib/api';
+import { sessionCache } from './sessionCache';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 const TOKEN_KEY = 'commute_ng_token';
@@ -36,22 +37,27 @@ async function postAuth<T>(endpoint: string, body: Record<string, unknown>): Pro
 
 export const authService = {
   async signUp(email: string, password: string): Promise<void> {
+    // Clear the previous browser session's cached state so it can't leak across users.
+    const priorUid = this.getCurrentUid();
     const data = await postAuth<{ token: string; refreshToken: string }>('/api/users/register', { email, password });
     localStorage.setItem(TOKEN_KEY, data.token);
     localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken);
+    if (priorUid) sessionCache.clearUser(priorUid);
+    sessionCache.clearUser(null); // drop any untagged legacy entries
   },
 
   async signIn(email: string, password: string): Promise<void> {
+    // Clear the previous browser session's cached state so it can't leak across users.
+    const priorUid = this.getCurrentUid();
     const data = await postAuth<{ token: string; refreshToken: string }>('/api/users/login', { email, password });
     localStorage.setItem(TOKEN_KEY, data.token);
     localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken);
-  },
-
-  async signInWithGoogle(): Promise<void> {
-    window.location.href = `${API_BASE_URL}/api/auth/google`;
+    if (priorUid) sessionCache.clearUser(priorUid);
+    sessionCache.clearUser(null); // drop any untagged legacy entries
   },
 
   async signOut(): Promise<void> {
+    const uid = this.getCurrentUid();
     const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
     if (refreshToken) {
       try {
@@ -70,7 +76,9 @@ export const authService = {
     }
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
-    sessionStorage.removeItem('commute_ng_vstatus');
+    // Purge this user's scoped session cache (and any untagged legacy entries).
+    sessionCache.clearUser(uid);
+    sessionCache.clearUser(null);
   },
 
   setAccessToken(token: string): void {
@@ -113,6 +121,10 @@ export const authService = {
     const token = this.getAccessToken();
     if (!token) return null;
     return decodeToken(token);
+  },
+
+  getCurrentUid(): string | null {
+    return this.getCurrentUser()?.uid ?? null;
   },
 
   async refreshAccessToken(): Promise<string | null> {

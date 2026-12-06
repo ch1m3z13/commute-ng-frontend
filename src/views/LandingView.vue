@@ -102,7 +102,7 @@
                 Sign up
               </p>
               <p class="text-body-sm text-neutral-600 mt-0.5 leading-snug">
-                Create account with email or Google.
+                Create account with your work email.
               </p>
             </div>
             <div class="rounded-2xl bg-white border border-neutral-200/70 p-3 shadow-sm">

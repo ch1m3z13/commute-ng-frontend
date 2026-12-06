@@ -43,7 +43,6 @@ export const handlers = [
       verificationStatus: 'verified',
       tier: 'full',
       emailVerified: true,
-      ninVerified: true,
       idCardVerified: true,
       idCardStatus: 'approved',
     });

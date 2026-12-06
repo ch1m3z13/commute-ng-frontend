@@ -23,19 +23,7 @@
             </div>
           </div>
         </div>
-        <button
-          type="button"
-          class="relative p-2 rounded-xl hover:bg-neutral-100 active:scale-95 transition-all"
-          aria-label="Notifications"
-          @click="router.push('/notifications')"
-        >
-          <span class="material-symbols-rounded text-neutral-700">notifications</span>
-          <span
-            v-if="unreadCount > 0"
-            class="absolute top-1 right-1 w-4 h-4 bg-error rounded-full text-white text-[10px] font-bold flex items-center justify-center"
-            :aria-label="`${unreadCount} unread notifications`"
-          >{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
-        </button>
+        <NotificationBell />
       </div>
     </header>
 
@@ -390,6 +378,7 @@ import { ref, computed, onMounted } from 'vue';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import BaseAvatar from '../components/BaseAvatar.vue';
 import BaseBadge from '../components/BaseBadge.vue';
+import NotificationBell from '../components/NotificationBell.vue';
 import { api } from '../lib/api';
 import type { UserProfile, Commute, Booking, User } from '../types/api';
 
@@ -404,7 +393,6 @@ const loadingTopDrivers = ref(true);
 const error = ref('');
 const cancellingId = ref<string | null>(null);
 const topDriversError = ref('');
-const unreadCount = ref(0);
 
 const greeting = computed(() => {
   const hour = new Date().getHours();
@@ -442,12 +430,11 @@ function getCommuteStatus(_commute: Commute): 'active' | 'inactive' {
 onMounted(async () => {
   loading.value = true;
 
-  const [userResult, commutesResult, bookingsResult, topDriversResult, unreadResult] = await Promise.allSettled([
+  const [userResult, commutesResult, bookingsResult, topDriversResult] = await Promise.allSettled([
     api.getMyProfile(),
     api.getMyCommutes(),
     api.getMyBookings(),
     api.getTopRatedDrivers(),
-    api.getUnreadCount(),
   ]);
 
   if (userResult.status === 'fulfilled') {
@@ -473,9 +460,6 @@ onMounted(async () => {
     topDriversError.value = topDriversResult.reason?.message || 'Could not load top drivers.';
   }
 
-  if (unreadResult.status === 'fulfilled') {
-    unreadCount.value = unreadResult.value?.count ?? 0;
-  }
 });
 </script>
 

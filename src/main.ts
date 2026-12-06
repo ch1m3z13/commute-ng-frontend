@@ -22,6 +22,10 @@ import '@ionic/vue/css/display.css'
 /* Theme variables */
 import './styles/index.css'
 
+import { initInstallPrompt } from './composables/useInstallPrompt'
+
+initInstallPrompt()
+
 const app = createApp(App)
   .use(IonicVue, {
     mode: 'ios'

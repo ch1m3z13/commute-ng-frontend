@@ -80,18 +80,48 @@
                 <p class="text-sm text-neutral-500">
                   {{ user.email }}
                 </p>
-                <div class="flex items-center gap-3 mt-1">
+                <div
+                  v-if="user.mobileNumber"
+                  class="flex items-center gap-3 mt-1"
+                >
                   <span
-                    v-if="user.mobileNumber"
                     class="text-xs text-neutral-400"
                   >Phone: {{ user.mobileNumber }}</span>
-                  <span
-                    v-if="user.nin"
-                    class="text-xs text-neutral-400"
-                  >NIN: {{ user.nin }}</span>
                 </div>
               </div>
               <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-warning-soft">Pending</span>
+            </div>
+
+            <!-- Profile Photo (headshot) + ID Card Preview: compare face to ID -->
+            <div class="mb-4 bg-neutral-50 rounded-xl p-3 border border-neutral-200">
+              <p class="text-xs font-semibold text-neutral-500 mb-2 uppercase tracking-wider">
+                Profile Photo
+              </p>
+              <div v-if="user.photoURL">
+                <!-- eslint-disable-next-line vue/attribute-hyphenation -->
+                <img
+                  :src="user.photoURL"
+                  :alt="`${user.displayName}'s profile photo`"
+                  class="w-28 h-28 object-cover rounded-full border-2 border-white shadow-sm"
+                  loading="lazy"
+                >
+                <a
+                  :href="user.photoURL"
+                  target="_blank"
+                  rel="noopener"
+                  class="text-primary text-sm font-semibold hover:underline flex items-center gap-1 mt-2"
+                >
+                  <span class="material-symbols-rounded text-sm">open_in_new</span>
+                  Open full size
+                </a>
+              </div>
+              <p
+                v-else
+                class="text-sm text-warning-strong flex items-center gap-1"
+              >
+                <span class="material-symbols-rounded text-sm">camera_alt</span>
+                No profile photo uploaded
+              </p>
             </div>
 
             <!-- ID Card Preview -->
@@ -120,10 +150,10 @@
               <button
                 :disabled="actingUid === user.uid"
                 class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm active:scale-95 transition-all disabled:opacity-50"
-                @click="approveUser(user)"
+                @click="acceptUser(user)"
               >
                 <span class="material-symbols-rounded text-sm">check</span>
-                {{ actingUid === user.uid ? '...' : 'Approve' }}
+                {{ actingUid === user.uid ? '...' : 'Accept' }}
               </button>
               <button
                 :disabled="actingUid === user.uid"
@@ -179,14 +209,14 @@ async function fetchPending() {
   }
 }
 
-async function approveUser(user: AdminPendingUser) {
-  if (!confirm(`Approve ${user.displayName}'s verification?`)) return;
+async function acceptUser(user: AdminPendingUser) {
+  if (!confirm(`Accept ${user.displayName}'s identity verification? This marks them fully verified.`)) return;
   actingUid.value = user.uid;
   try {
     await api.adminUpdateVerification(user.uid, 'verified');
     pendingUsers.value = pendingUsers.value.filter(u => u.uid !== user.uid);
   } catch {
-    alert('Failed to approve verification.');
+    alert('Failed to accept verification.');
   } finally {
     actingUid.value = null;
   }

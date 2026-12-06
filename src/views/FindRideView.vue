@@ -35,7 +35,6 @@
                     <input
                       v-model="search.pickup"
                       class="w-full bg-transparent border-none border-b-2 border-surface-dim focus:ring-0 focus:border-primary transition-colors py-2 px-1 pr-10 text-on-surface font-medium placeholder:text-outline/50 placeholder:font-normal"
-                      @blur="hidePickupSuggestions"
                       placeholder="e.g. Bwari, Kubwa, Lugbe"
                       type="text"
                       autocomplete="off"
@@ -233,9 +232,12 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, reactive, onMounted } from 'vue';
 import { geocodeAddress, autocompleteAddress, GeocodingError } from '../lib/geocoding';
 import { useGeolocation } from '../composables/useGeolocation';
+import { api } from '../lib/api';
+import { commuteShiftForTime, type CommuteShift } from '../lib/commuteShift';
+import { useHomeOffice } from '../composables/useHomeOffice';
 import type { GeocodeResult } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
@@ -252,17 +254,36 @@ const search = ref({
   destination: '',
   destLat: null as number | null,
   destLng: null as number | null,
-  shift: 'morning',
+  // Orient the commute automatically by the current time of day.
+  shift: commuteShiftForTime(),
   time: '08:00 AM',
   date: today
 });
 
-onMounted(() => {
+onMounted(async () => {
   if (route.query.pickup) search.value.pickup = route.query.pickup as string;
   if (route.query.destination) search.value.destination = route.query.destination as string;
-  if (route.query.shift) search.value.shift = route.query.shift as string;
+  if (route.query.shift) search.value.shift = route.query.shift as CommuteShift;
   if (route.query.time) search.value.time = route.query.time as string;
   if (route.query.date) search.value.date = route.query.date as string;
+
+  // Always default the route to home ↔ office, oriented by the current shift,
+  // when the profile has the addresses set. Explicit route query values (already
+  // applied above) take precedence.
+  try {
+    const { user } = await api.getMyProfile();
+    saved.home.addr = user?.homeAddress || '';
+    saved.home.lat = user?.homeLat ?? null;
+    saved.home.lng = user?.homeLng ?? null;
+    saved.office.addr = user?.officeAddress || '';
+    saved.office.lat = user?.officeLat ?? null;
+    saved.office.lng = user?.officeLng ?? null;
+    homeOffice.prefillEmpty(search.value.shift);
+    // Keep the orientation honest if the time-of-day shift isn't the default.
+    search.value.time = search.value.shift === 'evening' ? '05:00 PM' : '08:00 AM';
+  } catch {
+    // Profile fetch failed — leave fields blank rather than blocking the page.
+  }
 });
 
 const timeOptions = computed(() =>
@@ -271,8 +292,36 @@ const timeOptions = computed(() =>
     : ['07:30 AM', '08:00 AM', '08:30 AM', '09:00 AM']
 );
 
+// Saved home/office addresses from the profile, used to orient the commute route.
+const saved = reactive({
+  home: { addr: '', lat: null as number | null, lng: null as number | null },
+  office: { addr: '', lat: null as number | null, lng: null as number | null },
+});
+
+// Shared home↔office orientation rule (fill-empty + swap-only-untouched-fields).
+const homeOffice = useHomeOffice(
+  () => saved,
+  {
+    start: () => search.value.pickup,
+    end: () => search.value.destination,
+    setStart: (addr, lat, lng) => {
+      search.value.pickup = addr;
+      search.value.pickupLat = lat;
+      search.value.pickupLng = lng;
+    },
+    setEnd: (addr, lat, lng) => {
+      search.value.destination = addr;
+      search.value.destLat = lat;
+      search.value.destLng = lng;
+    },
+  },
+);
+
 watch(() => search.value.shift, (shift) => {
   search.value.time = shift === 'evening' ? '05:00 PM' : '08:00 AM';
+  // Swap home ↔ office for the evening commute (office → home), only while the
+  // fields still hold the saved home/office pair (never clobber custom input).
+  homeOffice.reorderAfterShift(shift);
 });
 
 const { loading: geoLoading, error: geoError, locate, reverseGeocode } = useGeolocation();

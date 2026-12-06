@@ -75,7 +75,11 @@ export async function geocodeAddress(
       if (err.statusCode >= 500) {
         throw new GeocodingError('Geocoding service is unavailable. Please try again.', 'server');
       }
-      if (err.statusCode === 404) {
+      // 404, or a 400 whose message is the backend's "not found" — treat as
+      // "couldn't resolve", not a hard failure, so the UI can offer a fallback.
+      if (err.statusCode === 404
+        || (err.statusCode === 400 && /not found|could not|not be more specific/i.test(err.message ?? ''))
+      ) {
         return [];
       }
       throw new GeocodingError('Geocoding request failed.', 'unknown');

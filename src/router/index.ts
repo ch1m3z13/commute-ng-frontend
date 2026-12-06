@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 import { authService } from '../services/authService';
+import { sessionCache } from '../services/sessionCache';
 import { api } from '../lib/api';
 
 const routes: Array<RouteRecordRaw> = [
@@ -17,10 +18,6 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/SplashView.vue')
   },
   {
-    path: '/auth/callback',
-    component: () => import('../views/AuthCallbackView.vue')
-  },
-  {
     path: '/notifications',
     component: () => import('../views/NotificationsView.vue')
   },
@@ -31,6 +28,10 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/reset-password',
     component: () => import('../views/ResetPasswordView.vue')
+  },
+  {
+    path: '/verify-email',
+    component: () => import('../views/VerifyEmailView.vue')
   },
   {
     path: '/setup-identity',
@@ -133,27 +134,25 @@ const router = createRouter({
   routes
 });
 
-const publicRoutes = ['/splash', '/login', '/auth/callback', '/reset-password', '/landing'];
+const publicRoutes = ['/splash', '/login', '/reset-password', '/landing'];
 
 // Routes that require minimum verification tier
-// 'standard' = phone + NIN done → can offer rides
-// 'basic' = phone done → can browse/search rides (no restriction applied)
+// 'full' = email confirmed + government ID approved → can offer rides
 const tierGates: Record<string, string> = {
-  '/offer-ride': 'standard',
+  '/offer-ride': 'full',
 };
 
-// Keys for session storage cache
-const VERIFICATION_CACHE_KEY = 'commute_ng_vstatus';
-
+// Verification-tier cache is stored per-user (scoped by UID) so that one
+// user's cached tier can't leak into another user's session.
 export function cacheVerificationStatus(status: Record<string, unknown>): void {
   try {
-    sessionStorage.setItem(VERIFICATION_CACHE_KEY, JSON.stringify(status));
+    sessionCache.set('commute_ng_vstatus', JSON.stringify(status), authService.getCurrentUid());
   } catch { /* ignore storage errors */ }
 }
 
 export function getCachedVerificationStatus(): Record<string, unknown> | null {
   try {
-    const raw = sessionStorage.getItem(VERIFICATION_CACHE_KEY);
+    const raw = sessionCache.get('commute_ng_vstatus', authService.getCurrentUid());
     return raw ? JSON.parse(raw) : null;
   } catch { return null; }
 }
@@ -196,7 +195,7 @@ router.beforeEach(async (to, _from, next) => {
   // Tier gate check
   const minTier = getMinTier(path);
   if (minTier) {
-    const tierOrder = ['basic', 'standard', 'full'];
+    const tierOrder = ['basic', 'full'];
     const minIdx = tierOrder.indexOf(minTier);
 
     // Try cached status first (avoids extra API call on every navigation)

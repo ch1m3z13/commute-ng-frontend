@@ -14,13 +14,39 @@
           <template v-if="driver">
             <div class="space-y-6">
               <div class="flex items-center gap-4 p-4 bg-surface-container-low rounded-xl shadow-sm">
+                <!-- Verified headshot (approved face), or explicit no-photo state -- never a random initial -->
                 <div
-                  class="w-20 h-20 rounded-full flex items-center justify-center font-bold text-3xl"
-                  style="background: var(--green-100); color: var(--green-700);"
+                  class="relative w-20 h-20 rounded-full shrink-0 overflow-hidden border-2"
+                  :style="driver.photoURL
+                    ? (driver.isVerified
+                        ? 'border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft);'
+                        : 'border-color: var(--outline-variant);')
+                    : 'border-color: var(--outline-variant);'"
                 >
-                  {{ initials }}
+                  <template v-if="driver.photoURL">
+                    <img
+                      :src="driver.photoURL"
+                      :alt="`${driver.displayName}'s profile photo`"
+                      class="w-full h-full object-cover"
+                      loading="lazy"
+                    >
+                    <span
+                      v-if="driver.isVerified"
+                      class="absolute bottom-0 right-0 material-symbols-rounded text-primary"
+                      style="font-size:16px; font-variation-settings: 'FILL' 1; background:
+                        var(--surface-container-low); border-radius:50%;"
+                    >verified</span>
+                  </template>
+                  <template v-else>
+                    <div class="w-full h-full flex items-center justify-center text-neutral-400">
+                      <span
+                        class="material-symbols-rounded"
+                        style="font-size:32px;"
+                      >person_off</span>
+                    </div>
+                  </template>
                 </div>
-                <div class="flex-1">
+                <div class="flex-1 min-w-0">
                   <p class="font-bold text-on-surface text-2xl">
                     {{ driver.displayName }}
                   </p>
@@ -35,7 +61,16 @@
                       class="material-symbols-rounded text-sm"
                       style="font-variation-settings: 'FILL' 1;"
                     >verified</span>
-                    Verified Executive
+                    {{ driver.photoURL ? 'Verified Executive' : 'Verified (no photo)' }}
+                  </span>
+                  <span
+                    v-else-if="!driver.photoURL"
+                    class="text-neutral-500 text-xs flex items-center gap-1 mt-1"
+                  >
+                    <span
+                      class="material-symbols-rounded text-sm"
+                    >person_off</span>
+                    No verified profile photo
                   </span>
                 </div>
               </div>
@@ -106,27 +141,22 @@ import { useAsyncState } from '../composables/useAsyncState';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import LoadingState from '../components/LoadingState.vue';
-import type { UserProfile } from '../types/api';
+import type { PublicDriverProfile } from '../types/api';
 
 const router = useRouter();
 const route = useRoute();
 
 const driverUid = computed(() => route.params.uid as string);
 
-const { data: driver, loading, error, execute: loadDriver } = useAsyncState<UserProfile | null>(
+const { data: driver, loading, error, execute: loadDriver } = useAsyncState<PublicDriverProfile | null>(
   async () => {
     if (!driverUid.value) {
       throw new Error('No driver ID provided.');
     }
-    const result = await api.getUserById(driverUid.value);
-    return result.user;
+    const result = await api.getDriverProfile(driverUid.value);
+    return result.driver;
   }
 );
-
-const initials = computed(() => {
-  if (!driver.value?.displayName) return 'U';
-  return driver.value.displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
-});
 
 onMounted(loadDriver);
 </script>

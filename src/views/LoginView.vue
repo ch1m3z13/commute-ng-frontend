@@ -94,17 +94,71 @@
                 for="password"
                 class="field-label"
               >Password <span aria-hidden="true">*</span></label>
-              <input
-                id="password"
-                v-model="form.password"
-                class="input"
-                placeholder="Min 8 characters"
-                type="password"
-                required
-                aria-required="true"
-                minlength="8"
-                :autocomplete="isSignUp ? 'new-password' : 'current-password'"
-              >
+              <div class="relative">
+                <input
+                  id="password"
+                  v-model="form.password"
+                  class="input w-full"
+                  placeholder="Min 8 characters"
+                  :type="showPassword ? 'text' : 'password'"
+                  required
+                  aria-required="true"
+                  minlength="8"
+                  :aria-invalid="errorMessage ? 'true' : undefined"
+                  :autocomplete="isSignUp ? 'new-password' : 'current-password'"
+                  style="padding-right:44px;"
+                >
+                <button
+                  type="button"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-neutral-400 hover:text-neutral-600"
+                  style="padding:4px;"
+                  :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                  :aria-pressed="showPassword"
+                  @click="showPassword = !showPassword"
+                >
+                  <span
+                    class="material-symbols-rounded"
+                    style="font-size:22px;"
+                  >{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div
+              v-if="isSignUp"
+              class="space-y-1.5"
+            >
+              <label
+                for="confirmPassword"
+                class="field-label"
+              >Confirm Password <span aria-hidden="true">*</span></label>
+              <div class="relative">
+                <input
+                  id="confirmPassword"
+                  v-model="form.confirmPassword"
+                  class="input w-full"
+                  placeholder="Re-enter password"
+                  :type="showConfirmPassword ? 'text' : 'password'"
+                  required
+                  aria-required="true"
+                  minlength="8"
+                  autocomplete="new-password"
+                  style="padding-right:44px;"
+                >
+                <button
+                  type="button"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center text-neutral-400 hover:text-neutral-600"
+                  style="padding:4px;"
+                  :aria-label="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'"
+                  :aria-pressed="showConfirmPassword"
+                  @click="showConfirmPassword = !showConfirmPassword"
+                >
+                  <span
+                    class="material-symbols-rounded"
+                    style="font-size:22px;"
+                  >{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </div>
             </div>
 
             <div
@@ -134,58 +188,12 @@
             </button>
           </form>
 
-          <!-- Divider -->
-          <div
-            role="separator"
-            aria-label="Or continue with"
-            class="divider"
-          >
-            Or continue with
-          </div>
-
-          <!-- Social Sign-In -->
-          <div class="space-y-3">
-            <button
-              type="button"
-              class="btn-social"
-              aria-label="Continue with Google"
-              @click="handleSocialSignIn('google')"
-            >
-              <!-- Google logo -->
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  fill="#4285F4"
-                />
-                <path
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  fill="#34A853"
-                />
-                <path
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                  fill="#FBBC05"
-                />
-                <path
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                  fill="#EA4335"
-                />
-              </svg>
-              Continue with Google
-            </button>
-          </div>
-
           <!-- Toggle sign up / sign in -->
           <div class="text-center pt-1">
             <button
               type="button"
               class="text-primary text-sm font-semibold hover:underline"
-              @click="isSignUp = !isSignUp"
+              @click="toggleMode"
             >
               {{ isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Sign up" }}
             </button>
@@ -208,16 +216,20 @@ import { IonPage, IonContent } from '@ionic/vue';
 import { ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { authService } from '../services/authService';
+import { sessionCache } from '../services/sessionCache';
 import { api, ApiClientError } from '../lib/api';
 
 const router = useRouter();
 const loading = ref(false);
 const errorMessage = ref('');
 const isSignUp = ref(false);
+const showPassword = ref(false);
+const showConfirmPassword = ref(false);
 
 const form = reactive({
   email: '',
   password: '',
+  confirmPassword: '',
 });
 
 const handleSignIn = async () => {
@@ -226,9 +238,12 @@ const handleSignIn = async () => {
   try {
     await authService.signIn(form.email.trim(), form.password);
 
-    const recoveryUrl = sessionStorage.getItem('sessionRecoveryUrl');
+    // Recovery URL is user-scoped so it can't carry one user's destination into
+    // another user's session.
+    const uid = authService.getCurrentUid();
+    const recoveryUrl = sessionCache.get('sessionRecoveryUrl', uid);
     if (recoveryUrl) {
-      sessionStorage.removeItem('sessionRecoveryUrl');
+      sessionCache.remove('sessionRecoveryUrl', uid);
       router.replace(recoveryUrl);
       return;
     }
@@ -236,9 +251,15 @@ const handleSignIn = async () => {
     try {
       const profileResponse = await api.getMyProfile();
       const profile = profileResponse.user;
+
+      const vstatus = await api.getVerificationStatus();
+      if (!vstatus.emailVerified) {
+        router.replace('/verify-email');
+        return;
+      }
+
       const hasIdentity = Boolean(
-        profile.displayName && String(profile.displayName).trim() &&
-        profile.nin && String(profile.nin).trim()
+        profile.displayName && String(profile.displayName).trim()
       );
       if (!hasIdentity) {
         router.replace('/setup-identity');
@@ -248,7 +269,7 @@ const handleSignIn = async () => {
         router.replace('/home');
       }
     } catch {
-      router.replace('/setup-identity');
+      router.replace('/verify-email');
     }
   } catch (err: unknown) {
     if (err instanceof ApiClientError) {
@@ -268,13 +289,42 @@ const handleSignIn = async () => {
   }
 };
 
-const handleSignUp = async () => {
-  loading.value = true;
+const toggleMode = () => {
+  isSignUp.value = !isSignUp.value;
+  form.confirmPassword = '';
+  showConfirmPassword.value = false;
   errorMessage.value = '';
+};
+
+const handleSignUp = async () => {
+  errorMessage.value = '';
+  const email = form.email.trim();
+  const password = form.password;
+  // Mirror the backend registerSchema rules so users see a clear reason
+  // instead of the server's generic "Invalid input".
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const passwordOk =
+    password.length >= 8 &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password) &&
+    /[0-9]/.test(password);
+  if (!emailOk || !passwordOk) {
+    errorMessage.value = !emailOk
+      ? 'Please enter a valid email address.'
+      : 'Password must be at least 8 characters and include an uppercase letter, a lowercase letter, and a number.';
+    return;
+  }
+  if (form.confirmPassword !== password) {
+    errorMessage.value = 'Passwords do not match.';
+    return;
+  }
+
+  loading.value = true;
   try {
-    await authService.signUp(form.email.trim(), form.password);
-    sessionStorage.removeItem('sessionRecoveryUrl');
-    router.replace('/setup-identity');
+    await authService.signUp(email, password);
+    sessionCache.remove('sessionRecoveryUrl', authService.getCurrentUid());
+    // Email must be confirmed via OTP before onboarding can continue.
+    router.replace('/verify-email');
   } catch (err: unknown) {
           if (err instanceof ApiClientError) {
       if (err.statusCode === 409) {
@@ -291,34 +341,10 @@ const handleSignUp = async () => {
   }
 };
 
-const handleSocialSignIn = (_provider: 'google') => {
-  errorMessage.value = '';
-  authService.signInWithGoogle();
-};
 </script>
 
 <style scoped>
 ion-content {
   --background: transparent;
-}
-
-/* Semantic divider (view-specific) */
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  color: var(--neutral-400);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.divider::before,
-.divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--neutral-200);
 }
 </style>

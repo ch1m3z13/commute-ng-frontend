@@ -24,6 +24,10 @@ export interface UserProfile extends User {
   reviewCount?: number;
   verificationStatus?: 'pending' | 'verified' | 'rejected';
   isVerified?: boolean;
+  /** Whether the profile headshot (photoURL) passed admin review */
+  photoVerified?: boolean;
+  photoRejected?: boolean;
+  photoReviewedAt?: string;
   mobileNumber?: string;
   company?: string;
   nin?: string;
@@ -213,6 +217,28 @@ export interface GetUserResponse {
   user: User;
 }
 
+// Public driver profile returned by GET /api/users/:uid/public.
+// Deliberately excludes PII we don't want public (NIN, home address, docs).
+export interface PublicDriverProfile {
+  uid: string;
+  email: string;
+  displayName: string;
+  photoURL?: string | null;
+  phoneNumber?: string | null;
+  rating?: number | null;
+  isVerified?: boolean;
+  vehicle?: {
+    make: string;
+    model: string;
+    year: number;
+    plateNumber: string;
+  } | null;
+}
+
+export interface GetDriverProfileResponse {
+  driver: PublicDriverProfile;
+}
+
 // Geocoding
 export interface GeocodeResult {
   displayName: string;
@@ -227,7 +253,7 @@ export interface GeocodeResponse {
 // Notifications
 export interface Notification {
   id: string;
-  type: 'ride_request' | 'request_accepted' | 'request_rejected' | 'ride_cancelled' | 'ride_completed' | 'ride_reminder' | 'match_suggested' | 'auto_accepted' | 'capacity_update' | string;
+  type: 'ride_request' | 'request_accepted' | 'request_rejected' | 'ride_cancelled' | 'ride_completed' | 'ride_reminder' | 'match_suggested' | 'auto_accepted' | 'capacity_update' | 'verification_approved' | 'verification_rejected' | 'verification_pending';
   title: string;
   body: string;
   read: boolean;
@@ -320,30 +346,66 @@ export interface RateRideResponse {
 }
 
 // Verification
-export type VerificationTier = 'basic' | 'standard' | 'full';
+export type VerificationTier = 'basic' | 'full';
 export type IdCardStatus = 'not_submitted' | 'pending_review' | 'approved' | 'rejected';
+export type PhotoStatus = 'not_submitted' | 'pending_review' | 'approved' | 'rejected';
 
 export interface VerificationStatus {
   /** Backward-compatible flag (true only at 'full' tier) */
   isVerified: boolean;
   /** 'unverified' | 'pending' | 'verified' | 'rejected' */
   verificationStatus: 'unverified' | 'pending' | 'verified' | 'rejected';
-  /** 'basic' | 'standard' | 'full' */
+  /** 'basic' | 'full' */
   tier: VerificationTier;
   /** Email OTP step completed */
   emailVerified: boolean;
-  /** NIN format validated */
-  ninVerified: boolean;
   /** ID card approved by admin */
   idCardVerified: boolean;
   /** State of ID card document submission */
   idCardStatus: IdCardStatus;
+  /** Whether the profile headshot passed admin review */
+  photoVerified: boolean;
+  /** State of the profile headshot submission */
+  photoStatus: PhotoStatus;
+  /** ISO timestamp of last photo review */
+  photoReviewedAt?: string;
   /** Present when verificationStatus === 'rejected' */
   rejectionReason?: string;
 }
 
-export interface SubmitVerificationResponse {
-  isVerified: boolean;
+// Profile headshot
+export interface SubmitHeadshotResponse {
+  message: string;
+  photoStatus: PhotoStatus;
+  photoURL: string;
+}
+
+// Activity history (commutes published + rides participated in)
+export type ActivityKind = 'commute' | 'ride';
+export type ActivityRole = 'driver' | 'passenger' | 'owner';
+
+export interface ActivityItem {
+  id: string;
+  kind: ActivityKind;
+  role: ActivityRole;
+  startPoint: string;
+  destination: string;
+  departureTime: string;
+  status: string;
+  carMake?: string;
+  carModel?: string;
+  carYear?: string;
+  plateNumber?: string;
+  matchScore?: number;
+  detourMeters?: number;
+  counterpartyName?: string;
+  counterpartyPhoto?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ActivityHistoryResponse {
+  activity: ActivityItem[];
 }
 
 // OTP
@@ -363,12 +425,6 @@ export interface ResendOtpResponse {
   message: string;
   expiresInSeconds: number;
   _debug_otp?: string;
-}
-
-// NIN
-export interface ValidateNinResponse {
-  message: string;
-  ninVerified: boolean;
 }
 
 // ID Card
@@ -470,6 +526,8 @@ export interface AdminPendingUser {
   verificationStatus: string;
   idCardUrl?: string;
   idCardVerified: boolean;
+  photoURL?: string;
+  photoVerified: boolean;
   rejectionReason?: string;
   createdAt: string;
 }

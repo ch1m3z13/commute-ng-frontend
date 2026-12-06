@@ -95,6 +95,48 @@
                   </div>
                 </div>
 
+                <div
+                  v-if="unresolved.start"
+                  class="mt-2 rounded-xl p-3"
+                  style="background:#FEF3C7;border:1px solid #FCD34D;"
+                >
+                  <p style="color:#92400E" class="text-xs font-semibold flex items-center gap-1">
+                    <span class="material-symbols-rounded text-sm">pin_drop</span>
+                    We couldn't auto-locate this spot. Pick the nearest area by name below.
+                  </p>
+                  <div class="flex gap-2 mt-2">
+                    <input v-model="areaQuery.start" @input="onAreaQueryChange('start')" class="input flex-1 min-w-0 text-sm" style="height:36px" placeholder="Search an area, e.g. Dutse" type="text">
+                    <button type="button" class="btn-ghost px-3 flex items-center gap-1" style="height:36px" :disabled="geoLoading" @click="useCurrentLocationFor('start')">
+                      <span class="material-symbols-rounded text-sm" :class="geoLoading ? 'animate-spin' : ''">my_location</span>
+                      Current
+                    </button>
+                    <button type="button" class="btn-ghost px-3 flex items-center gap-1" style="height:36px" @click="showMap.start = !showMap.start">
+                      <span class="material-symbols-rounded text-sm">map</span>
+                      Map
+                    </button>
+                  </div>
+                  <MapLocationPicker
+                    v-if="showMap.start"
+                    class="mt-2"
+                    @select="onMapSelect('start', $event)"
+                    @close="showMap.start = false"
+                  />
+                  <div v-if="areaSuggestions.start.length" class="mt-2 max-h-40 overflow-y-auto rounded-lg" style="background:#FFFBEB;border:1px solid #FDE68A;">
+                    <button v-for="(s, i) in areaSuggestions.start" :key="i" type="button" class="w-full text-left px-3 py-2 text-sm text-neutral-900 border-b border-amber-100 last:border-0 hover:bg-amber-50" @click="pickArea('start', s)">
+                      <span class="material-symbols-rounded text-primary text-sm align-middle">location_on</span>
+                      {{ s.displayName }} <span style="color:#92400E" class="text-xs">(area&nbsp;–&nbsp;approx.)</span>
+                    </button>
+                  </div>
+                  <button type="button" class="text-xs font-semibold underline mt-2" style="color:#92400E;margin-top:8px" @click="advancedCoords.start = !advancedCoords.start">
+                    Enter exact coordinates (advanced)
+                  </button>
+                  <div v-if="advancedCoords.start" class="flex gap-2 mt-2">
+                    <input v-model="manualCoords.startLat" class="input flex-1 min-w-0 text-sm" style="height:36px" placeholder="Latitude (e.g. 9.1333)" type="text">
+                    <input v-model="manualCoords.startLng" class="input flex-1 min-w-0 text-sm" style="height:36px" placeholder="Longitude (e.g. 7.5)" type="text">
+                    <button type="button" class="btn-primary" style="height:36px;padding:0 14px" @click="useManualLocation('start')">Use</button>
+                  </div>
+                </div>
+
                 <!-- Destination -->
                 <div class="field">
                   <label
@@ -130,6 +172,48 @@
                         {{ s.displayName }}
                       </button>
                     </div>
+                  </div>
+                </div>
+
+                <div
+                  v-if="unresolved.dest"
+                  class="mt-2 rounded-xl p-3"
+                  style="background:#FEF3C7;border:1px solid #FCD34D;"
+                >
+                  <p style="color:#92400E" class="text-xs font-semibold flex items-center gap-1">
+                    <span class="material-symbols-rounded text-sm">pin_drop</span>
+                    We couldn't auto-locate this spot. Pick the nearest area by name below.
+                  </p>
+                  <div class="flex gap-2 mt-2">
+                    <input v-model="areaQuery.dest" @input="onAreaQueryChange('dest')" class="input flex-1 min-w-0 text-sm" style="height:36px" placeholder="Search an area, e.g. Wuse" type="text">
+                    <button type="button" class="btn-ghost px-3 flex items-center gap-1" style="height:36px" :disabled="geoLoading" @click="useCurrentLocationFor('dest')">
+                      <span class="material-symbols-rounded text-sm" :class="geoLoading ? 'animate-spin' : ''">my_location</span>
+                      Current
+                    </button>
+                    <button type="button" class="btn-ghost px-3 flex items-center gap-1" style="height:36px" @click="showMap.dest = !showMap.dest">
+                      <span class="material-symbols-rounded text-sm">map</span>
+                      Map
+                    </button>
+                  </div>
+                  <MapLocationPicker
+                    v-if="showMap.dest"
+                    class="mt-2"
+                    @select="onMapSelect('dest', $event)"
+                    @close="showMap.dest = false"
+                  />
+                  <div v-if="areaSuggestions.dest.length" class="mt-2 max-h-40 overflow-y-auto rounded-lg" style="background:#FFFBEB;border:1px solid #FDE68A;">
+                    <button v-for="(s, i) in areaSuggestions.dest" :key="i" type="button" class="w-full text-left px-3 py-2 text-sm text-neutral-900 border-b border-amber-100 last:border-0 hover:bg-amber-50" @click="pickArea('dest', s)">
+                      <span class="material-symbols-rounded text-primary text-sm align-middle">location_on</span>
+                      {{ s.displayName }} <span style="color:#92400E" class="text-xs">(area&nbsp;–&nbsp;approx.)</span>
+                    </button>
+                  </div>
+                  <button type="button" class="text-xs font-semibold underline mt-2" style="color:#92400E;margin-top:8px" @click="advancedCoords.dest = !advancedCoords.dest">
+                    Enter exact coordinates (advanced)
+                  </button>
+                  <div v-if="advancedCoords.dest" class="flex gap-2 mt-2">
+                    <input v-model="manualCoords.destLat" class="input flex-1 min-w-0 text-sm" style="height:36px" placeholder="Latitude (e.g. 9.0919)" type="text">
+                    <input v-model="manualCoords.destLng" class="input flex-1 min-w-0 text-sm" style="height:36px" placeholder="Longitude (e.g. 7.4911)" type="text">
+                    <button type="button" class="btn-primary" style="height:36px;padding:0 14px" @click="useManualLocation('dest')">Use</button>
                   </div>
                 </div>
               </div>
@@ -307,67 +391,39 @@
             </div>
           </div>
 
-          <!-- Vehicle section -->
+          <!-- Vehicle section (reference to profile vehicle — manages once on profile) -->
           <div class="card p-6">
-            <p class="eyebrow text-neutral-500 mb-4">
-              Vehicle Details
-            </p>
-            <div class="grid grid-cols-2 gap-4">
-              <div class="field">
-                <label
-                  for="carMake"
-                  class="field-label"
-                >Make</label>
-                <input
-                  id="carMake"
-                  v-model="commute.carMake"
-                  class="input"
-                  placeholder="Toyota"
-                  type="text"
-                  required
-                >
+            <div class="flex items-center justify-between">
+              <p class="eyebrow text-neutral-500">
+                Vehicle Details
+              </p>
+              <button
+                type="button"
+                class="btn-ghost"
+                @click="router.push('/account/manage-vehicle')"
+              >
+                <span class="material-symbols-rounded" style="font-size:18px">edit</span>
+                Change
+              </button>
+            </div>
+            <div class="flex items-center gap-4 mt-5">
+              <div
+                class="flex items-center justify-center w-12 h-12 rounded-xl bg-primary text-white material-symbols-rounded shrink-0"
+                style="font-size:22px"
+              >
+                directions_car
               </div>
-              <div class="field">
-                <label
-                  for="carModel"
-                  class="field-label"
-                >Model</label>
-                <input
-                  id="carModel"
-                  v-model="commute.carModel"
-                  class="input"
-                  placeholder="Camry"
-                  type="text"
-                  required
-                >
-              </div>
-              <div class="field">
-                <label
-                  for="carYear"
-                  class="field-label"
-                >Year</label>
-                <input
-                  id="carYear"
-                  v-model="commute.carYear"
-                  class="input"
-                  placeholder="2022"
-                  type="text"
-                  required
-                >
-              </div>
-              <div class="field">
-                <label
-                  for="plateNumber"
-                  class="field-label"
-                >Plate Number</label>
-                <input
-                  id="plateNumber"
-                  v-model="commute.plateNumber"
-                  class="input"
-                  placeholder="ABC 123 XY"
-                  type="text"
-                  required
-                >
+              <div class="min-w-0">
+                <p class="font-semibold text-neutral-900">
+                  {{ commute.carMake || '—' }} {{ commute.carModel || '' }}
+                  <span v-if="commute.carYear" class="text-neutral-500 font-normal">· {{ commute.carYear }}</span>
+                </p>
+                <p class="text-sm text-neutral-500 mt-0.5">
+                  {{ commute.plateNumber || 'No plate number set' }}
+                </p>
+                <p class="text-xs text-neutral-400 mt-1">
+                  Taken from your profile — edit it once there, and it applies here.
+                </p>
               </div>
             </div>
           </div>
@@ -425,13 +481,16 @@
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
-import { ref, computed, onMounted } from 'vue';
+import { ref, reactive, computed, watch, onMounted } from 'vue';
+import { commuteShiftForTime } from '../lib/commuteShift';
+import { useHomeOffice, type HomeOfficeState } from '../composables/useHomeOffice';
 import { api, ApiClientError } from '../lib/api';
 import { geocodeAddress, autocompleteAddress, GeocodingError } from '../lib/geocoding';
 import { useGeolocation } from '../composables/useGeolocation';
 import type { GeocodeResult } from '../types/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
+import MapLocationPicker from '../components/MapLocationPicker.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -483,8 +542,42 @@ const commute = ref<CommuteForm>({
   destination: '', destLat: null, destLng: null,
   departureTime: '08:00', seatsAvailable: 3,
   carMake: '', carModel: '', carYear: '', plateNumber: '',
-  shift: 'morning', recurring: false, daysOfWeek: [],
+  // Orient the commute automatically by the current time of day (new commutes).
+  shift: commuteShiftForTime(), recurring: false, daysOfWeek: [],
   pickupRadiusMeters: 2000, timeFlexibilityMinutes: 30,
+});
+
+// Saved home/office addresses (set in onMounted) used to orient the route.
+const commutePrefs: HomeOfficeState = {
+  home: { addr: '', lat: null as number | null, lng: null as number | null },
+  office: { addr: '', lat: null as number | null, lng: null as number | null },
+};
+
+// Shared home↔office orientation rule (fill-new + swap-only-untouched-fields).
+const homeOffice = useHomeOffice(
+  () => commutePrefs,
+  {
+    start: () => commute.value.startPoint,
+    end: () => commute.value.destination,
+    setStart: (addr, lat, lng) => {
+      commute.value.startPoint = addr;
+      commute.value.startLat = lat;
+      commute.value.startLng = lng;
+    },
+    setEnd: (addr, lat, lng) => {
+      commute.value.destination = addr;
+      commute.value.destLat = lat;
+      commute.value.destLng = lng;
+    },
+  },
+);
+
+// Live-swap home ↔ office on a shift toggle — but only for a NEW commute and
+// only while the fields still hold the saved home/office pair (never clobber
+// custom input). Editing an existing commute never re-orients.
+watch(() => commute.value.shift, (shift) => {
+  if (route.params.commuteId) return;
+  homeOffice.reorderAfterShift(shift);
 });
 
 const startSuggestions = ref<GeocodeResult[]>([]);
@@ -493,6 +586,99 @@ const showStartSuggestions = ref(false);
 const showDestSuggestions = ref(false);
 let startDebounce: ReturnType<typeof setTimeout> | null = null;
 let destDebounce: ReturnType<typeof setTimeout> | null = null;
+
+// Manual fallback: shown only when a location can't be auto-resolved. Users
+// pick a known Abuja area by name (or their device location) — they never need
+// to know coordinates. Free-form coordinates stay available, collapsed behind
+// an "advanced" toggle.
+const unresolved = reactive({ start: false, dest: false });
+const showMap = reactive({ start: false, dest: false });
+const areaQuery = reactive({ start: '', dest: '' });
+const areaSuggestions = reactive<{ start: GeocodeResult[]; dest: GeocodeResult[] }>({ start: [], dest: [] });
+const areaLoading = reactive({ start: false, dest: false });
+const advancedCoords = reactive({ start: false, dest: false });
+const manualCoords = reactive({ startLat: '', startLng: '', destLat: '', destLng: '' });
+let areaDebounce: ReturnType<typeof setTimeout> | null = null;
+
+function onAreaQueryChange(which: 'start' | 'dest') {
+  areaSuggestions[which] = [];
+  if (areaDebounce) clearTimeout(areaDebounce);
+  const q = areaQuery[which].trim();
+  if (q.length < 2) return;
+  areaDebounce = setTimeout(async () => {
+    try {
+      areaLoading[which] = true;
+      const data = await api.suggestAreas(q, 8);
+      areaSuggestions[which] = data?.results ?? [];
+    } catch {
+      areaSuggestions[which] = [];
+    } finally {
+      areaLoading[which] = false;
+    }
+  }, 250);
+}
+
+function pickArea(which: 'start' | 'dest', area: GeocodeResult) {
+  if (which === 'start') {
+    commute.value.startLat = area.lat; commute.value.startLng = area.lng;
+    unresolved.start = false;
+  } else {
+    commute.value.destLat = area.lat; commute.value.destLng = area.lng;
+    unresolved.dest = false;
+  }
+  handlePublish();
+}
+
+async function useCurrentLocationFor(which: 'start' | 'dest') {
+  const pos = await locate();
+  if (!pos) {
+    errorMessage.value = geoError.value || 'Could not get your location.';
+    return;
+  }
+  const addr = await reverseGeocode(pos.lat, pos.lng);
+  if (which === 'start') {
+    commute.value.startLat = pos.lat; commute.value.startLng = pos.lng;
+    unresolved.start = false;
+    if (addr) commute.value.startPoint = addr;
+  } else {
+    commute.value.destLat = pos.lat; commute.value.destLng = pos.lng;
+    unresolved.dest = false;
+    if (addr) commute.value.destination = addr;
+  }
+  handlePublish();
+}
+
+function useManualLocation(which: 'start' | 'dest') {
+  const lat = parseFloat(which === 'start' ? manualCoords.startLat : manualCoords.destLat);
+  const lng = parseFloat(which === 'start' ? manualCoords.startLng : manualCoords.destLng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    errorMessage.value = `Enter valid ${which === 'start' ? 'start' : 'destination'} coordinates.`;
+    return;
+  }
+  if (which === 'start') {
+    commute.value.startLat = lat; commute.value.startLng = lng;
+    unresolved.start = false;
+  } else {
+    commute.value.destLat = lat; commute.value.destLng = lng;
+    unresolved.dest = false;
+  }
+  handlePublish();
+}
+
+function onMapSelect(which: 'start' | 'dest', payload: { lat: number; lng: number; label: string | null }) {
+  if (which === 'start') {
+    commute.value.startLat = payload.lat; commute.value.startLng = payload.lng;
+    unresolved.start = false;
+    showMap.start = false;
+    if (payload.label) commute.value.startPoint = payload.label;
+  } else {
+    commute.value.destLat = payload.lat; commute.value.destLng = payload.lng;
+    unresolved.dest = false;
+    showMap.dest = false;
+    if (payload.label) commute.value.destination = payload.label;
+  }
+  handlePublish();
+}
 
 function onStartInput() {
   commute.value.startLat = null; commute.value.startLng = null;
@@ -570,6 +756,16 @@ onMounted(async () => {
     commute.value.carYear = String(user.carYear ?? '');
     commute.value.plateNumber = user.plateNumber || '';
 
+    // Save the home/office addresses for the live shift swap.
+    commutePrefs.home = { addr: user?.homeAddress || '', lat: user?.homeLat ?? null, lng: user?.homeLng ?? null };
+    commutePrefs.office = { addr: user?.officeAddress || '', lat: user?.officeLat ?? null, lng: user?.officeLng ?? null };
+
+    // New commute: default home ↔ office oriented by the selected shift, when
+    // the profile has them set. Editing an existing commute keeps its stored route.
+    if (!isEditing.value) {
+      homeOffice.applyOrientation(commute.value.shift);
+    }
+
     const commuteId = route.params.commuteId as string;
     if (commuteId) {
       if (commuteId.length > 64 || /[^a-zA-Z0-9_-]/.test(commuteId)) {
@@ -612,23 +808,29 @@ const handlePublish = async () => {
   try {
     if (!commute.value.startLat || !commute.value.startLng) {
       const startResults = await geocodeAddress(commute.value.startPoint);
-      if (!startResults.length) { errorMessage.value = 'Could not locate start address. Please be more specific.'; submitting.value = false; return; }
+      if (!startResults.length) {
+        unresolved.start = true;
+        errorMessage.value = 'We couldn’t auto-locate the start point. Enter its coordinates below to continue, or choose a suggestion.';
+        submitting.value = false;
+        return;
+      }
       commute.value.startLat = startResults[0].lat; commute.value.startLng = startResults[0].lng;
     }
     if (!commute.value.destLat || !commute.value.destLng) {
       const destResults = await geocodeAddress(commute.value.destination);
-      if (!destResults.length) { errorMessage.value = 'Could not locate destination. Please be more specific.'; submitting.value = false; return; }
+      if (!destResults.length) {
+        unresolved.dest = true;
+        errorMessage.value = 'We couldn’t auto-locate the destination. Enter its coordinates below to continue, or choose a suggestion.';
+        submitting.value = false;
+        return;
+      }
       commute.value.destLat = destResults[0].lat; commute.value.destLng = destResults[0].lng;
     }
 
     const commuteId = route.params.commuteId as string | undefined;
-    const payload = {
+    const payload: Record<string, unknown> = {
       startPoint: commute.value.startPoint,
-      startLat: commute.value.startLat,
-      startLng: commute.value.startLng,
       destination: commute.value.destination,
-      destLat: commute.value.destLat,
-      destLng: commute.value.destLng,
       departureTime: commute.value.departureTime,
       seatsAvailable: commute.value.seatsAvailable,
       carMake: commute.value.carMake,
@@ -641,6 +843,23 @@ const handlePublish = async () => {
       pickupRadiusMeters: commute.value.pickupRadiusMeters,
       timeFlexibilityMinutes: commute.value.timeFlexibilityMinutes,
     };
+    // Only send coordinates when the user actually chose them. Sending null
+    // (the unset default) would fail client-side expectations and, on the
+    // server, is treated as 'geocode from address'.
+    if (
+      typeof commute.value.startLat === 'number' &&
+      typeof commute.value.startLng === 'number'
+    ) {
+      payload.startLat = commute.value.startLat;
+      payload.startLng = commute.value.startLng;
+    }
+    if (
+      typeof commute.value.destLat === 'number' &&
+      typeof commute.value.destLng === 'number'
+    ) {
+      payload.destLat = commute.value.destLat;
+      payload.destLng = commute.value.destLng;
+    }
 
     if (commuteId) {
       await api.updateCommute(commuteId, payload);
