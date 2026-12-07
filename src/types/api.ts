@@ -84,6 +84,7 @@ export interface Commute {
   plateNumber: string;
   recurring?: boolean;
   daysOfWeek?: string[];
+  commuteDate?: string | null;
   pickupRadiusMeters?: number;
   timeFlexibilityMinutes?: number;
   authorRating?: number;
@@ -524,7 +525,7 @@ export interface AdminPendingUser {
   mobileNumber?: string;
   nin?: string;
   verificationStatus: string;
-  idCardUrl?: string;
+  hasIdCard: boolean;
   idCardVerified: boolean;
   photoURL?: string;
   photoVerified: boolean;

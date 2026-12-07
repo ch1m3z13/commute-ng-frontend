@@ -200,6 +200,8 @@ export const api = {
     dropoffLng: number;
     desiredTime: string;
     shift: string;
+    /** ISO date the rider wants to travel; the API filters recurring + one-off schedules by it. */
+    date?: string;
   }): Promise<SearchCommutesResponse> {
     const qs = new URLSearchParams({
       pickupLat: String(params.pickupLat),
@@ -209,6 +211,7 @@ export const api = {
       desiredTime: params.desiredTime,
       shift: params.shift,
     });
+    if (params.date) qs.set('date', params.date);
     return this.get<SearchCommutesResponse>(`/api/commutes/match?${qs.toString()}`);
   },
 
@@ -439,5 +442,44 @@ export const api = {
 
   adminDeactivateUser(uid: string): Promise<{ user: UserProfile; message: string }> {
     return this.patch<{ user: UserProfile; message: string }>(`/api/admin/users/${uid}/deactivate`);
+  },
+
+  // --- Verification documents ---
+
+  /**
+   * Fetch a user's ID document as an object URL.
+   *
+   * ID documents are deliberately not served statically and cannot be dropped
+   * into an <img src> (image loads carry no Authorization header). The caller
+   * fetches the bytes with the Bearer token and hands them to the browser as a
+   * blob URL — it owns that URL and must revoke it when finished.
+   */
+  async getIdCardObjectUrl(uid: string): Promise<string> {
+    const endpoint = `/api/verification/id-card/${uid}`;
+    const token = authService.getAccessToken();
+    const headers: Record<string, string> = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    let response = await fetch(`${API_BASE_URL}${endpoint}`, { headers });
+
+    if (response.status === 401) {
+      const newToken = await authService.refreshAccessToken();
+      if (newToken) {
+        headers['Authorization'] = `Bearer ${newToken}`;
+        response = await fetch(`${API_BASE_URL}${endpoint}`, { headers });
+      }
+    }
+
+    if (response.status === 401) {
+      sessionManager.handleExpiry(endpoint);
+      throw new ApiClientError(401, 'Session expired');
+    }
+
+    if (!response.ok) {
+      const error: ApiError = await response.json().catch(() => ({ error: 'Failed to load ID card' }));
+      throw new ApiClientError(response.status, error.error, error.code);
+    }
+
+    return URL.createObjectURL(await response.blob());
   },
 };

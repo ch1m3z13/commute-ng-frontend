@@ -335,6 +335,24 @@
                 </button>
               </div>
             </div>
+
+            <!-- Date (one-time rides only) -->
+            <div
+              v-if="!commute.recurring"
+              class="mt-5 animate-fade-in"
+            >
+              <label
+                class="field-label mb-2"
+                for="commuteDate"
+              >Travel date</label>
+              <input
+                id="commuteDate"
+                v-model="commute.commuteDate"
+                type="date"
+                :min="today"
+                class="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm"
+              >
+            </div>
           </div>
 
           <!-- Preferences section -->
@@ -494,6 +512,7 @@ import MapLocationPicker from '../components/MapLocationPicker.vue';
 
 const router = useRouter();
 const route = useRoute();
+const today = new Date().toISOString().split('T')[0];
 const submitting = ref(false);
 const errorMessage = ref('');
 
@@ -531,6 +550,8 @@ interface CommuteForm {
   shift: 'morning' | 'evening';
   recurring: boolean;
   daysOfWeek: string[];
+  /** ISO date for a one-time commute; cleared server-side when recurring. */
+  commuteDate: string;
   pickupRadiusMeters: number;
   timeFlexibilityMinutes: number;
   status?: string;
@@ -544,6 +565,7 @@ const commute = ref<CommuteForm>({
   carMake: '', carModel: '', carYear: '', plateNumber: '',
   // Orient the commute automatically by the current time of day (new commutes).
   shift: commuteShiftForTime(), recurring: false, daysOfWeek: [],
+  commuteDate: new Date().toISOString().split('T')[0],
   pickupRadiusMeters: 2000, timeFlexibilityMinutes: 30,
 });
 
@@ -790,6 +812,7 @@ onMounted(async () => {
           shift: data.shift || 'morning',
           recurring: Boolean(data.recurring),
           daysOfWeek: Array.isArray(data.daysOfWeek) ? data.daysOfWeek : (data.daysOfWeek ? String(data.daysOfWeek).split(',') : []),
+          commuteDate: data.commuteDate || today,
           pickupRadiusMeters: 2000,
           timeFlexibilityMinutes: 30,
         };
@@ -840,6 +863,7 @@ const handlePublish = async () => {
       shift: commute.value.shift,
       recurring: commute.value.recurring,
       daysOfWeek: commute.value.daysOfWeek,
+      commuteDate: commute.value.recurring ? undefined : commute.value.commuteDate,
       pickupRadiusMeters: commute.value.pickupRadiusMeters,
       timeFlexibilityMinutes: commute.value.timeFlexibilityMinutes,
     };

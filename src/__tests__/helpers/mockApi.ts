@@ -37,6 +37,25 @@ export const handlers = [
     return HttpResponse.json({ messages: [] });
   }),
 
+  // Wildcard origin: the client calls an absolute API base (localhost:3001),
+  // so a path-only handler would resolve against the test page's origin instead.
+  http.get('*/api/rides/:rideId/rating', () => {
+    return HttpResponse.json({ rating: null });
+  }),
+
+  http.post('*/api/rides/:rideId/rate', async ({ request }) => {
+    const body = await request.json() as { rating: number; comment?: string };
+    return HttpResponse.json({
+      id: 'rating-1',
+      rideId: 'ride-1',
+      raterUid: 'test-user',
+      rateeUid: 'counterparty',
+      rating: body.rating,
+      comment: body.comment,
+      createdAt: new Date().toISOString(),
+    }, { status: 201 });
+  }),
+
   http.get('/api/verification/status', () => {
     return HttpResponse.json({
       isVerified: true,

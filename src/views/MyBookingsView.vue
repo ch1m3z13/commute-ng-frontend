@@ -140,6 +140,14 @@
               class="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant/10"
             >
               <button
+                v-if="booking.status === 'accepted'"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-highest text-on-surface font-bold text-xs active:scale-95 transition-all"
+                @click="messageBooking(booking)"
+              >
+                <span class="material-symbols-rounded text-sm">chat</span>
+                Message
+              </button>
+              <button
                 :disabled="actingBookingId === booking.id"
                 class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
                 @click="completeBooking(booking)"
@@ -157,12 +165,25 @@
               </button>
             </div>
 
-            <p
+            <div
               v-else-if="booking.status === 'completed'"
-              class="text-xs text-success-strong font-medium pt-3 border-t border-outline-variant/10"
+              class="pt-3 border-t border-outline-variant/10 space-y-2"
             >
-              <span class="material-symbols-rounded text-sm align-middle mr-1">check_circle</span> This ride was completed.
-            </p>
+              <p class="text-xs text-success-strong font-medium">
+                <span class="material-symbols-rounded text-sm align-middle mr-1">check_circle</span> This ride was completed.
+              </p>
+              <RatingPrompt
+                :ride-id="booking.id"
+                :counterparty-name="booking.driverName"
+              />
+              <button
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-highest text-on-surface font-bold text-xs active:scale-95 transition-all"
+                @click="messageBooking(booking)"
+              >
+                <span class="material-symbols-rounded text-sm">chat</span>
+                Message
+              </button>
+            </div>
             <p
               v-else-if="booking.status === 'cancelled' || booking.status === 'rejected'"
               class="text-xs text-on-surface-variant font-medium pt-3 border-t border-outline-variant/10"
@@ -184,6 +205,7 @@ import { useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
+import RatingPrompt from '../components/RatingPrompt.vue';
 import { api, ApiClientError } from '../lib/api';
 import type { Booking } from '../types/api';
 
@@ -253,6 +275,11 @@ const cancelBooking = (booking: Booking) => {
 
 const completeBooking = (booking: Booking) => {
   performAction(booking, 'complete');
+};
+
+// The chat thread is keyed by ride id; open it straight from the booking card.
+const messageBooking = (booking: Booking) => {
+  router.push(`/chat/${booking.id}`);
 };
 
 onMounted(fetchBookings);

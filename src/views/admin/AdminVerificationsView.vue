@@ -126,22 +126,21 @@
 
             <!-- ID Card Preview -->
             <div
-              v-if="user.idCardUrl"
+              v-if="user.hasIdCard"
               class="mb-4"
             >
               <p class="text-xs font-semibold text-neutral-500 mb-2 uppercase tracking-wider">
                 Submitted ID Card
               </p>
               <div class="bg-neutral-50 rounded-xl p-3 border border-neutral-200">
-                <a
-                  :href="user.idCardUrl"
-                  target="_blank"
-                  rel="noopener"
-                  class="text-primary text-sm font-semibold hover:underline flex items-center gap-1"
+                <button
+                  :disabled="openingIdCardUid === user.uid"
+                  class="text-primary text-sm font-semibold hover:underline flex items-center gap-1 disabled:opacity-50"
+                  @click="openIdCard(user)"
                 >
                   <span class="material-symbols-rounded text-sm">open_in_new</span>
-                  View ID Card
-                </a>
+                  {{ openingIdCardUid === user.uid ? 'Opening…' : 'View ID Card' }}
+                </button>
               </div>
             </div>
 
@@ -186,6 +185,25 @@ const pendingUsers = ref<AdminPendingUser[]>([]);
 const loading = ref(true);
 const error = ref('');
 const actingUid = ref<string | null>(null);
+const openingIdCardUid = ref<string | null>(null);
+
+/**
+ * ID documents are not publicly reachable: fetch the bytes with the admin's
+ * Bearer token, hand them to the browser as a blob URL, and open that.
+ */
+async function openIdCard(user: AdminPendingUser) {
+  openingIdCardUid.value = user.uid;
+  try {
+    const url = await api.getIdCardObjectUrl(user.uid);
+    window.open(url, '_blank', 'noopener');
+    // Give the new tab time to load before releasing the blob.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (err: unknown) {
+    alert(err instanceof ApiClientError ? err.message : 'Failed to load ID card.');
+  } finally {
+    openingIdCardUid.value = null;
+  }
+}
 
 function formatDate(dateStr: string): string {
   if (!dateStr) return '—';

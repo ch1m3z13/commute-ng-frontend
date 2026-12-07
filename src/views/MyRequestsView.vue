@@ -144,6 +144,13 @@
                 class="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant/10"
               >
                 <button
+                  class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-highest text-on-surface font-bold text-xs active:scale-95 transition-all"
+                  @click="messageRide(request)"
+                >
+                  <span class="material-symbols-rounded text-sm">chat</span>
+                  Message
+                </button>
+                <button
                   :disabled="actingRequestId === request.id"
                   class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-error text-white font-bold text-xs active:scale-95 transition-all disabled:opacity-50"
                   @click="cancelRide(request)"
@@ -162,12 +169,25 @@
                 </button>
               </div>
 
-              <p
+              <div
                 v-else-if="request.status === 'completed'"
-                class="text-xs text-success-strong font-medium pt-3 border-t border-outline-variant/10"
+                class="pt-3 border-t border-outline-variant/10 space-y-2"
               >
-                <span class="material-symbols-rounded text-sm align-middle mr-1">check_circle</span> This ride was completed.
-              </p>
+                <p class="text-xs text-success-strong font-medium">
+                  <span class="material-symbols-rounded text-sm align-middle mr-1">check_circle</span> This ride was completed.
+                </p>
+                <RatingPrompt
+                  :ride-id="request.id"
+                  :counterparty-name="request.passengerName"
+                />
+                <button
+                  class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-highest text-on-surface font-bold text-xs active:scale-95 transition-all"
+                  @click="messageRide(request)"
+                >
+                  <span class="material-symbols-rounded text-sm">chat</span>
+                  Message
+                </button>
+              </div>
               <p
                 v-else-if="request.status === 'cancelled' || request.status === 'rejected'"
                 class="text-xs text-on-surface-variant font-medium pt-3 border-t border-outline-variant/10"
@@ -192,6 +212,7 @@ import { api, ApiClientError } from '../lib/api';
 import AppBottomNav from '../components/AppBottomNav.vue';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import LoadingState from '../components/LoadingState.vue';
+import RatingPrompt from '../components/RatingPrompt.vue';
 import type { RideRequest, RideAction } from '../types/api';
 
 function matchScoreToPercent(score: number): number {
@@ -256,6 +277,11 @@ const rejectRide = (ride: RideRequest) => {
 
 const completeRide = (ride: RideRequest) => {
   performAction(ride, 'complete');
+};
+
+// Chat threads are keyed by ride id; open the conversation from the request card.
+const messageRide = (ride: RideRequest) => {
+  router.push(`/chat/${ride.id}`);
 };
 
 const cancelRide = (ride: RideRequest) => {

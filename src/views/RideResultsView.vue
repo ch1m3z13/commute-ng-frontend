@@ -284,6 +284,7 @@ onMounted(async () => {
       dropoffLng: query.value.destLng,
       desiredTime: query.value.time,
       shift: query.value.shift,
+      date: query.value.date,
     });
     matches.value = data.matches || [];
   } catch (err: unknown) {

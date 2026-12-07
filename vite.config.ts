@@ -65,6 +65,12 @@ export default defineConfig({
   server: {
     port: 3000,
     host: true,
+    proxy: {
+      // Uploaded media is served by the API. Proxying it keeps relative
+      // <img src="/uploads/..."> URLs working in dev, where the app and the
+      // backend run on different ports (nginx does the same in Docker).
+      '/uploads': 'http://localhost:3001',
+    },
   },
   build: {
     outDir: 'dist',
